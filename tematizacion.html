@@ -568,6 +568,22 @@
     .pv-search { min-width: 160px; max-width: 360px; order: 0; }
     #pdf-tabs button { font-size: 0.74rem; padding: 0.34rem 0.2rem; }
   }
+  /* ── Barra del visor compacta (celular): una sola fila + búsqueda y menú ⋯ desplegables ── */
+  #pdf-bar { flex-wrap: nowrap; gap: 4px; padding: 6px; }
+  #pdf-bar .pv-btn { padding: 7px 8px; font-size: 0.95rem; min-width: 34px; flex: 0 0 auto; }
+  #pdf-bar #pdf-n { width: 40px; padding: 6px 2px; flex: 0 0 auto; }
+  #pdf-bar #pdf-tot { flex: 0 0 auto; }
+  #pdf-nom { flex: 1; min-width: 0; margin: 0 6px; }
+  #pdf-sb { margin-left: auto; }
+  #pdf-mo { font-weight: 700; letter-spacing: 1px; }
+  #pdf-bar.s-on #pdf-sb, #pdf-bar.m-on #pdf-mo, #pdf-mo.has-on { background: #4f46e5; border-color: #a5b4fc; }
+  #pdf-bar .pv-search, #pdf-menu { display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 6; background: #1a1a2e; padding: 8px; box-shadow: 0 10px 18px rgba(0,0,0,0.45); border-top: 1px solid rgba(255,255,255,0.14); }
+  #pdf-bar.s-on .pv-search { display: flex; min-width: 0; max-width: none; order: 0; flex: none; }
+  #pdf-bar.m-on #pdf-menu { display: block; max-height: calc(100vh - 120px); overflow: auto; -webkit-overflow-scrolling: touch; }
+  .pm-zoom { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+  .pm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+  #pdf-bar .pm-grid .pv-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 8px 4px; font-size: 1.15rem; min-height: 58px; }
+  .pm-grid .pv-btn::after { content: attr(data-l); font-size: 0.66rem; line-height: 1.15; text-align: center; opacity: 0.9; }
 </style>
   <script src="_nav.js"></script>
   <script>
@@ -936,28 +952,38 @@
 <!-- Visor de PDF (pantalla completa) con búsqueda -->
 <div id="pdfv" hidden>
   <div id="pdf-bar">
-    <button class="pv-btn" id="pdf-x" aria-label="Cerrar PDF">✕ Cerrar</button><span class="pv-sep"></span>
+    <button class="pv-btn" id="pdf-x" aria-label="Cerrar PDF" title="Cerrar PDF">✕</button>
     <button class="pv-btn" id="pdf-prev" aria-label="Página anterior">◀</button>
     <input class="pv-in" id="pdf-n" inputmode="numeric" aria-label="Número de página"><span id="pdf-tot"></span>
-    <button class="pv-btn" id="pdf-next" aria-label="Página siguiente">▶</button><span class="pv-sep"></span>
-    <button class="pv-btn" id="pdf-zm" aria-label="Alejar">−</button>
-    <button class="pv-btn" id="pdf-zp" aria-label="Acercar">+</button>
-    <button class="pv-btn" id="pdf-fit">Ajustar ancho</button>
+    <button class="pv-btn" id="pdf-next" aria-label="Página siguiente">▶</button>
+    <span id="pdf-nom"></span>
+    <button class="pv-btn" id="pdf-sb" aria-label="Buscar en el PDF" title="Buscar palabra en el PDF">🔍</button>
+    <button class="pv-btn" id="pdf-dic" aria-label="Definir palabras" title="Modo definir: tocar cualquier palabra del PDF muestra su definición (los términos subrayados siempre la muestran)">📖</button>
+    <button class="pv-btn" id="pdf-tl" aria-label="Lista de términos" title="Lista de términos del glosario">📚</button>
+    <button class="pv-btn" id="pdf-mo" aria-label="Más herramientas" title="Más herramientas: zoom, fórmulas, marcadores, compartir…">⋯</button>
+    <!-- Búsqueda: se despliega con 🔍 -->
     <span class="pv-search">
-      <input class="pv-in" id="pdf-q" type="search" placeholder="🔍 Buscar palabra en el PDF…" autocomplete="off" spellcheck="false" aria-label="Buscar en el PDF">
+      <input class="pv-in" id="pdf-q" type="search" placeholder="Buscar palabra en el PDF…" autocomplete="off" spellcheck="false" aria-label="Buscar en el PDF">
       <button class="pv-btn" id="pdf-qp" aria-label="Resultado anterior" title="Anterior (Shift+Enter)">↑</button>
       <button class="pv-btn" id="pdf-qn" aria-label="Resultado siguiente" title="Siguiente (Enter)">↓</button>
       <span id="pdf-qc"></span>
       <button class="pv-btn" id="pdf-lst" aria-label="Lista de resultados" title="Lista de resultados">📋</button>
     </span>
-    <button class="pv-btn" id="pdf-dic" aria-label="Definir palabras" title="Modo definir: tocar cualquier palabra del PDF muestra su definición (los términos subrayados siempre la muestran)">📖</button>
-    <button class="pv-btn" id="pdf-fx" aria-label="Fórmulas de la página" title="Fórmulas de esta página: mantén oprimida una letra o símbolo para ver su significado">∑</button>
-    <button class="pv-btn" id="pdf-tl" aria-label="Lista de términos" title="Lista de términos del glosario">📚</button>
-    <button class="pv-btn" id="pdf-mk" aria-label="Marcadores" title="Marcadores y notas de este PDF" onclick="marcToggle()">🔖</button>
-    <button class="pv-btn" id="pdf-mkadd" aria-label="Añadir marcador" title="Añadir marcador: toca en el PDF el punto donde lo quieres" onclick="marcModoToggle()">🔖＋</button>
-    <button class="pv-btn" id="pdf-share" aria-label="Compartir PDF" title="Compartir este PDF por WhatsApp u otra app">📤</button>
-    <span id="pdf-nom"></span>
-    <button class="pv-btn" id="pdf-ocultar" aria-label="Ocultar barra" title="Ocultar barra">▲</button>
+    <!-- Menú ⋯: zoom y el resto de herramientas -->
+    <div id="pdf-menu">
+      <div class="pm-zoom">
+        <button class="pv-btn" id="pdf-zm" aria-label="Alejar">−</button>
+        <button class="pv-btn" id="pdf-zp" aria-label="Acercar">+</button>
+        <button class="pv-btn" id="pdf-fit">Ajustar ancho</button>
+      </div>
+      <div class="pm-grid" id="pdf-mgrid">
+        <button class="pv-btn" id="pdf-fx" data-l="Fórmulas" aria-label="Fórmulas de la página" title="Fórmulas de esta página: mantén oprimida una letra o símbolo para ver su significado">∑</button>
+        <button class="pv-btn" id="pdf-mk" data-l="Marcadores" aria-label="Marcadores" title="Marcadores y notas de este PDF" onclick="marcToggle()">🔖</button>
+        <button class="pv-btn" id="pdf-mkadd" data-l="Marcar punto" aria-label="Añadir marcador" title="Añadir marcador: toca en el PDF el punto donde lo quieres" onclick="marcModoToggle()">🔖＋</button>
+        <button class="pv-btn" id="pdf-share" data-l="Compartir" aria-label="Compartir PDF" title="Compartir este PDF por WhatsApp u otra app">📤</button>
+        <button class="pv-btn" id="pdf-ocultar" data-l="Ocultar barra" aria-label="Ocultar barra" title="Ocultar barra">▲</button>
+      </div>
+    </div>
   </div>
   <button class="pv-btn" id="pdf-bar-ver" aria-label="Mostrar barra" title="Mostrar barra">☰</button>
   <div id="pdf-main">
@@ -3066,7 +3092,7 @@ async function pvOpen(blob, nombre, url) {
   };
   document.getElementById('pdfv').classList.remove('bo', 'rp');
   $pv('#pdf-nom').textContent = nombre || ''; $pv('#pdf-nom').title = nombre || '';
-  $pv('#pdf-tot').textContent = 'de ' + doc.numPages;
+  $pv('#pdf-tot').textContent = '/ ' + doc.numPages;
   $pv('#pdf-n').value = pag + 1; $pv('#pdf-q').value = ''; $pv('#pdf-est').textContent = '';
   $pv('#pdf-pg').innerHTML = ''; $pv('#pdf-pg').style.width = $pv('#pdf-pg').style.height = '';
   $pv('#pdfv').hidden = false;
@@ -3089,7 +3115,13 @@ function pvClose() {
   $pv('#pdfv').hidden = true; $pv('#pdf-pg').innerHTML = '';
 }
 function pvPad() { const b = $pv('#pdf-bar'); $pv('#pdf-area').style.paddingTop = (b ? b.offsetHeight : 0) + 'px'; }
-const pvBarra = o => document.getElementById('pdfv').classList.toggle('bo', o);
+// Barra y panel (contexto / definición / términos / marcas / fórmulas) nunca se ven a la vez:
+// mostrar la barra cierra el panel, y abrir el panel oculta la barra.
+const pvBarra = o => {
+  document.getElementById('pdfv').classList.toggle('bo', o);
+  const b = document.getElementById('pdf-bar'); if (b && o) b.classList.remove('s-on', 'm-on');
+  if (!o && PV && PV.panel) { PV.panel = false; pvAplicarPanel(); }
+};
 function pvGuardarPos(v) { try { localStorage.setItem(pvPosKey(v.url), String(v.pag)); } catch (e) {} }
 
 // ── Indexado del texto (para buscar en todo el documento) ──
@@ -3148,8 +3180,15 @@ function pvBuscar(conservar) {
 }
 function pvAplicarPanel() {
   const e = document.getElementById('pdfv');
-  e.classList.toggle('rp', !!(PV && PV.panel));
+  const on = !!(PV && PV.panel), antes = !!(PV && PV._pw);
+  e.classList.toggle('rp', on);
   ['res', 'def', 'ter', 'mar', 'for'].forEach(t => e.classList.toggle('t-' + t, !!PV && (PV.tab || 'res') === t));
+  if (PV) {
+    PV._pw = on;
+    if (on && !antes) {   // el panel se abre → la barra se oculta (si se está escribiendo en la búsqueda, al terminar)
+      if (document.activeElement === $pv('#pdf-q')) PV._ocultarAlSalir = true; else pvBarra(true);
+    } else if (!on && antes) { PV._ocultarAlSalir = false; e.classList.remove('bo'); }   // el panel se cierra → vuelve la barra
+  }
   pvPad();
 }
 function pvIrMatch(k) {
@@ -3268,6 +3307,13 @@ $pv('#pdf-share').onclick = async () => {
   showToast('⚠️ No se pudo identificar el PDF para compartir');
 };
 $pv('#pdf-bar-ver').onclick = () => pvBarra(false);
+// 🔍 despliega la búsqueda · ⋯ despliega el menú de herramientas (uno u otro)
+function pvBuscarAbrir() { const b = $pv('#pdf-bar'); b.classList.remove('m-on'); b.classList.add('s-on'); const q = $pv('#pdf-q'); q.focus(); q.select(); }
+$pv('#pdf-sb').onclick = () => { const b = $pv('#pdf-bar'); if (b.classList.contains('s-on')) { b.classList.remove('s-on'); $pv('#pdf-q').blur(); } else pvBuscarAbrir(); };
+$pv('#pdf-mo').onclick = () => { const b = $pv('#pdf-bar'), on = !b.classList.contains('m-on'); b.classList.remove('s-on'); b.classList.toggle('m-on', on); if (on) $pv('#pdf-q').blur(); };
+$pv('#pdf-mgrid').addEventListener('click', () => $pv('#pdf-bar').classList.remove('m-on'));   // elegir una herramienta cierra el menú
+$pv('#pdf-area').addEventListener('pointerdown', () => $pv('#pdf-bar').classList.remove('m-on'), { passive: true });
+$pv('#pdf-q').addEventListener('blur', () => { if (PV && PV._ocultarAlSalir && PV.panel) { PV._ocultarAlSalir = false; pvBarra(true); } });
 $pv('#pdf-prev').onclick = () => PV && pvIrPagina(PV.pag - 1);
 $pv('#pdf-next').onclick = () => PV && pvIrPagina(PV.pag + 1);
 $pv('#pdf-zm').onclick = () => pvZoom(1 / 1.2);
@@ -3307,11 +3353,11 @@ $pv('#pdf-lst').onclick = () => {
   pvAplicarPanel(); if (PV.panel) { pvPintarLista(); pvMarcarLista(); }
 };
 $pv('#pdf-rc').onclick = () => { if (!PV) return; PV.panel = false; pvAplicarPanel(); };
-$pv('#pdf-res').onclick = e => { const r = e.target.closest('.pv-r'); if (r && PV) pvIrMatch(+r.dataset.i); };
+$pv('#pdf-res').onclick = e => { const r = e.target.closest('.pv-r'); if (r && PV) { if (PV._ocultarAlSalir) $pv('#pdf-q').blur(); pvIrMatch(+r.dataset.i); } };
 
 document.addEventListener('keydown', e => {
   if (!PV) return;
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); pvBarra(false); $pv('#pdf-q').focus(); $pv('#pdf-q').select(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); pvBarra(false); pvBuscarAbrir(); return; }
   if (e.key === 'F3') { e.preventDefault(); if (PV.matches.length) pvIrMatch(PV.cur + (e.shiftKey ? -1 : 1)); return; }
   if (e.key === 'Escape') { pvClose(); return; }
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
@@ -4339,6 +4385,34 @@ let ttsPreparing = false;
 function listaPdfs() { return recCollect().filter(r => r.kind === 'pdf'); }
 function pdfTitulo(r) { return r.title || recFileName(r).replace(/\.pdf$/i, ''); }
 
+// ── Lección ABSG (Escuela Sabática): PDF cuyo nombre empieza por «ABSG».
+// Se puede escuchar toda la lección o solo la del día, según las páginas del PDF.
+// El índice del arreglo es Date.getDay() (0 = domingo) ──
+const ABSG_DIAS = [
+  { nom: 'domingo',   pags: [3, 4] },
+  { nom: 'lunes',     pags: [5, 6] },
+  { nom: 'martes',    pags: [7] },
+  { nom: 'miércoles', pags: [8, 9] },
+  { nom: 'jueves',    pags: [10] },
+  { nom: 'viernes',   pags: [11] },
+  { nom: 'sábado',    pags: [1, 2] }
+];
+let absgModo = null;   // 'dia' | 'todo' | null (aún sin preguntar)
+function esAbsg(r) { return /^ABSG/i.test(recFileName(r)) || /^ABSG/i.test(String(r.title || '')); }
+function absgHoy() { return ABSG_DIAS[new Date().getDay()]; }
+function absgPagsTxt(h) { return h.pags.length > 1 ? `págs. ${h.pags[0]}-${h.pags[h.pags.length - 1]}` : `pág. ${h.pags[0]}`; }
+function preguntarAbsg(scope, itemId) {
+  const h = absgHoy(), arg = itemId == null ? 'null' : `'${itemId}'`;
+  const nom = h.nom.charAt(0).toUpperCase() + h.nom.slice(1);
+  const fila = (icon, nombre, sub, modo) => `<div class="cs-item" onclick="absgModo='${modo}'; closeModal('modalListenItemSelector'); startListenClass('${scope}', ${arg})">
+    <span class="cs-icon">${icon}</span><div class="cs-info"><div class="cs-name">${nombre}</div><div class="cs-type">${sub}</div></div><span class="cs-arrow">›</span></div>`;
+  document.getElementById('listenItemSelectorTitle').textContent = '📖 Lección ABSG: ¿qué quieres escuchar?';
+  document.getElementById('listenItemSelectorList').innerHTML =
+    fila('📅', 'Solo la del día', `${nom} · ${absgPagsTxt(h)}`, 'dia') +
+    fila('📚', 'Toda la lección', 'Todas las páginas del PDF', 'todo');
+  openModal('modalListenItemSelector');
+}
+
 async function extraerTextoPdf(r) {
   const { blob } = await recGetBlob(r);   // copia guardada en el dispositivo o descarga directa
   const lib = await pvLoadLib();
@@ -4366,12 +4440,17 @@ async function buildPdfNarration(idx = null, desde = null) {
     const titulo = pdfTitulo(lista[i]);
     showToast(`⏳ Preparando PDF: ${titulo}…`);
     try {
-      const paginas = await extraerTextoPdf(lista[i]);
+      let paginas = await extraerTextoPdf(lista[i]);
+      let hoy = null;
+      if (absgModo === 'dia' && esAbsg(lista[i])) {   // ABSG: solo las páginas del día
+        hoy = absgHoy();
+        paginas = paginas.filter(p => hoy.pags.includes(p.n));
+      }
       if (!paginas.length) { fallos++; continue; }   // sin texto (escaneado)
       (desde ? paginas.filter(p => p.n >= desde.pag) : paginas).forEach((p, k) => {
         let t = p.t, base = 0;
         if (desde && p.n === desde.pag && desde.off > 0) { base = t.lastIndexOf(' ', desde.off) + 1; t = t.slice(base); }   // retoma en la posición marcada
-        const pre = `${k === 0 ? `PDF: ${titulo}. ` : ''}Página ${p.n}. `;
+        const pre = `${k === 0 ? `PDF: ${titulo}. ${hoy ? `Lectura del ${hoy.nom}. ` : ''}` : ''}Página ${p.n}. `;
         chunks.push({ label: `PDF — ${titulo} · pág. ${p.n}`, text: pre + t, pdf: lista[i].url, pdfTitulo: titulo, pag: p.n, pre: pre.length, base });
       });
     } catch { fallos++; }   // protegido, sin copia en el dispositivo o bloqueado por el sitio
@@ -4922,6 +5001,12 @@ function chooseListenScope(scope) {
 async function startListenClass(scope, itemId = null, desdePag = null) {
   closeModal('modalListenSelector');
   closeModal('modalListenItemSelector');
+  // PDF «ABSG…»: preguntar si se quiere la lectura del día o toda la lección
+  if (desdePag != null) { if (absgModo === null) absgModo = 'todo'; }   // al retomar desde un marcador se lee desde esa página
+  else if (absgModo === null && (scope === 'pdf' || (scope === 'todo' && getListenOrder().some(o => o.k === 'pdf' && o.on)))) {
+    const hayAbsg = listaPdfs().some((r, i) => esAbsg(r) && (scope !== 'pdf' || itemId == null || String(i) === String(itemId)));
+    if (hayAbsg) { preguntarAbsg(scope, itemId); return; }
+  }
   let nativeReady = hasNativeTTS();
   if (!nativeReady && window.TTSBox && typeof TTSBox.waitForNative === 'function') {
     nativeReady = await TTSBox.waitForNative(9000);
@@ -4948,6 +5033,7 @@ async function startListenClass(scope, itemId = null, desdePag = null) {
       pdfFallos = extra.fallos;
     } finally { ttsPreparing = false; }
   }
+  absgModo = null;   // la próxima lectura vuelve a preguntar
   if (ttsChunks.length <= 1) { // solo la introducción, sin contenido real
     const names = { contenido: 'contenidos', glosario: 'glosarios', tematizacion: 'tematizaciones', pdf: 'PDF', todo: 'contenidos, glosarios, tematizaciones o PDF' };
     showToast(pdfFallos
@@ -5849,15 +5935,15 @@ async function abrirTarjeta(type) {
       geo.pal = []; const rg = /\p{L}[\p{L}\p{M}'’-]*\p{L}|\p{L}/gu; let m;
       while ((m = rg.exec(geo.texto))) { const cj = pvCajasTexto(geo, m.index, m.index + m[0].length); if (cj.length) geo.pal.push({ w: m[0], cajas: cj }); }
     }
-    const r = $('#pdf-pg').getBoundingClientRect(), z = v.zoom, x = (cx - r.left) / z, y = (cy - r.top) / z, tol = 3 / z;
+    const r = $('#pdf-pg').getBoundingClientRect(), z = v.zoom, x = (cx - r.left) / z, y = (cy - r.top) / z, tol = 6 / z;
     for (const p of geo.pal) for (const b of p.cajas) if (x >= b.x0 - tol && x <= b.x1 + tol && y >= b.y0 - tol && y <= b.y1 + tol) return p.w.length >= 2 ? p.w : '';
     return '';
   }
-  let modo = false; try { modo = localStorage.getItem(DIC_MODE_KEY) === '1'; } catch (e) {}
+  let modo = true; try { modo = localStorage.getItem(DIC_MODE_KEY) !== '0'; } catch (e) {}   // por defecto ACTIVO: solo se apaga si la persona lo apagó
   function aplicarModo() { const b = $('#pdf-dic'); if (b) b.classList.toggle('pv-on', modo); $('#pdf-pg').style.cursor = modo ? 'help' : ''; }
   $('#pdf-dic').onclick = () => {
     modo = !modo; aplicarModo();
-    try { modo ? localStorage.setItem(DIC_MODE_KEY, '1') : localStorage.removeItem(DIC_MODE_KEY); } catch (e) {}
+    try { localStorage.setItem(DIC_MODE_KEY, modo ? '1' : '0'); } catch (e) {}
     if (typeof showToast === 'function') showToast(modo ? '📖 Modo definir: toca cualquier palabra del PDF' : '📖 Modo definir desactivado (los términos subrayados siguen abriendo su definición)');
   };
   aplicarModo();
@@ -6337,6 +6423,26 @@ REGLAS PARA LAS FÓRMULAS
 
 </script>
 <script src="glosario_pdf.js" onerror="void 0"></script>
+<script>
+/* Barra del visor de PDF: los botones que añade glosario_pdf.js (🖍️ 🌐 🇬🇧→🇪🇸) van al menú ⋯ para no saturar la fila principal */
+(function () {
+  const bar = document.getElementById('pdf-bar'), grid = document.getElementById('pdf-mgrid'), oc = document.getElementById('pdf-ocultar'), mo = document.getElementById('pdf-mo');
+  if (!bar || !grid) return;
+  const FIJOS = new Set(['pdf-x', 'pdf-prev', 'pdf-next', 'pdf-sb', 'pdf-dic', 'pdf-tl', 'pdf-mo']);
+  const ETQ = { 'pdf-gsub': 'Subrayados', 'pdf-gtr': 'Traducir', 'pdf-gpi': 'Glosario EN→ES' };
+  function ordenar() {
+    [...bar.children].forEach(el => {
+      if (el.tagName !== 'BUTTON' || FIJOS.has(el.id)) return;
+      el.dataset.l = ETQ[el.id] || el.dataset.l || String(el.title || '').split(/[:.(]/)[0].slice(0, 18);
+      grid.insertBefore(el, oc);
+    });
+  }
+  ordenar(); new MutationObserver(ordenar).observe(bar, { childList: true });
+  // ⋯ se resalta si hay un modo activo dentro del menú (marcar punto / traducir)
+  const ind = () => mo.classList.toggle('has-on', !!grid.querySelector('#pdf-mkadd.pv-on, #pdf-gtr.pv-on'));
+  new MutationObserver(ind).observe(grid, { subtree: true, attributes: true, attributeFilter: ['class'] }); ind();
+})();
+</script>
 <script src="citas_biblia.js" onerror="void 0"></script>
 </body>
 </html>

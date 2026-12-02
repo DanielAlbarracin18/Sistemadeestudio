@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torneo de Estudio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f0;--ink:#15211f;--mute:#5d6b68;--line:#c9d4d0;--card:#fff;--accent:#0e5a56;--accent-ink:#fff;--warm:#e3a82b;--bad:#a63a2e}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:2rem;line-height:1.1;font-weight:800;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:1.15rem;margin:28px 0 10px;font-weight:600}
+p{margin:0 0 14px}
+.mute{color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:13px 20px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+button.link{background:none;color:var(--mute);padding:6px 0;text-decoration:underline;font-weight:400}
+:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+input[type=text],input[type=date],input[type=time]{font:inherit;width:100%;padding:14px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.card.run{border-color:var(--warm);border-width:2.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.chip{background:#e4efec;border-radius:99px;padding:3px 12px;font-size:.9rem;font-weight:600}
+.run .chip{background:#fbefcf}
+.tag{display:inline-block;font-weight:600;color:#7a5600;margin-bottom:4px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 22px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.ops{display:grid;gap:10px;margin:16px 0 22px}
+.op{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.op:has(input:checked){border-color:var(--accent);background:#e4efec}
+.op input{margin-top:5px;accent-color:var(--accent)}
+.q{font-size:1.3rem;line-height:1.3;font-weight:600;margin:6px 0 4px}
+.err{color:var(--bad);font-weight:600;margin-top:12px}
+.score{font-size:2rem;font-weight:800;line-height:1}
+button.op{width:100%;text-align:left;background:#fff;color:var(--ink);font-weight:400;border:1.5px solid var(--line);padding:16px 14px}
+button.op:active{border-color:var(--accent);background:#e4efec}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+.stat{background:#eef5f3;border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:1.5rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.8rem;color:var(--mute)}
+.stat.pos{background:#fbefcf}
+.ptitulo{font-weight:600;margin:14px 0 0}
+details.clas{margin-top:8px}
+details.clas summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.clas .row{align-items:center;padding:8px 6px}
+.clas .yo{background:#fbefcf;border-radius:8px;font-weight:600}
+.clas .n{min-width:2.2ch;font-weight:800;color:var(--mute)}
+.clave{margin:14px 0 4px}
+.clave label{display:block;margin-bottom:6px;font-size:.95rem}
+.clave input{letter-spacing:.35em;text-align:center;font-size:1.4rem;font-weight:800;max-width:240px}
+.cmsg{min-height:1.2em;margin:6px 0 0}
+.salon{display:inline-block;background:#fbefcf;border:1.5px solid var(--warm);border-radius:10px;padding:6px 12px;margin:10px 0 0;font-weight:600}
+.salon b{font-weight:800}
+.sinsalon{background:#f8e4e1;border-radius:10px;padding:10px 12px;color:var(--bad);font-weight:600;margin:14px 0 0}
+.dsec{margin-top:22px}
+.dsel,.dtxt{font:inherit;width:100%;padding:14px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+.dtxt{min-height:90px;resize:vertical}
+.dops{display:grid;gap:8px;margin:10px 0 14px}
+.dops label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+.dops input{margin-top:5px;accent-color:var(--accent)}
+.dbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.dbtns button{padding:8px 14px;font-size:.9rem}
+.dnota{background:#e4efec;border-radius:10px;padding:10px 12px;font-weight:600;margin:0 0 14px}
+.okclave{color:var(--accent);font-weight:600;margin:14px 0 0}
+.bigclave{font-size:3rem;font-weight:800;letter-spacing:.2em;text-align:center;background:#fff;border:2.5px solid var(--warm);border-radius:14px;padding:18px;margin:18px 0;font-variant-numeric:tabular-nums}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.7rem;color:var(--accent);min-width:5.2ch;text-align:right}
+/* tablas de resultados publicadas por el organizador */
+details.tbs{margin-top:10px}
+details.tbs>summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details.tb-d{margin:8px 0 0;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:0 10px}
+details.tb-d>summary{cursor:pointer;font-weight:600;padding:10px 0;font-size:.95rem}
+details.tb-d[open]>summary{border-bottom:1px solid var(--line)}
+.tb-nota{font-size:.82rem;margin:8px 0 0}
+.tb-wrap{overflow-x:auto;margin:8px -4px 10px;-webkit-overflow-scrolling:touch}
+table.tb{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}
+table.tb th{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600;padding:6px 8px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line);background:#fff}
+table.tb td{padding:7px 8px;text-align:center;border-bottom:1px solid #e6ecea;white-space:nowrap}
+table.tb th.l,table.tb td.l{text-align:left}
+table.tb th.stk,table.tb td.stk{position:sticky;left:0;background:#fff;z-index:1}
+table.tb tr.yo td{background:#fbefcf;font-weight:600}
+table.tb tr:last-child td{border-bottom:0}
+table.tb td.rk{color:var(--mute);font-weight:800}
+.tb-pie{font-size:.78rem;margin:8px 0 0}
+.appbar{background:#1a1a2e;color:#fff;display:flex;align-items:center;gap:12px;padding:14px 18px;padding-top:max(14px,env(safe-area-inset-top))}
+.appbar h1{flex:1;margin:0;font-size:1.1rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.appbar .switch-btn{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:8px;padding:6px 12px;font-size:1.3rem;line-height:1;font-weight:400;cursor:pointer}
+.appbar .switch-btn:hover{background:rgba(255,255,255,.28)}
+</style>
+</head>
+<body>
+<div class="appbar">
+  <h1>Torneo de Estudio</h1>
+  <button class="switch-btn" id="btnSistema" title="Volver a Sistema de Estudio" aria-label="Alternar a Sistema de Estudio">&#8644;</button>
+</div>
+<main id="app"></main>
+
+<script src="config.local.js" onerror="void 0"></script>
+<script src="_nav.js" onerror="void 0"></script>
+<script>
+/* ================= CONFIGURACIÓN ================= */
+const API_BASE = "https://api-worker.daniel-albarracin300.workers.dev"; // URL de tu worker (index.js), sin "/" al final
+const VENTANA_MIN = 120; // minutos que una competencia queda abierta desde su hora_disponible
+const CLAVE_DIGITOS = 6;
+/* ================================================== */
+
+const DIAS = ["domingo","lunes","martes","miercoles","jueves","viernes","sabado"];
+const DIA_TXT = {miercoles:"miércoles",sabado:"sábado"};
+const app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let participante = null, intentos = [], comps = [], timer = null;
+let items = [], idx = 0, respuestas = [], t0 = 0, enviados = {}, activos = [];
+
+/* Clave de la API: viene de config.local.js (debe estar junto a esta página). */
+const KEY_HEADER = "X-API-Key";
+const claveApi = () => { const k = window.APP_CONFIG && window.APP_CONFIG.API_KEY; return (k && k !== "PEGA_AQUI_TU_CLAVE") ? String(k) : ""; };
+
+async function api(path, opts = {}) {
+  const k = claveApi();
+  if (!k) throw new Error("Falta la clave de la API: revisa que config.local.js esté junto a esta página y tenga tu clave.");
+  const headers = Object.assign({}, opts.headers || {}, {[KEY_HEADER]: k});
+  let r;
+  try { r = await fetch(API_BASE + path, Object.assign({}, opts, {headers})); }
+  catch (e) { throw new Error("No se pudo conectar con el servidor."); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || d.message || ("Error " + r.status));
+  return d;
+}
+
+/* ---------- día y hora ---------- */
+const sinTildes = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const diasDe = c => (c.dias_disponibles || "").split(",").map(d => sinTildes(d.trim().toLowerCase())).filter(Boolean);
+function minutos(h) { const m = /^(\d{2}):(\d{2})$/.exec(h || ""); return m ? +m[1] * 60 + +m[2] : null; }
+function estado(c, now = new Date()) {
+  const dias = diasDe(c), ini = minutos(c.hora_disponible);
+  if (!dias.length || ini === null) return "sin_horario";
+  if (!dias.includes(DIAS[now.getDay()])) return "otro_dia";
+  const m = now.getHours() * 60 + now.getMinutes();
+  if (m < ini) return "luego";
+  return m < ini + VENTANA_MIN ? "abierta" : "cerrada";
+}
+const horario = c => {
+  const d = diasDe(c).map(x => DIA_TXT[x] || x).join(", ");
+  return d && c.hora_disponible ? `${d} · ${c.hora_disponible}` : "Sin horario asignado";
+};
+const ETIQ = {luego:"Hoy más tarde", cerrada:"Cerrada por hoy", otro_dia:"Otro día", sin_horario:"Sin horario"};
+
+/* ---------- clave de sesión presencial: UNA POR SALÓN, FECHA Y HORA ----------
+   Cada salón monitorea una o varias competencias (c.salones = [{id, nombre}] llega del servidor).
+   El participante NO está registrado de antemano: al llegar elige en qué salón está y escribe la
+   clave que le dan allí. El servidor valida la clave y que el salón monitoree AL MENOS UNA de sus
+   competencias de esa hora; con eso queda habilitado para todas las de esa hora. */
+const fechaLocal = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const kSes = hora => `${fechaLocal()}|${hora}`;
+const sesionesOk = new Map();   // "fecha|hora" -> {pase, salon}
+const salonElegido = new Map(); // "fecha|hora" -> id del salón que eligió el participante
+
+// Competencias del participante que coinciden en esa hora (hoy).
+const delGrupo = hora => comps.filter(c => c.inscrito && c.hora_disponible === hora &&
+  ["luego", "abierta", "cerrada"].includes(estado(c)));
+
+// Salones entre los que puede elegir: los que monitorean al menos una de sus competencias de esa hora.
+function salonesDe(hora) {
+  const m = new Map();
+  delGrupo(hora).forEach(c => (c.salones || []).forEach(s => m.set(s.id, s)));
+  return [...m.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+}
+function salonSel(hora) {
+  const ops = salonesDe(hora), id = salonElegido.get(kSes(hora));
+  return ops.find(s => s.id === id) || (ops.length === 1 ? ops[0] : null);
+}
+const claveOk = hora => sesionesOk.has(kSes(hora));
+
+async function probarClave(hora, texto) {
+  const salon = salonSel(hora);
+  if (!salon) return {ok: false, msg: "Elige primero tu salón."};
+  try {
+    const d = await api("/sesion/verificar", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({codigo: participante.codigo, hora, salon_id: salon.id, clave: texto})
+    });
+    sesionesOk.set(kSes(hora), {pase: d.sesion, salon});
+    return {ok: true, msg: ""};
+  } catch (e) { return {ok: false, msg: e.message}; }
+}
+// Cabecera con el pase de la sesión para una competencia (vacía si no hay).
+function cabSesion(compId) {
+  const c = comps.find(x => x.id === compId);
+  const v = c && sesionesOk.get(kSes(c.hora_disponible));
+  return v ? {"X-Sesion": v.pase} : {};
+}
+const bloqueClave = hora => {
+  const v = sesionesOk.get(kSes(hora));
+  if (v) return `<div class="bloque-clave"><p class="okclave">✓ Sesión verificada · Salón ${esc(v.salon.nombre)}</p></div>`;
+  const ops = salonesDe(hora);
+  if (!ops.length) return `<div class="bloque-clave"><p class="sinsalon">Ningún salón tiene a su cargo tus competencias de esta hora. Avisa al docente.</p></div>`;
+  const sel = salonSel(hora);
+  return `<div class="bloque-clave">
+    <label class="mute" style="display:block;margin:14px 0 6px">¿En qué salón estás?</label>
+    <select class="dsel" data-salon="${esc(hora)}">
+      ${ops.length > 1 ? `<option value="">Elige tu salón</option>` : ""}
+      ${ops.map(s => `<option value="${s.id}"${sel && sel.id === s.id ? " selected" : ""}>${esc(s.nombre)}</option>`).join("")}
+    </select>
+    <div class="clave"><label class="mute">Clave del salón (te la da el docente en el salón)</label>
+      <input type="text" inputmode="numeric" maxlength="${CLAVE_DIGITOS}" autocomplete="off" placeholder="${"•".repeat(CLAVE_DIGITOS)}" data-clave="${esc(hora)}">
+      <p class="err cmsg"></p></div></div>`;
+};
+
+/* ---------- 1. ingreso con código ----------
+   Por defecto se usa el participante que ya inició sesión en Sistema de Estudio (localStorage "glosario_codigo").
+   Si la persona elige otro participante aquí, ese código queda solo para esta sesión del Torneo
+   (sessionStorage) y NO modifica la sesión de Sistema de Estudio. */
+const codigoSistema = () => { try { return localStorage.getItem("glosario_codigo") || ""; } catch (e) { return ""; } };
+const codigoAlterno = () => { try { return sessionStorage.getItem("torneo_codigo") || ""; } catch (e) { return ""; } };
+const fijarAlterno = c => { try { c ? sessionStorage.setItem("torneo_codigo", c) : sessionStorage.removeItem("torneo_codigo"); } catch (e) {} };
+
+async function entrarCon(codigo, auto = false) {
+  clearInterval(timer);
+  app.innerHTML = `<p class="mute">Entrando como ${esc(codigo)}…</p>`;
+  try {
+    const d = await api("/intentos?codigo=" + encodeURIComponent(codigo));
+    participante = d.participante; intentos = d.intentos || [];
+    await cargarCompetencias();
+    fijarAlterno(codigo.toLowerCase() === codigoSistema().toLowerCase() ? "" : codigo);
+    vistaInicio();
+  } catch (e) {
+    if (codigo === codigoAlterno()) fijarAlterno("");
+    vistaLogin(e.message, auto ? codigo : "");
+  }
+}
+
+function vistaLogin(msg = "", previo = "") {
+  clearInterval(timer);
+  const sis = codigoSistema();
+  app.innerHTML = `
+    <h1>Mis competencias</h1>
+    <p class="mute">Escribe tu código de participante para ver qué puedes responder ahora.</p>
+    <p><input type="text" id="codigo" placeholder="Tu código" autocomplete="off" autocapitalize="characters" value="${esc(previo)}"></p>
+    <button id="entrar">Ingresar</button>
+    ${sis ? `<p style="margin-top:14px"><button class="link" id="usarSis">Usar el participante de Sistema de Estudio (${esc(sis)})</button></p>` : ""}
+    <p class="err" id="msg">${esc(msg)}</p>`;
+  const go = () => {
+    const codigo = document.getElementById("codigo").value.trim();
+    if (!codigo) return;
+    document.getElementById("entrar").disabled = true;
+    entrarCon(codigo);
+  };
+  document.getElementById("entrar").onclick = go;
+  document.getElementById("codigo").onkeydown = e => { if (e.key === "Enter") go(); };
+  const us = document.getElementById("usarSis");
+  if (us) us.onclick = () => { fijarAlterno(""); entrarCon(sis); };
+}
+
+async function cargarCompetencias() {
+  comps = await api("/competencias?codigo=" + encodeURIComponent(participante.codigo));
+  await cargarStats();
+}
+
+/* ---------- datos propios en cada torneo: posición, puntos, bonus, jornada ---------- */
+let stats = {};
+const tablasAbiertas = new Set(), tablasVistas = new Set();
+async function cargarStats() {
+  const q = "?codigo=" + encodeURIComponent(participante.codigo);
+  stats = {};
+  await Promise.all(comps.filter(c => c.inscrito).map(async c => {
+    const [det, cl, tb] = await Promise.all([
+      api(`/competencias/${c.id}${q}`).catch(() => null),
+      api(`/competencias/${c.id}/clasificacion${q}`).catch(() => null),
+      // tablas que publica el organizador desde Visualización de torneos (null si el worker aún no las tiene)
+      api(`/competencias/${c.id}/tablas${q}`).catch(() => null)
+    ]);
+    // la primera vez que se ven publicadas, la tabla de posiciones queda desplegada
+    if (tb && tb.publicado && !tablasVistas.has(c.id)) { tablasVistas.add(c.id); tablasAbiertas.add(c.id + ":posiciones"); }
+    stats[c.id] = {det, cl, tb};
+  }));
+}
+const ord = n => n + ".º";
+const num = n => Number.isInteger(n) ? n : (Math.round(n * 10) / 10);
+
+/* ---------- tablas publicadas: cada celda de participante ya llega con su NOMBRE DE USUARIO ---------- */
+const COL_TEXTO = new Set(["participante", "local", "visitante", "club", "iglesia"]);
+function tbToggle(d) { d.open ? tablasAbiertas.add(d.dataset.k) : tablasAbiertas.delete(d.dataset.k); }
+function fechaPub(txt) {
+  const d = new Date(String(txt || "").replace(" ", "T") + "Z");
+  return isNaN(d) ? "" : d.toLocaleString("es-CO", {dateStyle: "medium", timeStyle: "short"});
+}
+function tablaHtml(compId, t) {
+  const k = compId + ":" + t.id;
+  const texto = t.columnas.map(c => COL_TEXTO.has(String(c.t).toLowerCase()));
+  const stk = texto.indexOf(true); // la primera columna de nombres queda fija al desplazar en el celular
+  const cab = t.columnas.map((c, i) =>
+    `<th class="${texto[i] ? "l" : ""}${i === stk && t.columnas.length > 5 ? " stk" : ""}" title="${esc(c.ayuda || "")}">${esc(c.t)}</th>`).join("");
+  const filas = t.filas.map(f => `<tr class="${f.yo ? "yo" : ""}">${f.c.map((v, i) => {
+    const cls = [texto[i] ? "l" : "", i === stk && t.columnas.length > 5 ? "stk" : "", t.columnas[i] && t.columnas[i].t === "#" ? "rk" : ""].filter(Boolean).join(" ");
+    const cont = v && typeof v === "object" ? esc(v.u) + (v.yo ? " (tú)" : "") : esc(v);
+    return `<td${cls ? ` class="${cls}"` : ""}>${cont}</td>`;
+  }).join("")}</tr>`).join("");
+  return `<details class="tb-d" data-k="${esc(k)}" ontoggle="tbToggle(this)"${tablasAbiertas.has(k) ? " open" : ""}>
+    <summary>${esc(t.titulo)}</summary>${t.nota ? `<p class="mute tb-nota">${esc(t.nota)}</p>` : ""}
+    <div class="tb-wrap"><table class="tb"><thead><tr>${cab}</tr></thead><tbody>${filas}</tbody></table></div></details>`;
+}
+function tablasHtml(c, tb) {
+  const jor = tb.tablas.filter(t => /^jornada-/.test(t.id));
+  const otras = tb.tablas.filter(t => !/^jornada-/.test(t.id));
+  const kj = c.id + ":jornadas";
+  const grupo = jor.length ? `<details class="tb-d" data-k="${kj}" ontoggle="tbToggle(this)"${tablasAbiertas.has(kj) ? " open" : ""}>
+      <summary>Enfrentamientos por jornada (${jor.length})</summary>${jor.map(t => tablaHtml(c.id, t)).join("")}<div style="height:8px"></div></details>` : "";
+  const m = tb.meta || {};
+  const pie = [m.jornadas_total ? `${m.jornadas_completas || 0} de ${m.jornadas_total} jornadas completas` : "", m.en_curso ? "hay enfrentamientos en curso (provisional)" : "", tb.publicado_en ? `actualizado ${fechaPub(tb.publicado_en)}` : ""].filter(Boolean).join(" · ");
+  const kt = c.id + ":todas";
+  return `<details class="tbs" data-k="${kt}" ontoggle="tbToggle(this)"${tablasAbiertas.has(kt) ? " open" : ""}><summary>Ver tablas de resultados</summary>
+    ${otras.map(t => tablaHtml(c.id, t)).join("")}${grupo}${pie ? `<p class="mute tb-pie">${esc(pie)}</p>` : ""}</details>`;
+}
+
+function panel(c, conTitulo = false) {
+  const s = stats[c.id];
+  if (!s || (!s.det && !s.cl && !s.tb)) return "";
+  const {det, cl, tb} = s;
+  const titulo = conTitulo ? `<div class="ptitulo">${esc(c.titulo)}</div>` : "";
+  const cajas = [];
+
+  // jornada (siempre visible)
+  if (det && c.total_jornadas > 0) {
+    const fin = !!det.terminada; // solo si el organizador la declaro terminada
+    cajas.push(`<div class="stat"><b>${fin ? "Terminada" : `${det.jornada_actual ?? "–"} / ${c.total_jornadas}`}</b><span>Jornada${fin ? "s" : ""}</span></div>`);
+  }
+
+  let tabla = "", aviso = "";
+  const AVISO_OCULTO = `<p class="mute" style="margin:8px 0 0">La clasificación se mostrará cuando termine la competencia.</p>`;
+  if (tb && tb.ocultos) {
+    aviso = AVISO_OCULTO;
+  } else if (tb && tb.publicado) {
+    // La clasificación sale de lo que el organizador publicó en Visualización de torneos.
+    const filas = tb.clasificacion || [];
+    const yo = filas.find(f => f.yo);
+    if (yo) {
+      cajas.unshift(`<div class="stat pos"><b>${ord(yo.posicion)}</b><span>Posición de ${filas.length}</span></div>`);
+      cajas.push(`<div class="stat"><b>${num(yo.total)}</b><span>Puntos totales</span></div>`);
+      cajas.push(`<div class="stat"><b>${yo.v}-${yo.e}-${yo.d}</b><span>Victorias · empates · derrotas</span></div>`);
+      if (yo.bonus) cajas.push(`<div class="stat"><b>+${num(yo.bonus)}</b><span>Puntos bonus</span></div>`);
+    }
+    tabla = tablasHtml(c, tb);
+  } else if (tb) {
+    // el worker ya sabe de tablas publicadas, pero el organizador todavía no publicó ninguna
+    aviso = `<p class="mute" style="margin:8px 0 0">Las tablas de resultados aparecerán aquí cuando el organizador las publique.</p>`;
+  } else if (cl && cl.ocultos) {
+    aviso = AVISO_OCULTO;
+  } else if (cl) {
+    // respaldo: worker sin tablas publicadas -> suma de aciertos como antes
+    const filas = cl.clasificacion || [];
+    const yo = filas.find(f => f.yo);
+    if (yo) {
+      cajas.unshift(`<div class="stat pos"><b>${ord(yo.posicion)}</b><span>Posición de ${filas.length}</span></div>`);
+      cajas.push(`<div class="stat"><b>${num(yo.total)}</b><span>Puntos totales</span></div>`);
+      cajas.push(`<div class="stat"><b>${num(yo.puntaje)} / ${num(yo.maximo)}</b><span>Aciertos · ${num(yo.porcentaje)}%</span></div>`);
+      if (yo.bonus) cajas.push(`<div class="stat"><b>+${num(yo.bonus)}</b><span>Puntos bonus</span></div>`);
+    }
+    if (filas.length) {
+      tabla = `<details class="clas"><summary>Ver clasificación</summary>` + filas.map(f =>
+        `<div class="row${f.yo ? " yo" : ""}">
+          <span><span class="n">${f.posicion}</span> ${esc((f.usuario || "Participante") + (f.yo ? " (tú)" : ""))}</span>
+          <strong>${num(f.total)}</strong></div>`).join("") + `</details>`;
+    }
+  }
+  if (!cajas.length && !tabla && !aviso) return "";
+  return `${titulo}${cajas.length ? `<div class="stats">${cajas.join("")}</div>` : ""}${aviso}${tabla}`;
+}
+
+/* ---------- 2. inicio: lo que coincide con día y hora ---------- */
+function vistaInicio() {
+  clearInterval(timer);
+  const mias = comps.filter(c => c.inscrito);
+  const abiertas = mias.filter(c => estado(c) === "abierta");
+  const grupos = {};
+  abiertas.forEach(c => (grupos[c.hora_disponible] ||= []).push(c));
+
+  let html = `<div class="top"><div><h1>Hola, ${esc(participante.nombre.split(" ")[0])}</h1>
+    <span class="mute">Código ${esc(participante.codigo)}</span></div><button class="link" id="salir">Cambiar participante</button></div>`;
+
+  if (!mias.length) {
+    html += `<p>Aún no estás inscrito en ninguna competencia.</p>`;
+  } else if (!abiertas.length) {
+    html += `<div class="card"><strong>Ahora no tienes nada para responder.</strong>
+      <p class="mute" style="margin:6px 0 0">Cuando llegue el día y la hora de una de tus competencias, aparecerá aquí.</p></div>`;
+  } else {
+    html += Object.entries(grupos).map(([hora, lista]) => {
+      const ids = lista.map(c => c.id).join(",");
+      const chips = lista.map(c => `<span class="chip">${esc(c.titulo)}</span>`).join("");
+      return lista.length > 1
+        ? `<div class="card run"><span class="tag">Recorrido · ${esc(hora)}</span>
+            <p style="margin:0">Estas ${lista.length} competencias coinciden en día y hora. Respondes todas las preguntas seguidas y después se reparten a cada competencia.</p>
+            <div class="chips">${chips}</div>${lista.map(c => panel(c, true)).join("")}${bloqueClave(hora)}<div style="height:12px"></div><button data-run="${ids}"${claveOk(hora) ? "" : " disabled"}>Iniciar recorrido</button></div>`
+        : `<div class="card"><span class="tag">Disponible ahora · ${esc(hora)}</span>
+            <div class="q" style="margin-top:0">${esc(lista[0].titulo)}</div>
+            <p class="mute">${esc(lista[0].organizacion || "")}</p>${panel(lista[0])}${bloqueClave(hora)}<div style="height:12px"></div><button data-run="${ids}"${claveOk(hora) ? "" : " disabled"}>Responder</button></div>`;
+    }).join("");
+  }
+
+  const otras = mias.filter(c => estado(c) !== "abierta");
+  if (otras.length) {
+    html += `<h2>Tus otras competencias</h2>` + otras.map(c =>
+      `<div class="card"><div class="row" style="border:0;padding-top:0"><div><strong>${esc(c.titulo)}</strong><br><span class="mute">${esc(horario(c))}</span></div>
+       <span class="mute">${ETIQ[estado(c)]}</span></div>${panel(c)}</div>`).join("");
+  }
+  app.innerHTML = html;
+  document.getElementById("salir").onclick = () => { participante = null; vistaLogin(); };
+  app.querySelectorAll("[data-run]").forEach(b => b.onclick = () => iniciar(b.dataset.run.split(",").map(Number)));
+  app.querySelectorAll("[data-clave]").forEach(inp => inp.oninput = async () => {
+    inp.value = inp.value.replace(/\D/g, "");
+    const card = inp.closest(".card"), msg = card.querySelector(".cmsg");
+    if (inp.value.length < CLAVE_DIGITOS) { msg.textContent = ""; return; }
+    const hora = inp.dataset.clave, texto = inp.value;
+    if (!salonSel(hora)) { msg.textContent = "Elige primero tu salón."; inp.value = ""; return; }
+    inp.disabled = true; msg.textContent = "Verificando…";
+    const r = await probarClave(hora, texto);
+    if (r.ok) {
+      card.querySelector(".bloque-clave").outerHTML = bloqueClave(hora);
+      card.querySelector("[data-run]").disabled = false;
+    } else { msg.textContent = r.msg; inp.disabled = false; inp.value = ""; inp.focus(); }
+  });
+  app.querySelectorAll("[data-salon]").forEach(sel => sel.onchange = () => {
+    salonElegido.set(kSes(sel.dataset.salon), +sel.value || null);
+    const m = sel.closest(".card").querySelector(".cmsg"); if (m) m.textContent = "";
+  });
+  timer = setInterval(vistaInicioSiCambia, 30000);
+}
+let firma = "";
+function vistaInicioSiCambia() {
+  const f = comps.filter(c => c.inscrito).map(c => c.id + estado(c)).join();
+  if (f !== firma) { firma = f; vistaInicio(); }
+}
+
+/* ---------- 3. recorrido: junta las preguntas de todas las competencias ---------- */
+async function iniciar(ids) {
+  // Doble condición: la competencia sigue abierta (día y hora) Y la sesión tiene su clave validada.
+  const permitido = ids.every(id => {
+    const c = comps.find(x => x.id === id);
+    return c && estado(c) === "abierta" && claveOk(c.hora_disponible);
+  });
+  if (!permitido) { vistaInicio(); return; }
+  clearInterval(timer);
+  app.innerHTML = `<p class="mute">Preparando preguntas…</p>`;
+  try {
+    const hechos = new Set(intentos.filter(i => !i.es_simulacro).map(i => i.cuestionario_id));
+    items = []; respuestas = []; enviados = {}; idx = 0; activos = ids;
+    for (const id of ids) {
+      const det = await api(`/competencias/${id}?codigo=${encodeURIComponent(participante.codigo)}`);
+      const pend = det.temas.filter(t => !hechos.has(t.id));
+      const cuestionarios = await Promise.all(pend.map(t => api("/cuestionarios/" + t.id, {headers: cabSesion(id)})));
+      cuestionarios.forEach((q, i) => q.preguntas.forEach(p =>
+        items.push({comp: id, tema: pend[i].id, temaNombre: pend[i].nombre, p})));
+    }
+    if (!items.length) {
+      app.innerHTML = `<h1>Todo respondido</h1><p class="mute">No tienes preguntas pendientes en estas competencias.</p><button id="v">Volver</button>`;
+      document.getElementById("v").onclick = vistaInicio; return;
+    }
+    window.onbeforeunload = e => { e.preventDefault(); e.returnValue = ""; };
+    vistaPregunta();
+  } catch (e) {
+    app.innerHTML = `<p class="err">${esc(e.message)}</p><button id="v">Volver</button>`;
+    document.getElementById("v").onclick = vistaInicio;
+  }
+}
+
+/* Fase 1: solo la pregunta (sin cronómetro). Fase 2: opciones + cronómetro.
+   El tiempo cuenta desde que las opciones están pintadas en pantalla hasta el toque de respuesta. */
+let raf = 0;
+const ahora = () => performance.now();
+
+function cabecera(extra = "") {
+  const {temaNombre} = items[idx];
+  return `<div class="meta"><span class="mute">Pregunta ${idx + 1} de ${items.length} · ${esc(temaNombre)}</span>${extra}</div>
+    <div class="bar"><i style="width:${(idx / items.length) * 100}%"></i></div>`;
+}
+
+function vistaPregunta() {
+  cancelAnimationFrame(raf);
+  const {p} = items[idx];
+  app.innerHTML = `${cabecera()}
+    <div class="q">${esc(p.pregunta)}</div>
+    <p class="mute" style="margin:14px 0 22px">Lee con calma. El tiempo empieza cuando veas las opciones.</p>
+    <button id="ver">Ver opciones</button>`;
+  document.getElementById("ver").onclick = vistaOpciones;
+}
+
+function esCorrectaLocal(p, valor) {
+  if (p.tipo === "texto") return String(valor).trim().toLowerCase() === String(p.respuesta_correcta ?? "").trim().toLowerCase();
+  const sel = Array.isArray(valor) ? valor : [valor];
+  const buenas = p.opciones.filter(o => o.es_correcta).map(o => o.texto);
+  return sel.length === buenas.length && buenas.every(b => sel.includes(b));
+}
+
+function vistaOpciones() {
+  const {p} = items[idx];
+  let campo;
+  if (p.tipo === "texto") {
+    campo = `<p style="margin:16px 0"><input type="text" id="rt" autocomplete="off" placeholder="Tu respuesta"></p><button id="ok">Responder</button>`;
+  } else if (p.tipo === "multiple") {
+    campo = `<div class="ops">${p.opciones.map((o, i) =>
+      `<label class="op"><input type="checkbox" name="o" value="${i}"><span>${esc(o.texto)}</span></label>`).join("")}</div>
+      <p class="mute" style="margin:-8px 0 14px">Marca todas las correctas.</p><button id="ok" disabled>Responder</button>`;
+  } else {
+    campo = `<div class="ops">${p.opciones.map((o, i) =>
+      `<button class="op" data-i="${i}">${esc(o.texto)}</button>`).join("")}</div>`;
+  }
+  app.innerHTML = `${cabecera('<span class="timer" id="tm">0.00</span>')}<div class="q">${esc(p.pregunta)}</div>${campo}`;
+
+  // Arranca el reloj cuando las opciones ya están dibujadas (después de dos frames).
+  let t0 = null, listo = false;
+  const tm = document.getElementById("tm");
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    t0 = ahora(); listo = true;
+    const tick = () => { tm.textContent = ((ahora() - t0) / 1000).toFixed(2); raf = requestAnimationFrame(tick); };
+    tick();
+    const f = app.querySelector("#rt"); if (f) f.focus();
+  }));
+
+  // El instante del toque se toma ANTES de cualquier otra cosa.
+  const responder = (valor, tFin) => {
+    if (!listo) return;
+    cancelAnimationFrame(raf);
+    const seg = (tFin - t0) / 1000;
+    const ok = esCorrectaLocal(p, valor);
+    respuestas.push({
+      comp: items[idx].comp, tema: items[idx].tema, pregunta_id: p.id,
+      respuesta_usuario: Array.isArray(valor) ? valor.join(", ") : valor,
+      tiempo_respuesta: ok ? Math.round(seg * 1000) / 1000 : 0   // solo cuenta si acertó
+    });
+    idx++;
+    idx < items.length ? vistaPregunta() : enviar();
+  };
+
+  if (p.tipo === "seleccion") {
+    app.querySelectorAll("button.op").forEach(b =>
+      b.addEventListener("pointerdown", e => { const t = ahora(); if (e.button > 0) return; b.dataset.t = t; }));
+    app.querySelectorAll("button.op").forEach(b =>
+      b.onclick = () => responder(p.opciones[+b.dataset.i].texto, +b.dataset.t || ahora()));
+  } else if (p.tipo === "multiple") {
+    const ok = document.getElementById("ok");
+    app.querySelectorAll("input[name=o]").forEach(x => x.onchange = () =>
+      ok.disabled = !app.querySelector("input[name=o]:checked"));
+    ok.addEventListener("pointerdown", () => ok.dataset.t = ahora());
+    ok.onclick = () => responder([...app.querySelectorAll("input[name=o]:checked")].map(x => p.opciones[+x.value].texto), +ok.dataset.t || ahora());
+  } else {
+    const inp = document.getElementById("rt"), ok = document.getElementById("ok");
+    const enviarTxt = () => { const t = ahora(); if (inp.value.trim()) responder(inp.value.trim(), t); };
+    ok.onclick = enviarTxt;
+    inp.onkeydown = e => { if (e.key === "Enter") enviarTxt(); };
+  }
+}
+
+/* ---------- 4. reparto: cada tema se envía a su competencia ---------- */
+async function enviar(msg = "") {
+  app.innerHTML = `<p class="mute">Repartiendo tus respuestas a cada competencia…</p>`;
+  const porTema = {};
+  respuestas.forEach(r => (porTema[r.tema] ||= []).push(r));
+  try {
+    for (const [tema, lista] of Object.entries(porTema)) {
+      if (enviados[tema]) continue;
+      const previos = intentos.filter(i => i.cuestionario_id == tema && !i.es_simulacro).length;
+      enviados[tema] = await api(`/cuestionarios/${tema}/intentos`, {
+        method: "POST", headers: {"Content-Type": "application/json", ...cabSesion(lista[0].comp)},
+        body: JSON.stringify({codigo: participante.codigo, es_simulacro: false, intento_numero: previos + 1,
+          respuestas: lista.map(({pregunta_id, respuesta_usuario, tiempo_respuesta}) =>
+            ({pregunta_id, respuesta_usuario, tiempo_respuesta}))})
+      });
+      intentos.push({cuestionario_id: +tema, es_simulacro: 0, intento_numero: previos + 1});
+    }
+    window.onbeforeunload = null;
+    await cargarStats().catch(() => {});
+    vistaResultado();
+  } catch (e) {
+    app.innerHTML = `<h1>No se pudo enviar todo</h1><p>${esc(e.message)}</p>
+      <p class="mute">Tus respuestas siguen aquí. No cierres la página y vuelve a intentar.</p><button id="re">Reintentar envío</button>`;
+    document.getElementById("re").onclick = () => enviar();
+  }
+}
+
+function vistaResultado() {
+  const bloques = activos.map(id => {
+    const c = comps.find(x => x.id === id);
+    const temas = [...new Set(items.filter(i => i.comp === id).map(i => i.tema))];
+    const filas = temas.map(t => {
+      const r = enviados[t], nombre = items.find(i => i.tema === t).temaNombre;
+      return `<div class="row"><span>${esc(nombre)}</span><strong>${c.ocultar_resultados ? "Registrado" : `${r.puntaje_total} / ${r.puntaje_maximo}`}</strong></div>`;
+    }).join("");
+    const tot = temas.reduce((a, t) => a + enviados[t].puntaje_total, 0);
+    const max = temas.reduce((a, t) => a + enviados[t].puntaje_maximo, 0);
+    return `<div class="card"><div class="q" style="margin:0 0 8px">${esc(c.titulo)}</div>
+      ${c.ocultar_resultados ? `<p class="mute">Los resultados se mostrarán cuando termine la competencia.</p>` : `<div class="score">${tot} / ${max}</div>`}
+      <div style="margin-top:10px">${filas}</div>${panel(c)}</div>`;
+  }).join("");
+  app.innerHTML = `<h1>Respuestas enviadas</h1>
+    <p class="mute">${activos.length > 1 ? "Tus respuestas se repartieron entre las competencias del recorrido." : "Tus respuestas quedaron registradas."}</p>
+    ${bloques}<button id="v">Volver al inicio</button>`;
+  document.getElementById("v").onclick = async () => { await cargarCompetencias().catch(() => {}); vistaInicio(); };
+}
+
+document.getElementById("btnSistema").onclick = () => {
+  const d = "index.html";
+  typeof navTo === "function" ? navTo(d) : (location.href = d);
+};
+{ const inicial = codigoAlterno() || codigoSistema(); inicial ? entrarCon(inicial, true) : vistaLogin(); }
+</script>
+</body>
+</html>

@@ -217,16 +217,21 @@
     });
     cordova.openwith.addHandler(function (intent) {
       var items = intent.items || [];
+      // Respaldo: si el enlace de un conjunto llega por openwith (VIEW https), también se procesa
+      try {
+        var mcj = /CJ-[A-Z0-9]{4,}/i.exec(JSON.stringify(intent) || '');
+        if (mcj && typeof window.recibirEnlaceConjunto === 'function') window.recibirEnlaceConjunto(mcj[0]);
+      } catch (e) { /* noop */ }
       var handledOne = false;
-      var candidate = null;
       items.forEach(function (item) {
-        if (!candidate) candidate = item;
         if (handledOne || !looksLikeJsonItem(item)) return;
         handledOne = true;
         loadIncomingItem(item);
       });
-      if (!handledOne && candidate) loadIncomingItem(candidate);
-      if (intent.exit) { try { cordova.openwith.exit(); } catch (e) { /* noop */ } }
+      // OpenWith también recibe los enlaces HTTPS que abren la app. Solo
+      // consumir y cerrar la actividad cuando el intent contiene un JSON;
+      // los enlaces de conjuntos los procesa UniversalLinks en index.html.
+      if (handledOne && intent.exit) { try { cordova.openwith.exit(); } catch (e) { /* noop */ } }
     });
   }
 

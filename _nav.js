@@ -51,6 +51,34 @@
     window.location.href = url;
   };
 
+  // ── Enlaces de conjunto (…?conjunto=CJ-XXXXXXXX) en CUALQUIER página ──
+  // Llegan por UniversalLinks (https), por el esquema estudio:// o por openwith. Se guarda el código como pendiente,
+  // se olvida el último ámbito abierto y se procesa en index.html (en la vista de ámbitos).
+  var __cjUlt = { cod: '', t: 0 };
+  window.recibirEnlaceConjunto = function (url) {
+    var m = /CJ-[A-Z0-9]{4,}/i.exec(String(url || ''));
+    if (!m) return false;
+    var cod = m[0].toUpperCase(), ahora = Date.now();
+    if (__cjUlt.cod === cod && ahora - __cjUlt.t < 4000) return true;   // el mismo enlace puede llegar por 2 plugins a la vez
+    __cjUlt = { cod: cod, t: ahora };
+    try { localStorage.setItem('conjunto_pendiente', cod); localStorage.removeItem('study_current_ambito'); } catch (e) {}
+    var cur = window.location.pathname.split('/').pop().split('?')[0].toLowerCase();
+    if (cur === '' || cur === 'index.html') {
+      if (typeof window.procesarEnlaceConjunto === 'function') window.procesarEnlaceConjunto(cod);
+    } else {
+      window.location.replace('index.html');
+    }
+    return true;
+  };
+  window.handleOpenURL = function (url) { setTimeout(function () { window.recibirEnlaceConjunto(url); }, 0); };
+  document.addEventListener('deviceready', function () {
+    try {
+      if (window.universalLinks && universalLinks.subscribe) {
+        universalLinks.subscribe(null, function (ev) { window.recibirEnlaceConjunto((ev && ev.url) || ''); });
+      }
+    } catch (e) {}
+  }, false);
+
   // Limpiar stack legacy (ya no lo usamos)
   window.__navStack = [];
   sessionStorage.removeItem('__navStack');

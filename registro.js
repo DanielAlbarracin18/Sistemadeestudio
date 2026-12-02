@@ -14,6 +14,37 @@
   const API_BASE = "https://api-worker.daniel-albarracin300.workers.dev";
   const apiKey = () => (window.APP_CONFIG && window.APP_CONFIG.API_KEY) || "";
 
+  // ---------- Espejo en IndexedDB (iPhone/Safari puede borrar localStorage) ----------
+  // Si localStorage se vacía, se restauran la lista de Usuarios y los contadores del código (evita códigos repetidos).
+  const ESPEJO_KEYS = ["app_usuarios", "estacionNum_v1", "contadorCodigos_v1"];
+  function espejoDb() {
+    return new Promise((res, rej) => {
+      if (!window.indexedDB) return rej(new Error("sin IndexedDB"));
+      const r = indexedDB.open("registro_espejo", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("kv");
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  }
+  async function espejoGuardar() {
+    try {
+      const o = {};
+      ESPEJO_KEYS.forEach((k) => { const v = localStorage.getItem(k); if (v !== null) o[k] = v; });
+      const db = await espejoDb();
+      db.transaction("kv", "readwrite").objectStore("kv").put(o, "datos");
+    } catch (e) { /* no crítico */ }
+  }
+  async function espejoRestaurar() {
+    try {
+      const db = await espejoDb();
+      const o = await new Promise((res) => {
+        const q = db.transaction("kv").objectStore("kv").get("datos");
+        q.onsuccess = () => res(q.result || null); q.onerror = () => res(null);
+      });
+      if (o) ESPEJO_KEYS.forEach((k) => { if (o[k] != null && localStorage.getItem(k) === null) localStorage.setItem(k, o[k]); });
+    } catch (e) { /* no crítico */ }
+  }
+  espejoRestaurar();
+
   let ultimoCodigo = "";
   let denominacionValida = false;
   let denTimer;
@@ -100,6 +131,7 @@
     try { cont = JSON.parse(localStorage.getItem("contadorCodigos_v1") || "{}"); } catch { cont = {}; }
     cont[clave] = (cont[clave] || 0) + 1;
     localStorage.setItem("contadorCodigos_v1", JSON.stringify(cont));
+    espejoGuardar();
     const dias = Math.floor((f.setHours(0, 0, 0, 0) - EPOCA_BASE) / 86400000);
     const valor = dias * 1296 * 10000 + estacionNum() * 10000 + cont[clave];
     return "P" + valor.toString(36).toUpperCase();
@@ -211,8 +243,25 @@
       if (lista.some((u) => String(u.codigo).toLowerCase() === codigo.toLowerCase())) return;
       lista.push({ id: Date.now().toString() + Math.random().toString(36).slice(2, 6), nombre, codigo });
       localStorage.setItem("app_usuarios", JSON.stringify(lista));
+      espejoGuardar();
       // Si estamos en usuarios.html, refrescar la lista en pantalla
       if (typeof users !== "undefined" && typeof render === "function") { users = lista; render(); }
+    } catch (e) { /* no crítico */ }
+  }
+
+  // Deja al participante recién registrado como la sesión del dispositivo (solo si aún no hay una sesión activa,
+  // para no pisar a quien registra a otras personas). Se guarda el código de inmediato y luego se intenta el login.
+  function recordarSesion(codigo) {
+    try {
+      if (typeof gHaySesion !== "function" || gHaySesion()) return;
+      G_COD = codigo; G_TOKEN = ""; G_USER = null;
+      gGuardar();
+      if (typeof pintarParticipante === "function") pintarParticipante();
+      if (typeof gLoginPost === "function") {
+        gLoginPost(codigo)
+          .then(() => { if (typeof pintarParticipante === "function") pintarParticipante(); })
+          .catch(() => { /* queda el código guardado; el token se obtiene en la próxima consulta */ });
+      }
     } catch (e) { /* no crítico */ }
   }
 
@@ -245,6 +294,7 @@
       await apiQuery("INSERT INTO cuentas (participante_codigo) VALUES (?)", [codigo]);
 
       agregarALocal(nombre, codigo);
+      recordarSesion(codigo);
       ultimoCodigo = codigo;
       $("rgCodigo").textContent = codigo;
       $("rgForm").style.display = "none";

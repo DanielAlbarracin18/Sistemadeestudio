@@ -14,6 +14,9 @@
   .gear-btn { background: transparent; border: none; color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 0 0.15rem; border-radius: 8px; flex-shrink: 0; }
   .gear-btn:hover, .gear-btn.on { background: rgba(255,255,255,0.12); }
 
+  .switch-btn { background: rgba(255,255,255,0.12); border: none; color: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer; padding: 0.35rem 0.6rem; border-radius: 8px; flex-shrink: 0; }
+  .switch-btn:hover { background: rgba(255,255,255,0.25); }
+
   .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
 
   .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; gap: 0.75rem; flex-wrap: wrap; }
@@ -141,11 +144,18 @@
   <script src="_nav.js"></script>
   <script src="cordova.js" onerror="void 0"></script>
   <script src="_share.js" onerror="void 0"></script>
+<script>
+function irATorneo() {
+  var destino = 'Torneo de Estudio.html';
+  if (typeof navTo === 'function') navTo(destino); else location.href = encodeURI(destino);
+}
+</script>
 </head>
 <body>
 
 <header>
   <h1 id="headerTitle">Sistema de Estudio</h1>
+  <button class="switch-btn" id="btnTorneo" onclick="irATorneo()" title="Ir a Torneo de Estudio" aria-label="Alternar a Torneo de Estudio">&#8644;</button>
   <button class="gear-btn" id="btnToggleOpts" onclick="toggleSubjOpts()" aria-label="Opciones" aria-expanded="false" aria-haspopup="menu">&#9881;&#xFE0E;</button>
   <div class="subj-opts" id="subjOpts" role="menu" style="display:none;">
     <button class="btn btn-ghost" id="btnNewAmbito" onclick="openNewAmbito()">🗂️ Nuevo Ámbito</button>
@@ -511,7 +521,12 @@ function migrateToAmbitos() {
 function initView() {
   migrateToAmbitos();
   const last = localStorage.getItem('study_current_ambito');
-  if (last && ambitos.find(a => a.id === last)) {
+  let hayEnlaceCj = false;
+  try { hayEnlaceCj = !!localStorage.getItem('conjunto_pendiente') || /[?&#]conjunto=/i.test(location.search + location.hash); } catch (e) {}
+  if (hayEnlaceCj) {
+    // Un enlace de conjunto manda: se abre donde están los ámbitos, no en el último ámbito abierto
+    homeTab = 'ambitos'; viewMode = 'ambitos'; currentAmbitoId = null;
+  } else if (last && ambitos.find(a => a.id === last)) {
     currentAmbitoId = last;
     viewMode = 'subjects';
   } else {
@@ -1006,9 +1021,20 @@ function extraerCodigoConjunto(txt) {
 function procesarEnlaceConjunto(url) {
   const cod = extraerCodigoConjunto(url);
   if (!cod) return false;
-  try { localStorage.setItem(CJ_PENDIENTE, cod); } catch (e) {}
+  try {
+    localStorage.setItem(CJ_PENDIENTE, cod);
+    localStorage.removeItem('study_current_ambito');   // que ningún reinicio/recarga reabra el último ámbito: el enlace manda
+  } catch (e) {}
   abrirConjuntoPendiente();
   return true;
+}
+/* Lleva a la vista de ámbitos pase lo que pase (ámbito abierto, carpeta, pestaña Tareas, modales abiertos) */
+function irAVistaAmbitos() {
+  document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+  homeTab = 'ambitos';                       // sin guardarlo: solo para esta vista
+  viewMode = 'ambitos'; currentAmbitoId = null; currentCarpetaId = null; subjTab = 'asignaturas';
+  render();
+  try { window.scrollTo(0, 0); } catch (e) {}
 }
 let abriendoConjunto = false;
 async function abrirConjuntoPendiente() {
@@ -1025,15 +1051,17 @@ async function abrirConjuntoPendiente() {
     const dup = ambitos.find(a => String(a.conjuntoCodigo || '').toUpperCase() === cod);
     if (dup) {
       try { localStorage.removeItem(CJ_PENDIENTE); } catch (e) {}
-      viewMode = 'ambitos'; currentCarpetaId = null; render();
+      irAVistaAmbitos();
       await actualizarAmbitoDesdeConjunto(dup.id);          // ya lo tienes: solo se ponen al día sus asignaturas
       return;
     }
+    irAVistaAmbitos();                                       // primero se muestra la vista de ámbitos, ahí aparecerá el nuevo
     showToast('🛰️ Abriendo el conjunto ' + cod + '…');
     const r = await crearAmbitoDesdeConjunto(cod);
     try { localStorage.removeItem(CJ_PENDIENTE); } catch (e) {}
     if (!r) return;
-    viewMode = 'ambitos'; currentCarpetaId = null; render();
+    try { localStorage.removeItem('study_current_ambito'); } catch (e) {}
+    irAVistaAmbitos();
     showToast(r.n ? `✅ Ámbito «${r.ambito.name}» creado con ${r.n} asignatura${r.n !== 1 ? 's' : ''}` : `⚠️ Ámbito «${r.ambito.name}» creado, pero el conjunto no tiene asignaturas visibles para ti`);
   } catch (e) {
     if (e.status === 401) { showToast('⚠️ Tu código ya no es válido: vuelve a ingresarlo en 🔑 Participante.'); openParticipante(); }   // se conserva el pendiente
@@ -1043,11 +1071,11 @@ async function abrirConjuntoPendiente() {
 /* ── Puente navegador → app ──
    Si el enlace se abre en el navegador del celular (Android) en vez de en la app, esta pantalla manda el enlace a la app instalada
    (intent://… con el esquema estudio://) y NO crea nada en la web. Solo si la app no está instalada se cae a la web (?web=1). */
-const APP_PAQUETE = 'com.estudio.app';
+const APP_PAQUETE = 'com.estudio.app', APP_ESQUEMA = 'estudio';
 const enAppCordova = () => !!window.cordova || location.protocol === 'file:' || location.hostname === 'localhost';
 function mostrarPuenteApp(cod) {
   const web = location.origin + location.pathname + '?conjunto=' + encodeURIComponent(cod) + '&web=1';
-  const intent = 'intent://danielalbarracin18.github.io/Sistemadeestudio/index.html?conjunto=' + encodeURIComponent(cod) + '#Intent;scheme=https;package=' + APP_PAQUETE + ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+  const intent = 'intent://conjunto/' + cod + '#Intent;scheme=' + APP_ESQUEMA + ';package=' + APP_PAQUETE + ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
   const d = document.createElement('div');
   d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#1a1a2e;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,sans-serif';
   d.innerHTML = '<div style="max-width:360px"><div style="font-size:2.6rem">🛰️</div>'
@@ -1059,10 +1087,11 @@ function mostrarPuenteApp(cod) {
   setTimeout(() => { try { location.href = intent; } catch (e) {} }, 400);   // intento automático; si Chrome lo bloquea, queda el botón
 }
 
-/* Cordova: UniversalLinks recibe el enlace https que abre la app. */
-window.handleOpenURL = function (url) { setTimeout(() => procesarEnlaceConjunto(url), 0); };
+/* Cordova (app instalada): el enlace llega por handleOpenURL (esquema propio) o por universalLinks (enlaces https verificados) */
+window.handleOpenURL = function (url) { setTimeout(() => (window.recibirEnlaceConjunto || procesarEnlaceConjunto)(url), 0); };
+document.addEventListener('resume', () => { setTimeout(abrirConjuntoPendiente, 0); }, false);   // app en segundo plano que vuelve con un enlace pendiente
 document.addEventListener('deviceready', () => {
-  try { if (window.universalLinks && universalLinks.subscribe) universalLinks.subscribe(null, ev => procesarEnlaceConjunto((ev && ev.url) || '')); } catch (e) {}
+  try { if (window.universalLinks && universalLinks.subscribe) universalLinks.subscribe(null, ev => (window.recibirEnlaceConjunto || procesarEnlaceConjunto)((ev && ev.url) || '')); } catch (e) {}
 }, false);
 
 async function saveAmbito() {
@@ -1456,14 +1485,59 @@ window.addEventListener('study:incoming-import', tryConsumeIncomingImport);
 /* ── Participante (solo REFERENCIA): el código permite LEER el glosario (contextos, orígenes y definiciones). No modifica nada. ── */
 const GAPI = 'https://glosario-api.daniel-albarracin300.workers.dev';
 let G_TOKEN = '', G_USER = null, G_COD = '';
+/* Persistencia de la sesión del participante.
+   En Cordova/Android localStorage es estable. En iPhone/Safari (web) puede perderse (modo privado, navegador interno de WhatsApp/Instagram,
+   limpieza de Safari), así que se guarda en 3 sitios: localStorage + cookie + IndexedDB, y se restaura desde cualquiera que sobreviva. */
+const G_SK = 'glosario_sesion';
+let G_LISTO = false;   // no se borran los respaldos hasta haber intentado restaurar
 try { G_COD = localStorage.getItem('glosario_codigo') || ''; G_TOKEN = localStorage.getItem('glosario_token') || ''; G_USER = JSON.parse(localStorage.getItem('glosario_user') || 'null'); } catch (e) {}
+const gSesionObj = () => ({ c: G_COD, t: G_TOKEN, u: G_USER });
+function gAplicar(o) { if (o && (o.c || o.t)) { G_COD = o.c || ''; G_TOKEN = o.t || ''; G_USER = o.u || null; return true; } return false; }
+function gCookieSet(o) {
+  try {
+    const base = '; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    document.cookie = o ? G_SK + '=' + encodeURIComponent(JSON.stringify(o)) + '; max-age=31536000' + base : G_SK + '=; max-age=0' + base;
+  } catch (e) {}
+}
+function gCookieGet() {
+  try { const m = document.cookie.match(new RegExp('(?:^|; )' + G_SK + '=([^;]*)')); return m ? JSON.parse(decodeURIComponent(m[1])) : null; } catch (e) { return null; }
+}
+function gIdb() {
+  return new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error('sin IndexedDB'));
+    const r = indexedDB.open('glosario_sesion_db', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function gIdbSet(o) {
+  try { const db = await gIdb(); const tx = db.transaction('kv', 'readwrite'); o ? tx.objectStore('kv').put(o, G_SK) : tx.objectStore('kv').delete(G_SK); } catch (e) {}
+}
+async function gIdbGet() {
+  try { const db = await gIdb(); return await new Promise(res => { const q = db.transaction('kv').objectStore('kv').get(G_SK); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; }
+}
 function gGuardar() {
+  const hay = !!(G_COD || G_TOKEN);
   try {
     G_COD ? localStorage.setItem('glosario_codigo', G_COD) : localStorage.removeItem('glosario_codigo');
     if (G_TOKEN) { localStorage.setItem('glosario_token', G_TOKEN); localStorage.setItem('glosario_user', JSON.stringify(G_USER)); }
     else { localStorage.removeItem('glosario_token'); localStorage.removeItem('glosario_user'); }
   } catch (e) {}
+  if (!G_LISTO && !hay) return;            // aún restaurando: no borrar los respaldos
+  gCookieSet(hay ? gSesionObj() : null);
+  gIdbSet(hay ? gSesionObj() : null);
 }
+async function gRestaurar() {
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  let recuperada = false;
+  if (!gHaySesion()) recuperada = gAplicar(gCookieGet()) || gAplicar(await gIdbGet());
+  G_LISTO = true;
+  gGuardar();                                // vuelve a escribir en los 3 sitios
+  if (recuperada) { pintarParticipante(); abrirConjuntoPendiente(); }
+}
+// iOS cierra la página sin avisar: al ocultarse se vuelve a guardar lo que haya en memoria (incluye lo que asigne registro.js)
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') gGuardar(); });
+window.addEventListener('pagehide', gGuardar);
 const gNk = x => String(x == null ? '' : x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const gHaySesion = () => !!(G_TOKEN || G_COD);
 /* Clave de la API: viene de config.local.js (solo en tu computador, NO se sube a GitHub). Si el Worker usa otro nombre de cabecera, cambia solo GKEY_HEADER. */
@@ -1833,6 +1907,7 @@ document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('cli
 sessionStorage.removeItem('__navStack');
 initView();
 pintarParticipante();
+gRestaurar();
 tryConsumeIncomingImport();
 (function () {
   let hay = false;
