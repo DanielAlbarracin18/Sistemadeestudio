@@ -198,6 +198,8 @@ header {
   background: #4f46e5; border-color: #4f46e5; color: #fff;
 }
 
+.glos-refresh { border: 1.5px solid #c7d2fe; background: #fff; color: #4f46e5; border-radius: 8px; padding: .25rem .55rem; font-size: .85rem; cursor: pointer; flex-shrink: 0; }
+.glos-refresh:hover { background: #eef2ff; }
 /* Botón de confirmar selección */
 .glos-confirm-bar {
   padding: 0.75rem;
@@ -233,6 +235,19 @@ header {
 .completed-stat-label { font-size: 0.72rem; color: #9ca3af; font-weight: 600; text-transform: uppercase; }
 .completed-stat-val { font-size: 1.5rem; font-weight: 700; }
 
+/* ── RESUME SESSION ── */
+.resume-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 2rem 1rem; text-align: center; gap: 0.6rem;
+}
+.resume-icon { font-size: 3.2rem; }
+.resume-title { font-size: 1.3rem; font-weight: 700; }
+.resume-sub { font-size: 0.82rem; color: #6b7280; line-height: 1.5; max-width: 340px; margin-bottom: 0.4rem; }
+.resume-wrap .completed-stats { grid-template-columns: 1fr 1fr 1fr; max-width: 360px; margin-bottom: 0.8rem; }
+.resume-wrap .completed-stat-val { font-size: 1.2rem; }
+.resume-wrap .btn-main { flex: none; width: 100%; max-width: 300px; }
+.btn-stop { background: #fff; color: #dc2626; border: 2px solid #fca5a5 !important; }
+
 /* ── EMPTY/ERROR ── */
 .info-box { padding: 2rem 1.5rem; text-align: center; color: #9ca3af; }
 .error-box { background: #fef2f2; border: 1px solid #fca5a5; border-radius: 10px; padding: 1.5rem; margin: 1rem; text-align: center; color: #dc2626; }
@@ -263,6 +278,44 @@ header {
     0.5px -0.5px 1px #000,
     -0.5px 0.5px 1px #000;
 }
+/* ── Palabras de 4+ letras en las definiciones (botón 🔤) ── */
+  .pw-t { cursor: pointer; }
+  .pw-t:not(.m-completa):not(.m-letrasColor) { display: inline-block; min-width: 1.9em; text-align: center; background: #eceff4; color: #1a1a2e; border: 1px solid #e5e7eb; border-radius: 5px; padding: 0 .35em; font-weight: 700; line-height: 1.5; cursor: pointer; white-space: nowrap; }
+  .pw-t.m-simbolos, .pw-t.m-simbolosNum { white-space: normal; max-width: 100%; letter-spacing: .02em; }
+  .pw-s { display: inline-block; margin: 0 .1em; }
+  .pw-t.m-conteoColor { border-radius: 99px; border-color: rgba(0,0,0,.25); }
+  .pw-a { position: relative; border: none; background: none; color: #9ca3af; cursor: pointer; font-size: .8em; padding: 0 .2em; margin: 0 .1em; opacity: .7; font-family: inherit; line-height: 1; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .pw-a::after { content: ''; position: absolute; left: -.55em; right: -.55em; top: -.7em; bottom: -.7em; } /* área táctil ≈ 24×24 px */
+  .pw-l { font-weight: 700; text-shadow: .5px .5px 1px #000, -.5px -.5px 1px #000, .5px -.5px 1px #000, -.5px .5px 1px #000; }
+  .pw-a:hover, .pw-a:focus-visible { opacity: 1; color: #4f46e5; }
+  .pw-menu { position: fixed; z-index: 700; display: none; min-width: 11.5rem; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: .3rem; }
+  .pw-menu.open { display: block; }
+  .pw-menu .pw-title { font-size: .62rem; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #9ca3af; padding: .3rem .6rem .15rem; }
+  .pw-menu button { display: flex; align-items: center; gap: .5rem; width: 100%; text-align: left; background: none; border: none; padding: .45rem .6rem; border-radius: 7px; font: inherit; font-size: .82rem; cursor: pointer; color: #1a1a2e; }
+  .pw-menu button:hover { background: #eef2ff; }
+  .pw-menu button .dot { width: .9em; color: #4f46e5; font-weight: 700; }
+  .pw-menu button.on { font-weight: 700; }
+
+/* ── TÉRMINOS IRRELEVANTES ── */
+.irr-btn { background:#fff; border:1.5px solid #d1d5db; color:#6b7280; border-radius:7px; padding:0.2rem 0.5rem; font-size:0.72rem; font-weight:600; cursor:pointer; white-space:nowrap; text-transform:none; letter-spacing:0; }
+.irr-btn:hover { background:#f3f4f6; }
+.irr-btn.on { background:#fef3c7; border-color:#f59e0b; color:#92400e; }
+.main-card.irr { box-shadow: 0 0 0 2px #f59e0b, 0 2px 10px rgba(0,0,0,0.08); }
+.irr-note { display:none; margin-top:0.7rem; padding:0.5rem 0.65rem; background:#fffbeb; border-radius:8px; font-size:0.78rem; color:#92400e; line-height:1.4; }
+.irr-modal { position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:300; display:none; align-items:flex-end; justify-content:center; }
+.irr-modal.open { display:flex; }
+.irr-sheet { background:#fff; width:100%; max-width:560px; max-height:85vh; border-radius:16px 16px 0 0; display:flex; flex-direction:column; overflow:hidden; }
+.irr-head { display:flex; justify-content:space-between; align-items:center; padding:0.9rem 1rem 0.4rem; font-weight:700; font-size:1rem; }
+.irr-x { background:transparent; border:none; font-size:1.1rem; cursor:pointer; color:#6b7280; padding:0.2rem 0.4rem; }
+.irr-sub { padding:0 1rem 0.6rem; font-size:0.8rem; color:#6b7280; }
+.irr-list { overflow-y:auto; padding:0 0.75rem; flex:1; }
+.irr-item { display:flex; gap:0.6rem; align-items:center; padding:0.6rem 0.25rem; border-top:1px solid #f0f0f0; }
+.irr-item-txt { flex:1; min-width:0; }
+.irr-item-t { font-weight:600; font-size:0.9rem; word-break:break-word; }
+.irr-item-d { font-size:0.75rem; color:#9ca3af; margin-top:0.15rem; display:-webkit-box; -webkit-line-clamp:2; line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.irr-restore { background:#4f46e5; color:#fff; border:none; border-radius:7px; padding:0.35rem 0.65rem; font-size:0.75rem; font-weight:600; cursor:pointer; white-space:nowrap; }
+.irr-foot { padding:0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px)); border-top:1px solid #e5e7eb; }
+.irr-all { width:100%; background:#fff; border:1.5px solid #4f46e5; color:#4f46e5; border-radius:9px; padding:0.6rem; font-weight:700; font-size:0.85rem; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -281,19 +334,31 @@ header {
     <button class="header-back" id="btnBack">← Volver</button>
     <span class="header-title" id="headerTitle">Estudiar Glosario</span>
     <div class="header-tools">
+      <button class="tool-btn" id="irrMgrBtn" title="Términos irrelevantes" onclick="openIrrManager()">🚫 <span id="irrMgrCount">0</span></button>
+      <button class="tool-btn" id="pwBtn" title="Palabras de 4+ letras en las definiciones: elegir cómo verlas" onclick="pwGlobalMenu(event)">🔤</button>
+      <button class="tool-btn" id="btnChangeGrupo" title="Cambiar grupo" style="display:none" onclick="backToGroups()">🗂 Grupo</button>
       <button class="tool-btn" id="btnChangeGlosario" title="Cambiar glosario" style="display:none" onclick="backToSelector()">📚 Cambiar</button>
-      <button class="tool-btn" id="btnEnd" title="Terminar sesión">⏹</button>
+      <button class="tool-btn" id="btnEnd" title="Detener sesión" style="display:none">⏹ Detener</button>
     </div>
   </header>
 
-  <!-- GLOSARIO SELECT (shown only if there are 2+ glosarios loaded for this class) -->
+  <div id="srvLoading" class="info-box" style="display:none">⏳ Descargando glosario del servidor…</div>
+
+  <!-- GLOSARIO SELECT (se muestra si hay 2+ glosarios: locales y/o del servidor) -->
   <div id="glosarioScreen" style="display:none">
     <div class="glos-screen-intro">Selecciona uno o más glosarios para estudiar</div>
     <div class="glos-list" id="glosarioList"></div>
+    <div id="glosErr" class="error-box" style="display:none"></div>
     <div class="glos-confirm-bar">
       <div class="glos-sel-count" id="glosSelCount">Ningún glosario seleccionado</div>
       <button class="glos-confirm-btn" id="btnConfirmGlos" disabled onclick="confirmGlosarioSelection()">Estudiar seleccionados →</button>
     </div>
+  </div>
+
+  <!-- GRUPO SELECT (después de elegir glosario: todo o un grupo) -->
+  <div id="grupoScreen" style="display:none">
+    <div class="glos-screen-intro">¿Qué quieres estudiar?</div>
+    <div class="glos-list" id="grupoList"></div>
   </div>
 
   <!-- MODE SELECT (shown before game starts) -->
@@ -312,6 +377,25 @@ header {
       </div>
     </div>
     <div id="modeError" class="error-box" style="display:none"></div>
+  </div>
+
+  <!-- RESUME SESSION (sesión guardada en curso) -->
+  <div id="resumeScreen" style="display:none">
+    <div class="resume-wrap">
+      <div class="resume-icon">⏯️</div>
+      <div class="resume-title">Tienes una sesión en curso</div>
+      <div class="resume-sub" id="resumeSub"></div>
+      <div class="completed-stats">
+        <div class="completed-stat"><div class="completed-stat-label">Ronda</div><div class="completed-stat-val" id="rRound" style="color:#4f46e5"></div></div>
+        <div class="completed-stat"><div class="completed-stat-label">Correctas</div><div class="completed-stat-val" id="rCorrect" style="color:#16a34a"></div></div>
+        <div class="completed-stat"><div class="completed-stat-label">Incorrectas</div><div class="completed-stat-val" id="rWrong" style="color:#dc2626"></div></div>
+        <div class="completed-stat"><div class="completed-stat-label">Precisión</div><div class="completed-stat-val" id="rAcc" style="color:#4f46e5"></div></div>
+        <div class="completed-stat"><div class="completed-stat-label">Tiempo</div><div class="completed-stat-val dark" id="rTime"></div></div>
+        <div class="completed-stat"><div class="completed-stat-label">Vistos</div><div class="completed-stat-val dark" id="rSeen"></div></div>
+      </div>
+      <button class="btn-main btn-show" id="btnResume">▶ Continuar sesión</button>
+      <button class="btn-main btn-stop" id="btnResumeStop">⏹ Detener sesión</button>
+    </div>
   </div>
 
   <!-- GAME SCREEN -->
@@ -346,8 +430,10 @@ header {
         <div class="card-meta" id="cardMeta"></div>
         <div class="card-label">
           <span id="cardLabel">Definición</span>
+          <button type="button" class="irr-btn" id="btnIrr" title="Marcar este término como irrelevante: no volverá a aparecer" onclick="toggleIrrCurrent()">🚫 Irrelevante</button>
         </div>
         <div class="definition-text" id="mainText"></div>
+        <div class="irr-note" id="irrNote">🚫 Término irrelevante: no volverá a aparecer. Aún puedes responder para ver si acertaste.</div>
       </div>
     </div>
 
@@ -393,6 +479,14 @@ header {
           <div class="completed-stat-label">Precisión</div>
           <div class="completed-stat-val" id="cAcc" style="color:#4f46e5"></div>
         </div>
+        <div class="completed-stat">
+          <div class="completed-stat-label">Tiempo</div>
+          <div class="completed-stat-val dark" id="cTime"></div>
+        </div>
+        <div class="completed-stat">
+          <div class="completed-stat-label">Rondas</div>
+          <div class="completed-stat-val" id="cRounds" style="color:#4f46e5"></div>
+        </div>
       </div>
       <button class="btn-main btn-show" id="btnReset" style="max-width:220px">Volver a estudiar</button>
     </div>
@@ -400,6 +494,14 @@ header {
 
 </div><!-- #app -->
 
+<div class="irr-modal" id="irrModal" onclick="if(event.target===this)closeIrrManager()">
+  <div class="irr-sheet">
+    <div class="irr-head"><span>🚫 Términos irrelevantes</span><button type="button" class="irr-x" onclick="closeIrrManager()">✕</button></div>
+    <div class="irr-sub" id="irrSub"></div>
+    <div class="irr-list" id="irrList"></div>
+    <div class="irr-foot"><button type="button" class="irr-all" id="irrAllBtn" onclick="restoreAllIrr()">Restaurar todos</button></div>
+  </div>
+</div>
 <script src="_nav.js" onerror="void 0"></script>
 <script src="cordova.js" onerror="void 0"></script>
 <script src="_share.js" onerror="void 0"></script>
@@ -407,11 +509,19 @@ header {
 // ── CONFIG ──────────────────────────────────────────────────────────────
 const params     = new URLSearchParams(location.search);
 const subjectId   = params.get('s');
-const classId     = params.get('c');
+const crossParam  = params.get('cross');            // glosario cruzado: 'all' (toda la asignatura) o id de cohorte
+const classId     = params.get('c') || (crossParam ? '__cross_' + crossParam : null);
 const gidParam    = params.get('gid');
 const KEY_PREFIX  = `study_${subjectId}_${classId}`;
+
+// Glosario cruzado: no pertenece a ninguna clase, así que «Volver» regresa directo a la pantalla de la asignatura
+// (el volver normal intenta subir a una clase que no existe → «clase no encontrada» / «asignatura no encontrada»).
+function volverCruzado() { location.replace('clases.html?s=' + encodeURIComponent(subjectId || '')); }
+if (crossParam) { try { window.navBack = volverCruzado; } catch (e) {} }
 const LEGACY_KEY  = `${KEY_PREFIX}_glosario`;
 const INDEX_KEY   = `${KEY_PREFIX}_glosarios_index`;
+const SESSION_PREFIX = `${KEY_PREFIX}_study_session`; // una sesión por glosario (o combinación de glosarios); se borra solo al pulsar Detener
+let currentSessionKey = null;
 
 // ── LETTER COLORS (from dart) ────────────────────────────────────────────
 const LETTER_COLORS = {
@@ -470,6 +580,205 @@ let glosarioIndex = [];      // [{id, name}] de todos los glosarios cargados en 
 let multiSourceMode = false; // true si se combinaron 2+ glosarios en una sesión
 let selectedGlosarioNames = [];
 let baseHeaderTitle = 'Estudiar Glosario';
+let fullTerms       = [];    // todos los términos de los glosarios elegidos (sin filtrar por grupo)
+let groupList       = [];    // [{name, count}] grupos disponibles en la selección
+let selectedGroup   = null;  // null = todo; texto = un grupo ('' = términos sin grupo)
+let pendingSources  = null;  // glosarios elegidos, a la espera de elegir grupo
+let startingSel     = false;
+
+// ── SESIÓN ───────────────────────────────────────────────────────────────
+let sessionActive    = false;  // hay una sesión iniciada y sin detener
+let sessionId        = null;
+let sessionStartedAt = 0;
+let sessionBaseMs    = 0;      // tiempo de estudio acumulado en segmentos anteriores
+let sessionSegStart  = 0;      // inicio del segmento actual (0 = en pausa)
+let currentSources   = [];     // [{id, name}] glosarios de la sesión
+let termStats        = {};     // índice de término -> {ok, fail, slow, ms}
+let lastResult       = null;   // resultado de la última respuesta {ok, ms, correctKey}
+let currentPhase     = 'show'; // 'show' | 'confirm' | 'next'
+let pendingSession   = null;   // sesión guardada esperando "Continuar"/"Detener"
+let termIdx          = new Map();
+let termsSig         = '';
+
+// ── TÉRMINOS IRRELEVANTES ────────────────────────────────────────────────
+// Se guardan por clase (comunes a todos sus glosarios y grupos). Un término irrelevante
+// sale de las rondas, de las opciones falsas y de los conteos hasta que se restaure.
+const IRR_KEY = `${KEY_PREFIX}_terminos_irrelevantes`;
+let irrMap    = {};   // clave normalizada del término -> {t: término, d: definición, ts}
+let baseTerms = [];   // términos de la selección (glosarios + grupo) SIN filtrar: base estable de índices de sesión
+
+// Glosario cruzado: los irrelevantes de TODAS las clases de la asignatura cuentan aquí (unión),
+// más los que se marquen desde el estudio cruzado (se guardan en la clave propia del cruzado).
+function crossClassIrrKeys() {
+  const out = [];
+  try {
+    const subject = JSON.parse(localStorage.getItem('study_subjects') || '[]').find(s => s.id === subjectId);
+    ((subject && subject.classes) || []).forEach(c => {
+      const key = `study_${subjectId}_${c.id}_terminos_irrelevantes`;
+      try {
+        const o = JSON.parse(localStorage.getItem(key) || '{}');
+        if (o && typeof o === 'object' && !Array.isArray(o)) out.push({ key, map: o });
+      } catch (e) {}
+    });
+  } catch (e) {}
+  return out;
+}
+
+function loadIrr() {
+  try {
+    const o = JSON.parse(localStorage.getItem(IRR_KEY) || '{}');
+    irrMap = (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  } catch (e) { irrMap = {}; }
+  if (crossParam) {
+    crossClassIrrKeys().forEach(({ map }) => Object.keys(map).forEach(k => {
+      if (!irrMap[k] || (map[k] && (map[k].ts || 0) > (irrMap[k].ts || 0))) irrMap[k] = map[k];
+    }));
+  }
+}
+function saveIrr() {
+  try {
+    if (!crossParam) { localStorage.setItem(IRR_KEY, JSON.stringify(irrMap)); return; }
+    // Cruzado: lo que ya viene de una clase se queda en esa clase; aquí solo se guarda lo marcado en el cruzado.
+    // Lo que se restauró aquí (ya no está en irrMap) también se quita de las clases, para que de verdad vuelva a estudiarse.
+    const clases = crossClassIrrKeys(), deClase = new Set();
+    clases.forEach(({ key, map }) => {
+      let cambio = false;
+      Object.keys(map).forEach(k => { if (Object.prototype.hasOwnProperty.call(irrMap, k)) deClase.add(k); else { delete map[k]; cambio = true; } });
+      if (cambio) localStorage.setItem(key, JSON.stringify(map));
+    });
+    const propios = {};
+    Object.keys(irrMap).forEach(k => { if (!deClase.has(k)) propios[k] = irrMap[k]; });
+    localStorage.setItem(IRR_KEY, JSON.stringify(propios));
+  } catch (e) {}
+}
+function irrKey(t)   { return gNk(t && t.termino); }
+function isIrr(t)    { return !!t && Object.prototype.hasOwnProperty.call(irrMap, irrKey(t)); }
+function relevant(l) { return (l || []).filter(t => !isIrr(t)); }
+function irrCount()  { return Object.keys(irrMap).length; }
+
+function purgeIrr() {
+  roundTerms   = roundTerms.filter(t => !isIrr(t));
+  wrongTerms   = wrongTerms.filter(t => !isIrr(t));
+  slowTerms    = slowTerms.filter(t => !isIrr(t));
+  correctTerms = correctTerms.filter(t => !isIrr(t));
+}
+
+// Recalcula lo que se estudia a partir de la base y lo marcado como irrelevante
+function applyIrrelevance() {
+  allTerms   = relevant(baseTerms);
+  totalTerms = allTerms.length;
+  purgeIrr();
+  updateStats();
+  updateIrrUI();
+  saveSession();
+}
+
+function toggleIrrCurrent() {
+  if (!currentTerm) return;
+  const t = currentTerm, k = irrKey(t);
+  if (isIrr(t)) {
+    delete irrMap[k];
+    saveIrr();
+    applyIrrelevance();
+    // si ya se había respondido, vuelve a la cola que le correspondía
+    if (answerDone && lastResult) {
+      const list = !lastResult.ok ? wrongTerms : (lastResult.ms > 3000 ? slowTerms : correctTerms);
+      if (!list.includes(t)) list.push(t);
+      saveSession();
+    }
+  } else {
+    irrMap[k] = { t: String(t.termino), d: String(t.definicion || '').slice(0, 160), ts: Date.now() };
+    saveIrr();
+    applyIrrelevance();
+  }
+}
+
+function updateIrrUI() {
+  const c = document.getElementById('irrMgrCount');
+  if (c) c.textContent = irrCount();
+  const on = !!currentTerm && isIrr(currentTerm);
+  const btn = document.getElementById('btnIrr');
+  if (btn) { btn.classList.toggle('on', on); btn.textContent = on ? '↩ Deshacer' : '🚫 Irrelevante'; }
+  const note = document.getElementById('irrNote');
+  if (note) note.style.display = on ? 'block' : 'none';
+  const card = document.querySelector('.main-card');
+  if (card) card.classList.toggle('irr', on);
+  const modal = document.getElementById('irrModal');
+  if (modal && modal.classList.contains('open')) renderIrrManager();
+}
+
+function openIrrManager()  { renderIrrManager(); document.getElementById('irrModal').classList.add('open'); }
+function closeIrrManager() { document.getElementById('irrModal').classList.remove('open'); }
+
+function renderIrrManager() {
+  const keys = Object.keys(irrMap).sort((a, b) => (irrMap[b].ts || 0) - (irrMap[a].ts || 0));
+  document.getElementById('irrSub').textContent = keys.length
+    ? `${keys.length} término${keys.length !== 1 ? 's' : ''} fuera del estudio. Restaura los que quieras volver a estudiar.`
+    : 'No has marcado ningún término como irrelevante.';
+  document.getElementById('irrList').innerHTML = keys.map(k =>
+    `<div class="irr-item"><div class="irr-item-txt"><div class="irr-item-t">${escH(irrMap[k].t || k)}</div>` +
+    `<div class="irr-item-d">${escH(irrMap[k].d || '')}</div></div>` +
+    `<button type="button" class="irr-restore" data-k="${escH(k)}">Restaurar</button></div>`).join('');
+  document.getElementById('irrAllBtn').style.display = keys.length ? '' : 'none';
+}
+
+function restoreIrrKeys(keys) {
+  keys.forEach(k => delete irrMap[k]);
+  saveIrr();
+  if (sessionActive) {
+    applyIrrelevance();
+    // los términos devueltos se mezclan en lo que queda de la ronda
+    baseTerms.filter(x => keys.includes(irrKey(x)) && x !== currentTerm && !roundTerms.includes(x))
+      .forEach(x => roundTerms.splice(Math.floor(Math.random() * (roundTerms.length + 1)), 0, x));
+    saveSession();
+  } else onIrrChanged();
+  updateIrrUI();
+}
+function restoreIrr(k)  { restoreIrrKeys([k]); }
+function restoreAllIrr() { restoreIrrKeys(Object.keys(irrMap)); }
+
+// Cambió la lista de irrelevantes fuera de una sesión: refrescar la pantalla visible
+function onIrrChanged() {
+  updateIrrUI();
+  const vis = id => document.getElementById(id).style.display !== 'none';
+  if (vis('glosarioScreen')) {
+    const keep = [...selectedGlosIds];
+    showGlosarioSelector();
+    keep.forEach(id => toggleGlosCard(id));
+    return;
+  }
+  if (!pendingSources) return;
+  if (!relevant(fullTerms).length) { finalizeSelection(pendingSources); return; }
+  if (vis('grupoScreen')) { showGrupoScreen(); return; }
+  if (vis('modeError')) { finalizeSelection(pendingSources); return; }
+  if (vis('modeScreen') || vis('resumeScreen')) applySelection(pendingSources, selectedGroup);
+}
+
+function noTermsLeft() {
+  alert('Ya no quedan términos relevantes para estudiar. Se cierra la sesión; puedes restaurar términos con el botón 🚫.');
+  showCompleted();
+}
+
+// Clave de sesión según los glosarios elegidos: cada glosario tiene su propia sesión
+function sessionKeyFor(sources, group) {
+  const ids = sources.map(x => (x.id === '__legacy__' ? 'legacy' : (x.id || 'legacy'))).sort().join('+');
+  const g = (group === null || group === undefined) ? '' : '@g:' + group;
+  return `${SESSION_PREFIX}_${ids}${g}`;
+}
+
+// Migra la sesión única del formato anterior a la clave por glosario
+function migrateOldSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_PREFIX);
+    if (!raw) return;
+    const old = JSON.parse(raw);
+    if (old && Array.isArray(old.sources)) {
+      const k = sessionKeyFor(old.sources);
+      if (!localStorage.getItem(k)) localStorage.setItem(k, raw);
+    }
+    localStorage.removeItem(SESSION_PREFIX);
+  } catch(e) {}
+}
 
 // ── HELPERS ──────────────────────────────────────────────────────────────
 function shuffle(arr) {
@@ -519,6 +828,337 @@ function escH(s) {
     .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   PALABRAS DE 4+ LETRAS (botón 🔤) — solo afecta a las DEFINICIONES:
+   • modo definición → término: la definición de la tarjeta principal
+   • modo término → definición: las definiciones de las opciones
+   Los términos nunca se transforman. El modo elegido se comparte con
+   la página de Contenido (misma clave de almacenamiento).
+   ═══════════════════════════════════════════════════════════════ */
+const PW_MIN = 4;
+const PW_KEY = 'study_palabras_modo';
+const PW_MODES = [
+  { id: 'completa',    label: 'Palabra completa' },
+  { id: 'letraConteo', label: 'Letra + conteo' },
+  { id: 'conteoColor', label: 'Conteo en color' },
+  { id: 'letrasColor', label: 'Letras en color' },
+  { id: 'simbolosNum', label: 'Signos con número' },
+  { id: 'simbolos',    label: 'Signos sin número' },
+  { id: 'signoInicialNum', label: 'Primer signo con número' },
+  { id: 'signoInicial',    label: 'Primer signo sin número' },
+  { id: 'inicial',     label: 'Solo inicial' },
+  { id: 'guiones',     label: 'Guiones' },
+];
+const PW_COLORES = {
+  a:'#ffff00', b:'#ff0000', c:'#92d050', d:'#00aff0', e:'#002060', f:'#0070c0', g:'#7030a0',
+  h:'#808080', i:'#e800ff', j:'#00ffaa', k:'#ffc000', l:'#00b050', m:'#c00000', n:'#000000',
+  'ñ':'#009e9e', o:'#7030a0', p:'#808080', q:'#375623', r:'#da5800', s:'#d1cc00', t:'#00c800',
+  u:'#333f4f', v:'#da5800', w:'#00c800', x:'#009e9e', y:'#d1cc00', z:'#375623'
+};
+const PW_VACIAS  = new Set(['o','p','v','w','x','y','z']);   // se difuminan
+const PW_OSCURAS = new Set(['e','f','l','u','n','q','m']);   // texto blanco
+const PW_SIGNOS = {
+  a:['←',1], b:['↓',1], c:['↑',1], d:['→',1], e:['→',2], f:['→',3], g:['∆',1], h:['∂',1],
+  i:['∆',2], j:['→',4], k:['←',2], l:['↑',2], m:['↓',2], n:['∂',2], 'ñ':['→',5], o:['∆',3],
+  p:['∂',3], q:['↑',3], r:['↓',3], s:['←',3], t:['↑',4], u:['∂',4], v:['↓',4], x:['→',6],
+  y:['←',4], z:['↑',6]
+};
+const PW_LETRAS = 'A-Za-zÁÉÍÓÚÜÑáéíóúüñ';
+const PW_SEL    = '#mainText, #optionsList'; // zonas donde puede haber palabras envueltas
+
+let pwGlobal = null; // null = desactivado
+try { pwGlobal = localStorage.getItem(PW_KEY) || null; } catch (e) {}
+if (pwGlobal === 'completa') pwGlobal = null;
+
+// Contenedores que muestran DEFINICIONES en este momento
+function pwContainers() {
+  const id = (typeof studyMode !== 'undefined' && studyMode === 'inverso') ? 'optionsList' : 'mainText';
+  const el = document.getElementById(id);
+  return el ? [el] : [];
+}
+
+function pwBase(letra) {
+  const l = letra.toLowerCase();
+  return l === 'ñ' ? 'ñ' : l.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+function pwHex2Rgba(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+}
+function pwTexto(w, modo) {
+  switch (modo) {
+    case 'letraConteo': return w[0].toUpperCase() + w.length;
+    case 'conteoColor': return String(w.length);
+    case 'inicial':     return w[0].toUpperCase();
+    case 'guiones':     return Array(w.length).fill('_').join(' ');
+    default:            return w;
+  }
+}
+function pwModoDe(span) { return span.dataset.mode || pwGlobal || 'completa'; }
+
+function pwRender(span) {
+  const w = span.dataset.w;
+  const modo = pwModoDe(span);
+  const t = span.querySelector('.pw-t');
+  t.className = 'pw-t m-' + modo;
+  if (modo === 'letrasColor') {
+    t.textContent = '';
+    for (const ch of w) {
+      const l = document.createElement('span');
+      l.className = 'pw-l';
+      l.textContent = ch;
+      l.style.color = PW_COLORES[pwBase(ch)] || '#808080';
+      t.appendChild(l);
+    }
+  } else if (modo === 'simbolos' || modo === 'simbolosNum') {
+    t.textContent = '';
+    for (const ch of w) {
+      const par = PW_SIGNOS[pwBase(ch)];
+      const s = document.createElement('span');
+      s.className = 'pw-s';
+      s.textContent = par ? par[0] + (modo === 'simbolosNum' ? par[1] : '') : ch;
+      t.appendChild(s);
+    }
+  } else if (modo === 'signoInicial' || modo === 'signoInicialNum') {
+    const par = PW_SIGNOS[pwBase(w[0])];
+    t.textContent = par ? par[0] + (modo === 'signoInicialNum' ? par[1] : '') : w[0].toUpperCase();
+  } else {
+    t.textContent = pwTexto(w, modo);
+  }
+  t.style.background = ''; t.style.color = '';
+  t.title = modo === 'completa' ? '' : w;
+  if (modo === 'conteoColor') {
+    const b = pwBase(w[0]);
+    const hex = PW_COLORES[b] || '#808080';
+    t.style.background = PW_VACIAS.has(b) ? pwHex2Rgba(hex, .4) : hex;
+    t.style.color = PW_OSCURAS.has(b) ? '#fff' : '#000';
+  }
+}
+
+function pwMake(w) {
+  const span = document.createElement('span');
+  span.className = 'pw';
+  span.dataset.w = w;
+  const t = document.createElement('span');
+  t.className = 'pw-t';
+  const a = document.createElement('button');
+  a.type = 'button'; a.className = 'pw-a'; a.textContent = '▾';
+  a.title = 'Elegir cómo ver esta palabra';
+  span.append(t, a);
+  pwRender(span);
+  return span;
+}
+
+function pwWrapIn(rootEl) {
+  const re = new RegExp('[' + PW_LETRAS + ']{' + PW_MIN + ',}', 'g');
+  const test = new RegExp('[' + PW_LETRAS + ']{' + PW_MIN + ',}');
+  const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+    acceptNode(n) {
+      if (!n.nodeValue || !test.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+      const p = n.parentElement;
+      return (p && !p.closest('.pw')) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    }
+  });
+  const nodos = [];
+  while (walker.nextNode()) nodos.push(walker.currentNode);
+  nodos.forEach(n => {
+    const txt = n.nodeValue;
+    const frag = document.createDocumentFragment();
+    let last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(txt)) !== null) {
+      if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+      frag.appendChild(pwMake(m[0]));
+      last = m.index + m[0].length;
+    }
+    if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+    n.parentNode.replaceChild(frag, n);
+  });
+}
+
+function pwUnwrapAll() {
+  document.querySelectorAll(PW_SEL).forEach(r => {
+    r.querySelectorAll('.pw').forEach(s => s.replaceWith(document.createTextNode(s.dataset.w)));
+    r.normalize();
+  });
+}
+
+// Se llama después de pintar la definición / las opciones, y al cambiar el modo
+function pwRefresh() {
+  const btn = document.getElementById('pwBtn');
+  if (btn) btn.classList.toggle('on', !!pwGlobal);
+  if (!pwGlobal) { pwUnwrapAll(); return; }
+  pwContainers().forEach(r => {
+    if (!r.querySelector('.pw')) pwWrapIn(r);
+    r.querySelectorAll('.pw').forEach(pwRender);
+  });
+}
+
+function pwSetGlobal(modo) {
+  pwGlobal = modo;
+  try { modo ? localStorage.setItem(PW_KEY, modo) : localStorage.removeItem(PW_KEY); } catch (e) {}
+  document.querySelectorAll(PW_SEL).forEach(r => r.querySelectorAll('.pw').forEach(s => { delete s.dataset.mode; delete s.dataset.prev; }));
+  pwRefresh();
+}
+
+/* ── Menú flotante ── */
+let pwMenuEl = null, pwMenuT = 0, pwMenuY = 0;
+function pwCloseMenu() { if (pwMenuEl) pwMenuEl.classList.remove('open'); }
+function pwOpenMenu(anchor, titulo, items, actual, onPick) {
+  if (!pwMenuEl) {
+    pwMenuEl = document.createElement('div');
+    pwMenuEl.className = 'pw-menu';
+    document.body.appendChild(pwMenuEl);
+  }
+  pwMenuEl.innerHTML = '';
+  const h = document.createElement('div');
+  h.className = 'pw-title'; h.textContent = titulo;
+  pwMenuEl.appendChild(h);
+  items.forEach(it => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = it.id === actual ? 'on' : '';
+    const dot = document.createElement('span');
+    dot.className = 'dot'; dot.textContent = it.id === actual ? '✓' : '';
+    b.append(dot, document.createTextNode(it.label));
+    b.addEventListener('click', ev => { ev.stopPropagation(); pwCloseMenu(); onPick(it.id); });
+    pwMenuEl.appendChild(b);
+  });
+  pwMenuEl.classList.add('open');
+  pwMenuT = Date.now(); pwMenuY = window.scrollY;
+  const r = anchor.getBoundingClientRect();
+  const mw = pwMenuEl.offsetWidth, mh = pwMenuEl.offsetHeight;
+  let left = Math.min(Math.max(8, r.left), window.innerWidth - mw - 8);
+  let top = r.bottom + 4;
+  if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 4);
+  pwMenuEl.style.left = left + 'px';
+  pwMenuEl.style.top = top + 'px';
+}
+
+function pwGlobalMenu(ev) {
+  ev.stopPropagation();
+  const items = [{ id: 'off', label: 'Desactivado' }].concat(PW_MODES.filter(m => m.id !== 'completa'));
+  pwOpenMenu(ev.currentTarget, 'Definiciones: palabras de ' + PW_MIN + '+ letras', items, pwGlobal || 'off',
+    id => pwSetGlobal(id === 'off' ? null : id));
+}
+
+document.addEventListener('click', ev => {
+  const arrow = ev.target.closest && ev.target.closest('.pw-a');
+  const texto = ev.target.closest && ev.target.closest('.pw-t');
+  if (arrow && arrow.closest(PW_SEL)) {
+    ev.stopPropagation();
+    const span = arrow.closest('.pw');
+    pwOpenMenu(arrow, 'Esta palabra', PW_MODES, pwModoDe(span), id => { span.dataset.mode = id; pwRender(span); });
+    return;
+  }
+  if (texto && texto.closest(PW_SEL)) {
+    // Tocar la palabra alterna entre completa y el modo activo
+    const span = texto.closest('.pw');
+    const actual = pwModoDe(span);
+    if (actual !== 'completa') { span.dataset.prev = actual; span.dataset.mode = 'completa'; }
+    else span.dataset.mode = span.dataset.prev || ((pwGlobal && pwGlobal !== 'completa') ? pwGlobal : 'letraConteo');
+    pwRender(span);
+    return;
+  }
+  pwCloseMenu();
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') pwCloseMenu(); });
+window.addEventListener('scroll', () => {
+  if (Date.now() - pwMenuT > 400 && Math.abs(window.scrollY - pwMenuY) > 40) pwCloseMenu();
+}, { passive: true });
+
+// ── GLOSARIO DEL SERVIDOR (solo lectura) ─────────────────────────────────
+// Misma lógica y misma copia guardada que Glosario.html?src=servidor:
+// contexto de la asignatura + origen de la clase → términos con definiciones.
+const SRV_ID    = '__srv__';
+const LEGACY_ID = '__legacy__';
+const CROSS_ID  = '__cross__';
+const GAPI = 'https://glosario-api.daniel-albarracin300.workers.dev';
+let SRV_CTX = '', SRV_ORI = '';
+let G_TOKEN = '', G_USER = null, G_COD = '';
+try { G_COD = localStorage.getItem('glosario_codigo') || ''; G_TOKEN = localStorage.getItem('glosario_token') || ''; G_USER = JSON.parse(localStorage.getItem('glosario_user') || 'null'); } catch (e) {}
+function gGuardar() {
+  try {
+    G_COD ? localStorage.setItem('glosario_codigo', G_COD) : localStorage.removeItem('glosario_codigo');
+    if (G_TOKEN) { localStorage.setItem('glosario_token', G_TOKEN); localStorage.setItem('glosario_user', JSON.stringify(G_USER)); }
+    else { localStorage.removeItem('glosario_token'); localStorage.removeItem('glosario_user'); }
+  } catch (e) {}
+}
+const gNk = x => String(x == null ? '' : x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const gHaySesion = () => !!(G_TOKEN || G_COD);
+async function gLoginPost(codigo) {
+  let r, j;
+  try { r = await fetch(GAPI + '/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo }) }); j = await r.json().catch(() => ({})); }
+  catch (e) { throw new Error('No se pudo conectar con el servidor.'); }
+  if (r.ok) { G_TOKEN = j.token; G_USER = j.usuario; G_COD = codigo; gGuardar(); return true; }
+  if (r.status === 401) return false;
+  throw new Error(j.error || 'Error ' + r.status);
+}
+async function gApi(path, reintento = true) {
+  const tok = G_TOKEN, h = {}; if (tok) h.Authorization = 'Bearer ' + tok;
+  let r; try { r = await fetch(GAPI + path, { headers: h }); } catch (e) { throw new Error('No se pudo conectar con el servidor.'); }
+  const d = await r.json().catch(() => null);
+  if (r.status === 401) {
+    if (tok === G_TOKEN) { G_TOKEN = ''; G_USER = null; gGuardar(); }
+    if (reintento && G_COD && await gLoginPost(G_COD).catch(() => false)) return gApi(path, false);
+    throw Object.assign(new Error('auth'), { status: 401 });
+  }
+  if (!r.ok) throw new Error((d && d.error) || 'Error ' + r.status);
+  return d;
+}
+const SRV_AUTOR = /\s[—–]\s([^—–]{1,120})$/;
+function srvSepararAutor(texto) {
+  const m = SRV_AUTOR.exec(texto);
+  return m ? { def: texto.slice(0, m.index).trim(), autor: m[1].trim() } : { def: texto.trim(), autor: '' };
+}
+// termino = «término — autor» · definicion · grupo = Central / Secundario
+function srvConvertir(lista) {
+  const out = [];
+  for (const t of lista) {
+    if (gNk(t.carpeta) !== gNk(SRV_CTX)) continue;
+    const nombre = String(t.termino == null ? '' : t.termino).trim();
+    if (!nombre) continue;
+    for (const d of (t.definiciones || [])) {
+      if (gNk(d.origen) !== gNk(SRV_ORI)) continue;
+      const { def, autor } = srvSepararAutor(String(d.texto == null ? '' : d.texto));
+      if (!def) continue;
+      out.push({ termino: autor ? `${nombre} — ${autor}` : nombre, definicion: def, grupo: d.central === 1 ? 'Central' : 'Secundario' });
+    }
+  }
+  return out;
+}
+async function srvDescargar() {
+  const todos = [], PAG = 300;
+  for (let off = 0; ; off += PAG) {
+    const r = await gApi('/terminos?con_definiciones=1&limit=' + PAG + '&offset=' + off), ts = r.terminos || [];
+    todos.push(...ts);
+    if (ts.length < PAG) break;
+  }
+  return todos;
+}
+const srvDisponible = () => !!(SRV_CTX && SRV_ORI);
+const srvCacheKey = () => 'study_glosario_srv_' + gNk(SRV_CTX) + '__' + gNk(SRV_ORI);
+function srvLeerCache() {
+  try { const c = JSON.parse(localStorage.getItem(srvCacheKey()) || 'null'); return c && Array.isArray(c.terminos) ? c : null; } catch (e) { return null; }
+}
+// Devuelve los términos del servidor: copia guardada, o descarga (forzar = descargar de nuevo)
+async function srvCargar(forzar) {
+  if (!SRV_CTX) throw new Error('⚠️ Esta asignatura no tiene contexto. Defínelo en la pantalla de asignaturas (editar asignatura).');
+  if (!SRV_ORI) throw new Error('⚠️ Esta clase no tiene origen. Defínelo en la pantalla de clases (editar clase).');
+  const cache = srvLeerCache();
+  if (!forzar && cache) return cache.terminos;
+  if (!gHaySesion()) throw new Error('🔑 Ingresa tu código en Participante (pantalla de asignaturas) para descargar el glosario.');
+  try {
+    const lista = srvConvertir(await srvDescargar());
+    try { localStorage.setItem(srvCacheKey(), JSON.stringify({ fecha: Date.now(), terminos: lista })); } catch (e) {}
+    return lista;
+  } catch (e) {
+    throw new Error(e.status === 401
+      ? '🔑 Tu código ya no es válido. Vuelve a ingresarlo en Participante (pantalla de asignaturas).'
+      : '❌ ' + e.message);
+  }
+}
+
 // ── LOAD ─────────────────────────────────────────────────────────────────
 function loadIndexList() {
   try { return JSON.parse(localStorage.getItem(INDEX_KEY) || '[]'); } catch { return []; }
@@ -532,7 +1172,34 @@ function parseGlosarioRaw(raw) {
   } catch { return null; }
 }
 
+// ── Glosario CRUZADO: une los glosarios de todas las clases de la asignatura (o de un cohorte) ──
+// Un término repetido en varias clases se estudia una sola vez; el «grupo» pasa a ser la clase.
+function readCrossGlosario() {
+  const subjects = JSON.parse(localStorage.getItem('study_subjects') || '[]');
+  const subject  = subjects.find(s => s.id === subjectId);
+  if (!subject) return [];
+  const mapa = new Map();
+  (subject.classes || []).filter(c => crossParam === 'all' || c.cohorteId === crossParam).forEach(cls => {
+    const pre = `study_${subjectId}_${cls.id}`;
+    let idx = []; try { idx = JSON.parse(localStorage.getItem(`${pre}_glosarios_index`) || '[]'); } catch (e) {}
+    const raws = (idx || []).map(i => localStorage.getItem(`${pre}_glosario_${i.id}`)).filter(Boolean);
+    if (!raws.length) { const l = localStorage.getItem(`${pre}_glosario`); if (l) raws.push(l); }
+    raws.forEach(raw => (parseGlosarioRaw(raw) || []).forEach(t => {
+      const k = gNk(t.termino), def = String(t.definicion).trim();
+      let e = mapa.get(k);
+      if (!e) { e = { termino: String(t.termino).trim(), defs: [], grupo: cls.name }; mapa.set(k, e); }
+      if (!e.defs.some(d => gNk(d) === gNk(def))) e.defs.push(def);
+    }));
+  });
+  return [...mapa.values()]
+    .map(e => ({ termino: e.termino, definicion: e.defs.join(' — '), grupo: e.grupo }))
+    .sort((a, b) => a.termino.localeCompare(b.termino, 'es', { sensitivity: 'base' }));
+}
+
 function readGlosarioById(id) {
+  if (id === CROSS_ID) { const l = readCrossGlosario(); return l.length ? l : null; }
+  if (id === SRV_ID) { const c = srvLeerCache(); return c ? c.terminos.filter(t => t.termino && t.definicion) : null; }
+  if (id === LEGACY_ID) return readLegacyGlosario();
   return parseGlosarioRaw(localStorage.getItem(`${KEY_PREFIX}_glosario_${id}`));
 }
 
@@ -541,23 +1208,40 @@ function readLegacyGlosario() {
 }
 
 function init() {
-  // header meta
+  // header meta + contexto/origen para el glosario del servidor
   try {
     const subjects = JSON.parse(localStorage.getItem('study_subjects') || '[]');
     const subject  = subjects.find(s => s.id === subjectId);
     const cls      = subject?.classes?.find(c => c.id === classId);
-    baseHeaderTitle = cls ? cls.name : 'Estudiar Glosario';
+    baseHeaderTitle = crossParam ? ('📖 Glosario · ' + (subject ? subject.name : '')) : (cls ? cls.name : 'Estudiar Glosario');
+    SRV_CTX = !crossParam && subject && subject.contexto ? String(subject.contexto) : '';
+    SRV_ORI = !crossParam && cls && cls.origen ? String(cls.origen) : '';
     document.getElementById('headerTitle').textContent = baseHeaderTitle;
   } catch(e){}
 
   document.getElementById('loadingScreen').style.display = 'none';
   document.getElementById('app').style.display = '';
   bindButtons();
+  loadIrr();
+  updateIrrUI();
+  document.getElementById('irrList').addEventListener('click', e => {
+    const b = e.target.closest('.irr-restore');
+    if (b) restoreIrr(b.dataset.k);
+  });
 
-  glosarioIndex = loadIndexList();
+  // Lista de glosarios elegibles: locales (o el formato antiguo) + glosario del servidor
+  glosarioIndex = crossParam ? [{ id: CROSS_ID, name: 'Glosario cruzado' }] : loadIndexList();
+  if (!crossParam && !glosarioIndex.length && readLegacyGlosario()) glosarioIndex = [{ id: LEGACY_ID, name: 'Glosario' }];
+  if (srvDisponible()) glosarioIndex.push({ id: SRV_ID, name: '🌐 Glosario del servidor' });
 
+  migrateOldSession();
+  startFlow();
+}
+
+function startFlow() {
   // 1) Enlace directo a un glosario específico (?gid=...)
   if (gidParam) {
+    if (gidParam === SRV_ID) { startWithIds([SRV_ID]); return; }
     const terms = readGlosarioById(gidParam);
     if (!terms) { showLoadError(); return; }
     const item = glosarioIndex.find(i => i.id === gidParam);
@@ -565,36 +1249,82 @@ function init() {
     return;
   }
 
-  // 2) Sin sistema multi-glosario (formato antiguo) → usar la clave heredada
-  if (!glosarioIndex.length) {
-    const terms = readLegacyGlosario();
-    if (!terms) { showLoadError(); return; }
-    finalizeSelection([{ id: null, name: null, terms }]);
-    return;
-  }
+  // 2) Nada que estudiar
+  if (!glosarioIndex.length) { showLoadError(); return; }
 
-  // 3) Un solo glosario cargado → usarlo directamente, sin pedir nada
+  // 3) Una sola fuente → usarla directamente, sin pedir nada
   if (glosarioIndex.length === 1) {
-    const only  = glosarioIndex[0];
-    const terms = readGlosarioById(only.id);
-    if (!terms) { showLoadError(); return; }
-    finalizeSelection([{ id: only.id, name: only.name, terms }]);
+    const only = glosarioIndex[0];
+    if (only.id === LEGACY_ID) { finalizeSelection([{ id: null, name: null, terms: readLegacyGlosario() || [] }]); return; }
+    startWithIds([only.id]);
     return;
   }
 
-  // 4) Varios glosarios cargados → preguntar cuál(es) estudiar
+  // 4) Varias fuentes → preguntar cuál(es) estudiar
   showGlosarioSelector();
 }
 
 function showLoadError(msg) {
+  document.getElementById('srvLoading').style.display = 'none';
   document.getElementById('modeError').textContent =
-    msg || '⚠️ No hay glosario cargado para esta clase. Vuelve y carga el JSON de glosario.';
+    msg || '⚠️ No hay glosario cargado para esta clase. Vuelve y carga el JSON de glosario (o define contexto y origen para usar el del servidor).';
   document.getElementById('modeError').style.display = '';
   document.getElementById('glosarioScreen').style.display = 'none';
+  document.getElementById('grupoScreen').style.display = 'none';
   document.getElementById('modeScreen').style.display = '';
 }
 
+// Error al preparar la selección: dentro del selector si está visible, o en pantalla completa
+function glosFail(msg) {
+  document.getElementById('srvLoading').style.display = 'none';
+  if (document.getElementById('glosarioScreen').style.display !== 'none') {
+    const b = document.getElementById('glosErr');
+    b.textContent = msg; b.style.display = '';
+    updateGlosConfirmBar();
+  } else showLoadError(msg);
+}
+
+// Arma las fuentes (descargando el servidor si hace falta) y pasa a elegir grupo
+async function startWithIds(ids) {
+  if (startingSel) return;
+  startingSel = true;
+  try {
+    document.getElementById('glosErr').style.display = 'none';
+    if (ids.includes(SRV_ID)) {
+      document.getElementById('srvLoading').style.display = '';
+      const b = document.getElementById('btnConfirmGlos'); if (b) b.disabled = true;
+    }
+    const sources = [];
+    for (const id of ids) {
+      const item = glosarioIndex.find(i => i.id === id);
+      let terms;
+      if (id === SRV_ID) {
+        try { terms = (await srvCargar(false)).filter(t => t.termino && t.definicion); }
+        catch (e) { glosFail(e.message); return; }
+      } else {
+        terms = readGlosarioById(id);
+        if (!terms) { glosFail('⚠️ No se pudo leer el glosario «' + (item ? item.name : id) + '».'); return; }
+      }
+      sources.push({ id, name: item ? item.name : 'Glosario', terms });
+    }
+    document.getElementById('srvLoading').style.display = 'none';
+    document.getElementById('glosarioScreen').style.display = 'none';
+    finalizeSelection(sources);
+  } finally { startingSel = false; }
+}
+
 let selectedGlosIds = new Set(); // ids de glosarios marcados con checkbox
+
+function hasSession(sources, group) {
+  try {
+    if (group !== undefined) return !!localStorage.getItem(sessionKeyFor(sources, group));
+    const base = sessionKeyFor(sources);
+    if (localStorage.getItem(base)) return true;
+    const pre = base + '@g:';
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(pre)) return true; }
+    return false;
+  } catch { return false; }
+}
 
 function showGlosarioSelector() {
   selectedGlosIds = new Set();
@@ -604,18 +1334,30 @@ function showGlosarioSelector() {
     <span class="glos-icon">📚</span>
     <div class="glos-info">
       <div class="glos-name">Todos los glosarios</div>
-      <div class="glos-sub">Combina los ${glosarioIndex.length} glosarios en una sola sesión</div>
+      <div class="glos-sub">Combina los ${glosarioIndex.length} glosarios en una sola sesión${hasSession(glosarioIndex) ? ' · <b style="color:#4f46e5">▶ sesión en curso</b>' : ''}</div>
     </div>
     <span class="glos-arrow">›</span>
   </div>`;
 
+  const ses = list => hasSession(list) ? ' · <b style="color:#4f46e5">▶ sesión en curso</b>' : '';
   const cards = glosarioIndex.map(item => {
-    const n = (readGlosarioById(item.id) || []).length;
+    if (item.id === SRV_ID) {
+      return `<div class="glos-card" data-id="${item.id}">
+      <span class="glos-icon">🌐</span>
+      <div class="glos-info">
+        <div class="glos-name">Glosario del servidor</div>
+        <div class="glos-sub" id="glosSrvSub">${srvSubHTML()}</div>
+      </div>
+      <button class="glos-refresh" type="button" title="Descargar de nuevo del servidor">↻</button>
+      <div class="glos-checkbox" data-cb="${item.id}"></div>
+    </div>`;
+    }
+    const n = relevant(readGlosarioById(item.id) || []).length;
     return `<div class="glos-card" data-id="${item.id}">
       <span class="glos-icon">📖</span>
       <div class="glos-info">
         <div class="glos-name">${escH(item.name)}</div>
-        <div class="glos-sub">${n} término${n !== 1 ? 's' : ''}</div>
+        <div class="glos-sub">${n} término${n !== 1 ? 's' : ''}${ses([item])}</div>
       </div>
       <div class="glos-checkbox" data-cb="${item.id}"></div>
     </div>`;
@@ -626,7 +1368,28 @@ function showGlosarioSelector() {
 
   document.getElementById('modeScreen').style.display = 'none';
   document.getElementById('modeError').style.display = 'none';
+  document.getElementById('glosErr').style.display = 'none';
+  document.getElementById('srvLoading').style.display = 'none';
+  document.getElementById('grupoScreen').style.display = 'none';
   document.getElementById('glosarioScreen').style.display = '';
+}
+
+function srvSubHTML() {
+  const c = srvLeerCache();
+  const cnt = c ? `${relevant(c.terminos).length} definicion${relevant(c.terminos).length !== 1 ? 'es' : ''}` : 'se descargará al estudiar';
+  const ses = hasSession([{ id: SRV_ID }]) ? ' · <b style="color:#4f46e5">▶ sesión en curso</b>' : '';
+  return `${escH(SRV_CTX)} · ${escH(SRV_ORI)} · ${cnt}${ses}`;
+}
+
+async function refreshServerGlosario() {
+  const sub = document.getElementById('glosSrvSub');
+  if (!sub) return;
+  document.getElementById('glosErr').style.display = 'none';
+  sub.textContent = '⏳ Descargando…';
+  try { await srvCargar(true); }
+  catch (e) { const b = document.getElementById('glosErr'); b.textContent = e.message; b.style.display = ''; }
+  sub.innerHTML = srvSubHTML();
+  updateGlosConfirmBar();
 }
 
 function toggleGlosCard(id) {
@@ -653,14 +1416,16 @@ function updateGlosConfirmBar() {
   } else if (n === 1) {
     const id = [...selectedGlosIds][0];
     const item = glosarioIndex.find(i => i.id === id);
-    cnt.textContent = `1 glosario seleccionado · ${item ? escH(item.name) : ''}`;
+    cnt.textContent = `1 glosario seleccionado · ${item ? item.name : ''}` + (hasSession([{ id }]) ? ' · ▶ sesión en curso' : '');
     btn.disabled = false;
     btn.textContent = 'Estudiar →';
   } else {
     // Calcular total de términos de los seleccionados
     let total = 0;
-    selectedGlosIds.forEach(id => { total += (readGlosarioById(id) || []).length; });
-    cnt.textContent = `${n} glosarios · ${total} términos en total`;
+    selectedGlosIds.forEach(id => { total += relevant(readGlosarioById(id) || []).length; });
+    const plus = (selectedGlosIds.has(SRV_ID) && !srvLeerCache()) ? '+' : '';
+    const combo = [...selectedGlosIds].map(id => ({ id }));
+    cnt.textContent = `${n} glosarios · ${total}${plus} términos en total` + (hasSession(combo) ? ' · ▶ sesión en curso' : '');
     btn.disabled = false;
     btn.textContent = `Estudiar los ${n} juntos →`;
   }
@@ -668,56 +1433,142 @@ function updateGlosConfirmBar() {
 
 function confirmGlosarioSelection() {
   if (!selectedGlosIds.size) return;
-  document.getElementById('glosarioScreen').style.display = 'none';
-  const sources = [...selectedGlosIds].map(id => {
-    const item = glosarioIndex.find(i => i.id === id);
-    return { id, name: item ? item.name : 'Glosario', terms: readGlosarioById(id) || [] };
-  });
-  finalizeSelection(sources);
+  startWithIds([...selectedGlosIds]);
 }
 
-// Mantener compatibilidad con delegación de clics en glosarioList
 function pickGlosario(id) {
-  // Ahora no se usa directamente, pero se conserva por si hay referencias externas
-  if (id === '__all__') {
-    document.getElementById('glosarioScreen').style.display = 'none';
-    const sources = glosarioIndex.map(item => ({ id: item.id, name: item.name, terms: readGlosarioById(item.id) || [] }));
-    finalizeSelection(sources);
-  } else {
-    toggleGlosCard(id);
-  }
+  if (id === '__all__') startWithIds(glosarioIndex.map(i => i.id));
+  else toggleGlosCard(id);
+}
+
+// Cierra la sesión en pantalla guardándola (queda en curso) y oculta todas las pantallas
+function leaveStudy() {
+  pauseSession();
+  sessionActive = false;
+  sessionSegStart = 0;
+  pendingSession = null;
+  ['btnEnd', 'btnChangeGrupo'].forEach(id => document.getElementById(id).style.display = 'none');
+  ['resumeScreen', 'modeScreen', 'gameScreen', 'completedScreen', 'grupoScreen', 'glosarioScreen', 'modeError']
+    .forEach(id => document.getElementById(id).style.display = 'none');
 }
 
 function backToSelector() {
-  document.getElementById('modeScreen').style.display = 'none';
-  document.getElementById('gameScreen').style.display = 'none';
-  document.getElementById('completedScreen').style.display = 'none';
-  document.getElementById('modeError').style.display = 'none';
+  leaveStudy();
   showGlosarioSelector();
 }
 
-function finalizeSelection(sources) {
+function backToGroups() {
+  if (!pendingSources) return;
+  leaveStudy();
+  showGrupoScreen();
+}
+
+// ── GRUPOS: después de elegir glosario, estudiar todo o un grupo ─────────
+function groupLabelOf(t) { return t && t.grupo != null ? String(t.grupo).trim() : ''; }
+
+function collectTerms(sources) {
+  const out = [];
+  sources.forEach(src => (src.terms || []).forEach(t => out.push(src.name ? { ...t, _glosario: src.name } : t)));
+  return out;
+}
+
+function collectGroups(terms) {
+  const m = new Map();
+  terms.forEach(t => { const g = groupLabelOf(t); m.set(g, (m.get(g) || 0) + 1); });
+  const arr = [...m.entries()].map(([name, count]) => ({ name, count }));
+  arr.sort((a, b) => (b.name === 'Central') - (a.name === 'Central'));
+  return arr;
+}
+
+function showGrupoScreen() {
+  const relAll = relevant(fullTerms);
+  groupList = collectGroups(relAll);
+  const ses = g => hasSession(pendingSources, g) ? ' · <b style="color:#4f46e5">▶ sesión en curso</b>' : '';
+  const plural = n => `${n} término${n !== 1 ? 's' : ''}`;
+  const all = `<div class="glos-card glos-all" data-gi="all">
+    <span class="glos-icon">📚</span>
+    <div class="glos-info">
+      <div class="glos-name">Todo</div>
+      <div class="glos-sub">${plural(relAll.length)} de ${groupList.length} grupos${ses(null)}</div>
+    </div>
+    <span class="glos-arrow">›</span>
+  </div>`;
+  const cards = groupList.map((g, i) => `<div class="glos-card" data-gi="${i}">
+    <span class="glos-icon">🗂️</span>
+    <div class="glos-info">
+      <div class="glos-name">${escH(g.name || 'Sin grupo')}</div>
+      <div class="glos-sub">${plural(g.count)}${ses(g.name)}</div>
+    </div>
+    <span class="glos-arrow">›</span>
+  </div>`).join('');
+  document.getElementById('grupoList').innerHTML = all + cards;
+
+  document.getElementById('modeScreen').style.display = 'none';
+  document.getElementById('resumeScreen').style.display = 'none';
+  document.getElementById('modeError').style.display = 'none';
+  document.getElementById('glosarioScreen').style.display = 'none';
+  document.getElementById('btnChangeGrupo').style.display = 'none';
+  selectedGroup = null;
+  updateHeaderSubtitle();
+  document.getElementById('grupoScreen').style.display = '';
+}
+
+function buildTerms(sources, group) {
   multiSourceMode = sources.length > 1;
   selectedGlosarioNames = sources.map(s => s.name).filter(Boolean);
+  currentSources = sources.map(s => ({ id: s.id, name: s.name }));
+  selectedGroup = (group === undefined) ? null : group;
+  currentSessionKey = sessionKeyFor(sources, selectedGroup);
 
-  allTerms = [];
-  sources.forEach(src => {
-    (src.terms || []).forEach(t => {
-      allTerms.push(src.name ? { ...t, _glosario: src.name } : t);
-    });
-  });
+  // Se estudia todo o solo un grupo; las opciones falsas siguen saliendo de fullTerms
+  // baseTerms (sin filtrar) fija los índices de la sesión guardada; allTerms solo tiene los relevantes
+  baseTerms = selectedGroup === null ? fullTerms.slice() : fullTerms.filter(t => groupLabelOf(t) === selectedGroup);
+  termIdx = new Map(baseTerms.map((t, i) => [t, i]));
+  allTerms = relevant(baseTerms);
   totalTerms = allTerms.length;
 
-  document.getElementById('btnChangeGlosario').style.display = glosarioIndex.length > 1 ? '' : 'none';
+  // firma para detectar si el glosario cambió desde que se guardó la sesión
+  let h = 0;
+  const str = baseTerms.map(t => t.termino).join('|');
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+  termsSig = baseTerms.length + ':' + h;
+}
 
-  if (!allTerms.length) {
+// Glosarios ya elegidos → si hay varios grupos se pregunta cuál estudiar
+function finalizeSelection(sources) {
+  pendingSources = sources;
+  fullTerms = collectTerms(sources);
+  document.getElementById('btnChangeGlosario').style.display = glosarioIndex.length > 1 ? '' : 'none';
+  document.getElementById('btnChangeGrupo').style.display = 'none';
+
+  if (!fullTerms.length) {
     showLoadError('⚠️ El glosario no tiene términos con definición.');
     return;
   }
 
-  updateHeaderSubtitle();
+  const rel = relevant(fullTerms);
+  if (!rel.length) {
+    showLoadError('⚠️ Todos los términos de este glosario están marcados como irrelevantes. Restáuralos con el botón 🚫 de arriba.');
+    return;
+  }
+  groupList = collectGroups(rel);
   document.getElementById('modeError').style.display = 'none';
   document.getElementById('glosarioScreen').style.display = 'none';
+
+  if (groupList.length <= 1) { applySelection(sources, null); return; }
+  showGrupoScreen();
+}
+
+function applySelection(sources, group) {
+  groupList = collectGroups(relevant(fullTerms));
+  document.getElementById('modeError').style.display = 'none';
+  buildTerms(sources, group);
+  document.getElementById('grupoScreen').style.display = 'none';
+  document.getElementById('btnChangeGrupo').style.display = groupList.length > 1 ? '' : 'none';
+  updateHeaderSubtitle();
+
+  // Si ESTA selección (glosarios + grupo) tiene una sesión sin detener, se ofrece continuarla
+  if (tryShowResume()) return;
   document.getElementById('modeScreen').style.display = '';
 }
 
@@ -732,15 +1583,29 @@ function updateHeaderSubtitle() {
   } else if (selectedGlosarioNames.length === 1 && glosarioIndex.length > 1) {
     extra = ` · ${selectedGlosarioNames[0]}`;
   }
+  if (selectedGroup !== null && selectedGroup !== undefined && pendingSources) extra += ' · ' + (selectedGroup || 'Sin grupo');
   document.getElementById('headerTitle').textContent = baseHeaderTitle + extra;
 }
 
 function bindButtons() {
   document.getElementById('btnBack').onclick = () => {
+    pauseSession(); // guarda la sesión: se podrá continuar más adelante
+    if (crossParam) { volverCruzado(); return; }
     if (typeof navBack === 'function') navBack();
     else history.back();
   };
-  document.getElementById('btnEnd').onclick  = () => showCompleted();
+  document.getElementById('btnEnd').onclick  = () => stopSession();
+  document.getElementById('btnResume').addEventListener('click', () => continueSession());
+  document.getElementById('btnResumeStop').addEventListener('click', () => stopPendingSession());
+
+  // Guardar automáticamente al salir / cambiar de app / bloquear pantalla
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pauseSession(); else resumeTimers();
+  });
+  window.addEventListener('pagehide', () => pauseSession());
+  window.addEventListener('pageshow', (e) => { if (e.persisted) resumeTimers(); });
+  document.addEventListener('pause',  () => pauseSession());   // Cordova
+  document.addEventListener('resume', () => resumeTimers());   // Cordova
 
   document.getElementById('modeStudy').addEventListener('click', () => startMode('study'));
   document.getElementById('modeInverso').addEventListener('click', () => startMode('inverso'));
@@ -751,14 +1616,24 @@ function bindButtons() {
 
   // Delegación para las opciones generadas dinámicamente
   document.getElementById('optionsList').addEventListener('click', (e) => {
+    if (e.target.closest('.pw')) return; // peek de palabra, no selecciona la opción
     const card = e.target.closest('.option-card');
     if (card && card.dataset.index !== undefined) {
       selectOption(parseInt(card.dataset.index, 10));
     }
   });
 
+  // Delegación para las tarjetas de grupo
+  document.getElementById('grupoList').addEventListener('click', (e) => {
+    const card = e.target.closest('.glos-card');
+    if (!card || card.dataset.gi === undefined || !pendingSources) return;
+    const gi = card.dataset.gi;
+    applySelection(pendingSources, gi === 'all' ? null : groupList[parseInt(gi, 10)].name);
+  });
+
   // Delegación para las tarjetas de selección de glosario
   document.getElementById('glosarioList').addEventListener('click', (e) => {
+    if (e.target.closest('.glos-refresh')) { e.stopPropagation(); refreshServerGlosario(); return; }
     const card = e.target.closest('.glos-card');
     if (!card || card.dataset.id === undefined) return;
     pickGlosario(card.dataset.id);
@@ -767,10 +1642,21 @@ function bindButtons() {
 
 // ── START MODE ────────────────────────────────────────────────────────────
 function startMode(mode) {
+  if (!allTerms.length) { alert('No quedan términos relevantes en esta selección. Restaura términos con el botón 🚫.'); return; }
   studyMode = mode;
   correctCount=0; wrongCount=0; totalCount=0;
   wrongTerms=[]; slowTerms=[]; correctTerms=[];
   currentRound=1;
+
+  // Nueva sesión: queda activa (y guardada) hasta que se pulse "Detener"
+  sessionActive    = true;
+  sessionId        = 'ses_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  sessionStartedAt = Date.now();
+  sessionBaseMs    = 0;
+  sessionSegStart  = Date.now();
+  termStats        = {};
+  lastResult       = null;
+  document.getElementById('btnEnd').style.display = '';
   document.getElementById('modeScreen').style.display  = 'none';
   document.getElementById('gameScreen').style.display  = '';
   document.getElementById('completedScreen').style.display = 'none';
@@ -801,6 +1687,8 @@ function startNextRound() {
 
 // ── TERM FLOW ─────────────────────────────────────────────────────────────
 function loadNextTerm() {
+  purgeIrr();
+  if (!allTerms.length) { noTermsLeft(); return; }
   if (!roundTerms.length) {
     if (wrongTerms.length || slowTerms.length) startNextRound();
     else startRound1();
@@ -811,24 +1699,31 @@ function loadNextTerm() {
   showingOpts   = false;
   answerDone    = false;
 
-  // generate options
-  const correctKey = studyMode==='study' ? currentTerm.termino : currentTerm.definicion;
-  let pool = allTerms
-    .filter(t => t !== currentTerm)
-    .map(t => studyMode==='study' ? t.termino : t.definicion);
-  // prefer same group
-  let sameGroup = allTerms
-    .filter(t => t !== currentTerm && t.grupo === currentTerm.grupo)
-    .map(t => studyMode==='study' ? t.termino : t.definicion);
-  let distractors = sameGroup.length >= 5 ? sameGroup : pool;
-  distractors = [...new Set(distractors)].filter(o => o !== correctKey);
-  shuffle(distractors);
-  currentOptions = shuffle([correctKey, ...distractors.slice(0,5)]);
+  currentOptions = buildOptions(currentTerm);
 
   refreshMainText();
   renderOptions();
   setPhase('show');
   updateStats();
+  saveSession();
+}
+
+function buildOptions(term) {
+  const correctKey = studyMode==='study' ? term.termino : term.definicion;
+  // las opciones falsas también salen solo de términos relevantes (si quedan muy pocos, se usan todos)
+  const relPool = relevant(fullTerms);
+  const srcTerms = relPool.length >= 4 ? relPool : fullTerms;
+  let pool = srcTerms
+    .filter(t => t !== term)
+    .map(t => studyMode==='study' ? t.termino : t.definicion);
+  // prefer same group
+  let sameGroup = srcTerms
+    .filter(t => t !== term && t.grupo === term.grupo)
+    .map(t => studyMode==='study' ? t.termino : t.definicion);
+  let distractors = sameGroup.length >= 5 ? sameGroup : pool;
+  distractors = [...new Set(distractors)].filter(o => o !== correctKey);
+  shuffle(distractors);
+  return shuffle([correctKey, ...distractors.slice(0,5)]);
 }
 
 function refreshMainText() {
@@ -837,11 +1732,13 @@ function refreshMainText() {
   const label = studyMode==='study' ? 'Definición' : 'Término';
   document.getElementById('cardLabel').textContent = label;
   document.getElementById('mainText').innerHTML    = buildColoredHTML(text);
+  if (studyMode === 'study') pwRefresh(); // definición en la tarjeta principal
   const metaParts = [];
   if (multiSourceMode && currentTerm._glosario) metaParts.push(currentTerm._glosario);
   if (currentTerm.grupo) metaParts.push(currentTerm.grupo);
   metaParts.push(`Ronda ${currentRound}`);
   document.getElementById('cardMeta').textContent = metaParts.join(' · ');
+  updateIrrUI();
 }
 
 function refreshOptions() {
@@ -869,15 +1766,18 @@ function renderOptions() {
       <div class="option-text">${htmlText}</div>
     </div>`;
   }).join('');
+  if (studyMode === 'inverso') pwRefresh(); // definiciones en las opciones
 }
 
 function selectOption(i) {
   if (answerDone) return;
   selectedAns = currentOptions[i];
   renderOptions();
+  saveSession();
 }
 
 function setPhase(phase) {
+  currentPhase = phase;
   requestAnimationFrame(() => {
     const elShow    = document.getElementById('btnShow');
     const elConfirm = document.getElementById('btnConfirm');
@@ -907,6 +1807,7 @@ function showOptions() {
   timerStart  = performance.now();
   renderOptions();
   setPhase('confirm');
+  saveSession();
 }
 
 function submitAnswer() {
@@ -921,6 +1822,11 @@ function submitAnswer() {
 
   answerDone = true;
   totalCount++;
+  const ti = termIdx.has(currentTerm) ? termIdx.get(currentTerm) : -1;
+  const st = termStats[ti] || (termStats[ti] = { ok:0, fail:0, slow:0, ms:0 });
+  st.ms += Math.round(elapsed);
+  if (isCorrect) { st.ok++; if (elapsed > 3000) st.slow++; } else st.fail++;
+  lastResult = { ok: isCorrect, ms: Math.round(elapsed), correctKey };
   document.getElementById('timeBadge').textContent = `Tiempo: ${(elapsed/1000).toFixed(1)}s`;
 
   if (isCorrect) {
@@ -936,9 +1842,11 @@ function submitAnswer() {
     wrongTerms.push(currentTerm);
   }
 
+  purgeIrr(); // si se marcó como irrelevante, no entra a la cola de repaso
   renderOptions();
   setPhase('next');
   updateStats();
+  saveSession();
 }
 
 function nextTerm() { loadNextTerm(); }
@@ -953,8 +1861,12 @@ function updateStats() {
 }
 
 function showCompleted() {
+  const durationMs = sessionElapsed();
   document.getElementById('gameScreen').style.display  = 'none';
+  document.getElementById('resumeScreen').style.display = 'none';
   document.getElementById('completedScreen').style.display = '';
+  document.getElementById('cTime').textContent   = formatDuration(durationMs);
+  document.getElementById('cRounds').textContent = currentRound;
   document.getElementById('cTotal').textContent   = totalTerms;
   document.getElementById('cCorrect').textContent = correctCount;
   document.getElementById('cWrong').textContent   = wrongCount;
@@ -971,15 +1883,28 @@ function showCompleted() {
       timestamp: Date.now(),
       glosarioNames: selectedGlosarioNames.length ? selectedGlosarioNames : ['Glosario'],
       multiSource: multiSourceMode,
+      group: selectedGroup,
       totalTerms,
       correctCount,
       wrongCount,
       totalAnswers: totalCount,
-      accuracy: acc
+      accuracy: acc,
+      sessionId,
+      startedAt: sessionStartedAt,
+      durationMs,
+      rounds: currentRound,
+      studyMode,
+      status: 'stopped'
     });
     if (history.length > 100) history.splice(0, history.length - 100);
     localStorage.setItem(histKey, JSON.stringify(history));
   } catch(e) {}
+
+  // La sesión termina aquí (solo al detener): se borra la sesión guardada
+  sessionActive = false;
+  sessionSegStart = 0;
+  try { localStorage.removeItem(currentSessionKey); } catch(e) {}
+  document.getElementById('btnEnd').style.display = 'none';
 }
 
 function resetSession() {
@@ -987,6 +1912,186 @@ function resetSession() {
   document.getElementById('modeScreen').style.display = '';
   correctCount=0; wrongCount=0; totalCount=0;
   wrongTerms=[]; slowTerms=[]; correctTerms=[];
+  termStats={}; lastResult=null; currentRound=1;
+  document.getElementById('btnChangeGlosario').style.display = glosarioIndex.length > 1 ? '' : 'none';
+}
+
+// ── SESSION PERSISTENCE ───────────────────────────────────────────────────
+function sessionElapsed() {
+  return sessionBaseMs + (sessionSegStart ? Date.now() - sessionSegStart : 0);
+}
+
+function formatDuration(ms) {
+  const tot = Math.max(0, Math.round(ms / 1000));
+  const h = Math.floor(tot / 3600), m = Math.floor((tot % 3600) / 60), sec = tot % 60;
+  if (h) return `${h} h ${String(m).padStart(2,'0')} min`;
+  if (m) return `${m} min ${String(sec).padStart(2,'0')} s`;
+  return `${sec} s`;
+}
+
+function idxOf(t) { return termIdx.has(t) ? termIdx.get(t) : -1; }
+
+function saveSession() {
+  if (!sessionActive) return;
+  try {
+    localStorage.setItem(currentSessionKey, JSON.stringify({
+      v: 1,
+      id: sessionId,
+      startedAt: sessionStartedAt,
+      updatedAt: Date.now(),
+      activeMs: sessionElapsed(),
+      sources: currentSources,
+      group: selectedGroup,
+      sig: termsSig,
+      studyMode, currentRound, correctCount, wrongCount, totalCount,
+      roundTerms:   roundTerms.map(idxOf),
+      wrongTerms:   wrongTerms.map(idxOf),
+      slowTerms:    slowTerms.map(idxOf),
+      correctTerms: correctTerms.map(idxOf),
+      currentTerm:  currentTerm ? idxOf(currentTerm) : -1,
+      currentOptions, selectedAns,
+      phase: currentPhase,
+      lastResult,
+      termStats
+    }));
+  } catch(e) {}
+}
+
+// Pausa el cronómetro de la sesión y guarda (al salir, ocultar la app, etc.)
+function pauseSession() {
+  if (!sessionActive) return;
+  sessionBaseMs = sessionElapsed();
+  sessionSegStart = 0;
+  saveSession();
+}
+
+function resumeTimers() {
+  if (!sessionActive) return;
+  if (!sessionSegStart) sessionSegStart = Date.now();
+  // el tiempo fuera de la app no cuenta como tiempo de respuesta
+  if (currentPhase === 'confirm' && !answerDone) timerStart = performance.now();
+}
+
+function readSavedSession() {
+  try {
+    const raw = currentSessionKey && localStorage.getItem(currentSessionKey);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    return s && s.v === 1 && Array.isArray(s.sources) ? s : null;
+  } catch { return null; }
+}
+
+function tryShowResume() {
+  const s = readSavedSession();
+  if (!s) return false;
+
+  // el glosario cambió o fue modificado: la sesión ya no es válida
+  if (termsSig !== s.sig || !baseTerms.length) {
+    try { localStorage.removeItem(currentSessionKey); } catch(e) {}
+    return false;
+  }
+
+  pendingSession = s;
+  const seen = Object.keys(s.termStats || {}).length;
+  const acc  = s.totalCount ? Math.round(s.correctCount / s.totalCount * 100) + '%' : '—';
+  const names = s.sources.map(x => x.name).filter(Boolean);
+  const when  = new Date(s.startedAt).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' });
+  const modo  = s.studyMode === 'study' ? 'Definición → término' : 'Término → definición';
+
+  document.getElementById('resumeSub').innerHTML =
+    `Iniciada el ${escH(when)}<br>${escH(modo)}` + (names.length ? `<br>${escH(names.join(', '))}` : '') +
+    ((s.group !== null && s.group !== undefined) ? `<br>Grupo: ${escH(s.group || 'Sin grupo')}` : '');
+  document.getElementById('rRound').textContent   = s.currentRound;
+  document.getElementById('rCorrect').textContent = s.correctCount;
+  document.getElementById('rWrong').textContent   = s.wrongCount;
+  document.getElementById('rAcc').textContent     = acc;
+  document.getElementById('rTime').textContent    = formatDuration(s.activeMs || 0);
+  document.getElementById('rSeen').textContent    = `${seen}/${allTerms.length}`;
+
+  document.getElementById('resumeScreen').style.display = '';
+  return true;
+}
+
+// Carga el estado guardado en las variables de la sesión
+function hydrateFromSession(s) {
+  const back = a => (a || []).map(i => baseTerms[i]).filter(Boolean);
+  sessionActive    = true;
+  sessionId        = s.id;
+  sessionStartedAt = s.startedAt;
+  sessionBaseMs    = s.activeMs || 0;
+  sessionSegStart  = Date.now();
+  studyMode        = s.studyMode;
+  currentRound     = s.currentRound;
+  correctCount     = s.correctCount;
+  wrongCount       = s.wrongCount;
+  totalCount       = s.totalCount;
+  roundTerms       = back(s.roundTerms);
+  wrongTerms       = back(s.wrongTerms);
+  slowTerms        = back(s.slowTerms);
+  correctTerms     = back(s.correctTerms);
+  termStats        = s.termStats || {};
+  lastResult       = s.lastResult || null;
+  currentTerm      = baseTerms[s.currentTerm] || null;
+  if (currentTerm && isIrr(currentTerm)) currentTerm = null; // se marcó irrelevante después de guardar
+  purgeIrr();
+}
+
+function continueSession() {
+  const s = pendingSession;
+  if (!s) return;
+  pendingSession = null;
+  hydrateFromSession(s);
+
+  document.getElementById('resumeScreen').style.display = 'none';
+  document.getElementById('modeScreen').style.display   = 'none';
+  document.getElementById('gameScreen').style.display   = '';
+  document.getElementById('btnEnd').style.display       = '';
+  document.getElementById('optionsLabel').textContent =
+    studyMode==='study' ? 'Elige el término correcto' : 'Elige la definición correcta';
+  updateHeaderSubtitle();
+
+  if (!currentTerm) { loadNextTerm(); return; }
+
+  // restaurar exactamente la pregunta donde se quedó
+  const correctKey = studyMode==='study' ? currentTerm.termino : currentTerm.definicion;
+  currentOptions = (s.currentOptions && s.currentOptions.includes(correctKey))
+    ? s.currentOptions : buildOptions(currentTerm);
+  const phase = ['show','confirm','next'].includes(s.phase) ? s.phase : 'show';
+  selectedAns = phase === 'show' ? null : (s.selectedAns || null);
+  showingOpts = phase !== 'show';
+  answerDone  = phase === 'next';
+
+  refreshMainText();
+  renderOptions();
+  setPhase(phase);
+  if (phase === 'confirm') timerStart = performance.now();
+  if (phase === 'next' && lastResult) {
+    const sm = document.getElementById('statusMsg');
+    sm.className = 'status-msg ' + (lastResult.ok ? 'correct' : 'wrong');
+    sm.textContent = lastResult.ok
+      ? '✓ ¡Correcto!'
+      : `✗ Incorrecto. La respuesta era: "${lastResult.correctKey}"`;
+    document.getElementById('timeBadge').textContent = `Tiempo: ${(lastResult.ms/1000).toFixed(1)}s`;
+  }
+  updateStats();
+  saveSession();
+}
+
+// Detener desde la pantalla de sesión guardada
+function stopPendingSession() {
+  const s = pendingSession;
+  if (!s) return;
+  if (!confirm('¿Detener esta sesión? Se cerrará y ya no podrás continuarla.')) return;
+  pendingSession = null;
+  hydrateFromSession(s);
+  showCompleted();
+}
+
+// Detener la sesión en curso (única forma de terminarla)
+function stopSession() {
+  if (!sessionActive) return;
+  if (!confirm('¿Detener la sesión? Se cerrará y ya no podrás continuarla.')) return;
+  showCompleted();
 }
 
 // ── KICK OFF ──────────────────────────────────────────────────────────────

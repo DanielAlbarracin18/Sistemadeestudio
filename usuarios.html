@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Usuarios · Sistema de Estudio</title>
+<script src="config.local.js" onerror="void 0"></script>
 <script src="vendor/qrcode.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -82,6 +83,7 @@
 <body>
 
 <header>
+  <button class="btn btn-ghost btn-sm" onclick="navBack()" style="color:#fff;border-color:rgba(255,255,255,.4)">← Asignaturas</button>
   <span class="logo">👤</span>
   <h1>Usuarios</h1>
 </header>
@@ -90,6 +92,7 @@
   <div class="top-bar">
     <h2>Lista de Usuarios</h2>
     <div class="top-bar-actions">
+      <button class="btn btn-success" onclick="openRegistro()">📝 Registrar participante</button>
       <button class="btn btn-primary" onclick="openNewUser()">+ Nuevo Usuario</button>
     </div>
   </div>
@@ -305,5 +308,6 @@ checkApkAvailability();
 
 render();
 </script>
+<script src="registro.js"></script>
 </body>
 </html>

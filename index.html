@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Sistema de Estudio</title>
-<script src="vendor/qrcode.min.js"></script>
-<script src="vendor/jsQR.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f2f5; min-height: 100vh; color: #1a1a2e; }
 
   header { background: #1a1a2e; color: #fff; padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
   header h1 { font-size: 1.3rem; font-weight: 600; letter-spacing: 0.5px; flex: 1; }
-  header span.logo { font-size: 1.5rem; }
+  header h1 { text-transform: uppercase; }
+  .gear-btn { background: transparent; border: none; color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 0 0.15rem; border-radius: 8px; flex-shrink: 0; }
+  .gear-btn:hover, .gear-btn.on { background: rgba(255,255,255,0.12); }
 
   .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
 
@@ -34,13 +34,42 @@
 
   .subject-card { background: #fff; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); overflow: hidden; cursor: pointer; transition: box-shadow 0.15s, transform 0.15s; }
   .subject-card:hover { box-shadow: 0 4px 18px rgba(0,0,0,0.12); transform: translateY(-2px); }
-  .subject-body { padding: 1.35rem 1.25rem; display: flex; align-items: center; gap: 1rem; }
-  .subject-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0; }
-  .subject-name { font-weight: 600; font-size: 1.05rem; }
-  .subject-meta { font-size: 0.78rem; color: #6b7280; margin-top: 3px; }
-  .subject-arrow { margin-left: auto; color: #9ca3af; font-size: 1.1rem; }
+  .subject-body { padding: 0.65rem 0.6rem 0.65rem 1rem; display: flex; align-items: center; gap: 0.8rem; }
+  .subject-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; }
+  .subject-name { font-weight: 600; font-size: 1rem; }
+  .subject-meta { font-size: 0.78rem; color: #6b7280; margin-top: 1px; }
+  .tf-tog { border: 1.5px solid #c7d2fe; background: #eef2ff; color: #4338ca; border-radius: 99px; padding: 0.2rem 0.75rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .tf-box { margin-top: 0.5rem; }
+  .tf-box img { display: block; max-width: 100%; max-height: 60vh; object-fit: contain; border-radius: 8px; border: 1px solid #e5e7eb; background: #f9fafb; }
+  .tf-msg { font-size: 0.8rem; color: #9ca3af; }
+  .subject-meta.has-tasks { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.45rem; }
+  .subject-tasks { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
+  .subject-tasks .t-badge { font-size: 0.68rem; padding: 0.1rem 0.5rem; }
+  .subject-tasks .t-badge.vacio { background: #f3f4f6; color: #9ca3af; }
+  .subject-tasks .t-badge.prog { background: #e0e7ff; color: #3730a3; }
+  .subject-body > .kebab-btn { margin-left: auto; }
+  .subject-arrow { color: #9ca3af; font-size: 1.1rem; }
   .subject-card-footer { padding: 0.6rem 1.25rem; border-top: 1px solid #f3f4f6; display: flex; justify-content: flex-end; gap: 0.4rem; }
 
+  /* ── Menú de 3 puntos ── */
+  .kebab-btn { width: 34px; height: 34px; flex-shrink: 0; border: none; background: transparent; border-radius: 8px; cursor: pointer; font-size: 1.3rem; line-height: 1; font-weight: 700; color: #6b7280; display: inline-flex; align-items: center; justify-content: center; transition: background 0.15s; }
+  .kebab-btn:hover, .kebab-btn.open { background: #f3f4f6; color: #1a1a2e; }
+  .kebab-menu { position: fixed; z-index: 150; min-width: 160px; background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.18); padding: 4px; }
+  .kebab-item { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.55rem 0.75rem; border: none; background: transparent; border-radius: 7px; font-size: 0.85rem; color: #374151; cursor: pointer; text-align: left; font-family: inherit; }
+  .kebab-item:hover { background: #f3f4f6; }
+  .kebab-item.danger { color: #dc2626; }
+  .kebab-item.danger:hover { background: #fef2f2; }
+
+  .casc-sel { width:100%; padding:0.55rem 0.75rem; border:1.5px solid #d1d5db; border-radius:8px; font-size:0.9rem; outline:none; background:#fff; }
+  .casc-sel:disabled { background:#f3f4f6; color:#9ca3af; }
+  .origen-row { display:flex; align-items:center; gap:0.5rem; padding:0.3rem 0.1rem; font-size:0.85rem; cursor:pointer; }
+  .origen-row input { width:auto; accent-color:#4f46e5; }
+  .modal .arch-row { display:flex; align-items:center; gap:0.6rem; padding:0.45rem 0.25rem; margin:0; font-size:0.9rem; cursor:pointer; border-radius:8px; }
+  .modal .arch-row:hover { background:#f3f4f6; }
+  .modal .arch-row input { width:18px; height:18px; flex-shrink:0; padding:0; margin:0; accent-color:#4f46e5; cursor:pointer; }
+  .modal .arch-row .arch-name { flex:1; min-width:0; }
+  .modal .arch-row small { color:#6b7280; font-size:0.74rem; flex-shrink:0; }
+  .origen-row small { color:#6b7280; font-size:0.74rem; }
   .empty-state { text-align: center; padding: 3rem 1rem; color: #9ca3af; }
   .empty-state .icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
   .empty-state p { font-size: 0.95rem; }
@@ -73,40 +102,42 @@
   .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: #1a1a2e; color: #fff; padding: 0.75rem 1.25rem; border-radius: 10px; font-size: 0.875rem; opacity: 0; transform: translateY(10px); transition: all 0.25s; pointer-events: none; z-index: 200; max-width: 300px; }
   .toast.show { opacity: 1; transform: translateY(0); }
 
-  /* ── Sistema de clave (función de pago) ── */
-  .unlock-bar { background:#fff; border:1.5px solid #e5e7eb; border-radius:12px; padding:1rem 1.25rem; }
-  .unlock-bar.unlocked { background:#f0fdf4; border-color:#86efac; }
-  .unlock-bar-title { font-size:0.8rem; font-weight:600; color:#374151; margin-bottom:0.6rem; display:flex; align-items:center; gap:0.4rem; }
-  .unlock-bar.unlocked .unlock-bar-title { color:#166534; }
-  .unlock-row { display:flex; gap:0.5rem; align-items:center; }
-  .unlock-input { flex:1; padding:0.45rem 0.65rem; border:1.5px solid #d1d5db; border-radius:8px; font-size:0.82rem; font-family:'Courier New',monospace; outline:none; transition:border 0.15s; letter-spacing:0.08em; text-transform:uppercase; }
-  .unlock-input:focus { border-color:#4f46e5; }
-  .unlock-input.ok  { border-color:#22c55e; background:#f0fdf4; }
-  .unlock-input.err { border-color:#ef4444; background:#fef2f2; }
-  .unlock-btn { padding:0.45rem 0.9rem; border-radius:8px; border:none; background:#4f46e5; color:#fff; font-size:0.8rem; font-weight:600; cursor:pointer; white-space:nowrap; }
-  .unlock-btn:hover { background:#4338ca; }
-  .unlock-fb { font-size:0.72rem; margin-top:0.3rem; min-height:1rem; }
-  .unlock-fb.ok  { color:#166534; }
-  .unlock-fb.err { color:#dc2626; }
+  /* ── Bandeja de tareas ── */
+  .home-tabs { display: flex; gap: 0.3rem; margin: 0.6rem 0 1.1rem; background: #e5e7eb; padding: 4px; border-radius: 12px; width: fit-content; max-width: 100%; }
+  .home-tab { position: relative; border: none; background: transparent; padding: 0.5rem 1rem; border-radius: 9px; font-size: 0.875rem; font-weight: 600; color: #4b5563; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; transition: all 0.15s; }
+  .home-tab.on { background: #fff; color: #1a1a2e; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+  .tab-count { position: absolute; top: -9px; right: -7px; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 99px; background: #dc2626; color: #fff; font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #f0f2f5; box-sizing: border-box; line-height: 1; }
+  .task-summary { font-size: 0.85rem; color: #4b5563; margin-bottom: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+  .task-summary b { font-weight: 700; }
+  .task-filters { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+  .task-chip { border: 1.5px solid #d1d5db; background: #fff; color: #374151; border-radius: 99px; padding: 0.3rem 0.8rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .task-chip.on { border-color: #4f46e5; background: #eef2ff; color: #4338ca; }
+  .task-list { display: flex; flex-direction: column; gap: 0.6rem; }
+  .task-row { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); padding: 0.85rem 1rem; display: flex; gap: 0.85rem; align-items: flex-start; cursor: pointer; border-left: 4px solid var(--c, #4f46e5); transition: box-shadow 0.15s, transform 0.15s; }
+  .task-row:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.11); transform: translateY(-1px); }
+  .task-row.is-done { opacity: 0.6; }
+  .task-row.is-done .task-text { text-decoration: line-through; }
+  .task-chk { flex-shrink: 0; width: 1.2rem; height: 1.2rem; margin-top: 0.15rem; accent-color: #16a34a; cursor: pointer; }
+  .task-main { flex: 1; min-width: 0; }
+  .task-text { font-size: 0.95rem; font-weight: 600; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+  .task-path { font-size: 0.76rem; color: #6b7280; margin-top: 0.3rem; line-height: 1.4; }
+  .task-side { display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; flex-shrink: 0; }
+  .task-go { font-size: 0.78rem; color: #4f46e5; font-weight: 600; white-space: nowrap; }
+  .t-badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+  .t-badge.tarea { background: #fffbeb; color: #b45309; }
+  .t-badge.late { background: #fee2e2; color: #b91c1c; }
+  .t-badge.soon { background: #ffedd5; color: #c2410c; }
+  .t-badge.done { background: #dcfce7; color: #15803d; }
+  .subj-opts { position: fixed; z-index: 150; min-width: 230px; max-width: calc(100vw - 16px); flex-direction: column; gap: 2px; background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.18); padding: 4px; }
+  .subj-opts .btn { width: 100%; justify-content: flex-start; background: transparent; border: none; color: #374151; border-radius: 7px; padding: 0.6rem 0.75rem; font-size: 0.85rem; font-weight: 500; text-align: left; }
+  .subj-opts .btn:hover { background: #f3f4f6; color: #1a1a2e; }
+  .subj-opts .btn:disabled { opacity: 0.38; cursor: not-allowed; background: transparent; }
+  .opt-sep { height: 1px; background: #e5e7eb; margin: 3px 6px; }
+  .btn-opts.on { background: #eef2ff; border-color: #c7d2fe; color: #4338ca; }
+  @media (max-width: 520px) { .task-row { flex-wrap: wrap; } .task-side { flex-direction: row; width: 100%; justify-content: space-between; align-items: center; padding-left: 2.05rem; } }
 
-  /* ── QR: huella y lector de cámara ── */
-  .qr-toggle-btn, .scan-btn { width:100%; padding:0.4rem 0.6rem; margin-top:0.5rem; border-radius:8px; border:1.5px solid #c7d2fe; background:#eef2ff; color:#4338ca; font-size:0.75rem; font-weight:600; cursor:pointer; }
-  .qr-toggle-btn:hover, .scan-btn:hover { background:#e0e7ff; }
-  .qr-box { text-align:center; margin-top:0.6rem; padding:0.85rem; background:#fff; border:1.5px solid #e5e7eb; border-radius:10px; }
-  .qr-box > div { display:flex; justify-content:center; }
-  .qr-caption { font-size:0.68rem; color:#6b7280; margin-top:0.5rem; }
-  .scanner-box { margin-top:0.6rem; background:#0f172a; border-radius:10px; overflow:hidden; padding:0.6rem; }
-  .scanner-box video { width:100%; border-radius:8px; display:block; background:#000; }
-  .scanner-hint { font-size:0.72rem; color:#e2e8f0; text-align:center; margin-top:0.45rem; }
-  .scanner-cancel { width:100%; margin-top:0.5rem; padding:0.4rem; border-radius:8px; border:1px solid #475569; background:transparent; color:#cbd5e1; font-size:0.75rem; cursor:pointer; }
-  .scanner-cancel:hover { background:#1e293b; }
-  .time-hint { font-size:0.72rem; color:#6b7280; margin-bottom:0.5rem; line-height:1.4; }
-  .time-hint span { font-weight:600; color:#4f46e5; }
-  .devcode-row { display:flex; gap:0.5rem; align-items:center; margin-bottom:0.6rem; }
-  .devcode-box { flex:1; background:#f1f5f9; border:1.5px solid #cbd5e1; border-radius:8px; padding:0.4rem 0.65rem; font-family:'Courier New',monospace; font-size:0.63rem; color:#1e293b; word-break:break-all; line-height:1.5; }
-  .copy-devcode-btn { font-size:0.72rem; padding:0.25rem 0.6rem; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#475569; cursor:pointer; white-space:nowrap; }
-  .copy-devcode-btn:hover { background:#f1f5f9; }
 </style>
+  <script src="config.local.js" onerror="void 0"></script>
   <script src="_nav.js"></script>
   <script src="cordova.js" onerror="void 0"></script>
   <script src="_share.js" onerror="void 0"></script>
@@ -114,23 +145,44 @@
 <body>
 
 <header>
-  <span class="logo">📚</span>
-  <h1>Sistema de Estudio</h1>
+  <h1 id="headerTitle">Sistema de Estudio</h1>
+  <button class="gear-btn" id="btnToggleOpts" onclick="toggleSubjOpts()" aria-label="Opciones" aria-expanded="false" aria-haspopup="menu">&#9881;&#xFE0E;</button>
+  <div class="subj-opts" id="subjOpts" role="menu" style="display:none;">
+    <button class="btn btn-ghost" id="btnNewAmbito" onclick="openNewAmbito()">🗂️ Nuevo Ámbito</button>
+    <button class="btn btn-ghost" id="btnNewSubject" onclick="openNewSubject()">🎓 Nueva Asignatura</button>
+    <button class="btn btn-ghost" id="btnNewSubjectCtx" onclick="openNewSubjectCtx()">🪄 Asignatura desde contexto</button>
+    <button class="btn btn-ghost" id="btnNewSubjectSrv" onclick="openNewSubjectSrv()">🛰️ Asignatura desde servidor</button>
+    <button class="btn btn-ghost" id="btnNewCarpeta" onclick="openNewCarpeta()">📁 Nueva carpeta</button>
+    <div class="opt-sep"></div>
+    <button class="btn btn-ghost" id="btnArchivar" onclick="openArchivar(null)">📦 Archivar en carpeta</button>
+    <button class="btn btn-ghost" id="btnImport" onclick="openImport()">📥 Importar</button>
+    <div class="opt-sep"></div>
+    <button class="btn btn-ghost" onclick="navTo('usuarios.html')">👤 Usuarios</button>
+  </div>
 </header>
 
 <div class="container">
   <div class="top-bar">
     <div class="top-bar-left">
-      <button class="btn btn-ghost btn-sm" id="btnBackAmbitos" onclick="showAmbitosView()" style="display:none;">← Ámbitos</button>
+      <button class="btn btn-ghost btn-sm" id="btnBackAmbitos" onclick="goBack()" style="display:none;">← Ámbitos</button>
       <h2 id="viewTitle">Mis Ámbitos</h2>
     </div>
     <div class="top-bar-actions">
-      <button class="btn btn-ghost btn-sm" onclick="navTo('usuarios.html')">👤 Usuarios</button>
-      <button class="btn btn-ghost btn-sm" id="btnImport" onclick="openImport()" style="display:none;">📥 Importar</button>
-      <button class="btn btn-primary" id="btnNewAmbito" onclick="openNewAmbito()">+ Nuevo Ámbito</button>
-      <button class="btn btn-primary" id="btnNewSubject" onclick="openNewSubject()" style="display:none;">+ Nueva Asignatura</button>
+      <button class="btn btn-ghost btn-sm" id="btnParticipante" onclick="openParticipante()">🔑 Participante</button>
     </div>
   </div>
+
+  <div class="home-tabs" id="homeTabs" style="display:none;">
+    <button class="home-tab" id="tabAmbitos" onclick="setHomeTab('ambitos')">🗂️ Ámbitos</button>
+    <button class="home-tab" id="tabTareas" onclick="setHomeTab('tareas')">✅ Tareas <span class="tab-count" id="tareasCount">0</span></button>
+  </div>
+
+  <div class="home-tabs" id="subjTabs" style="display:none;">
+    <button class="home-tab" id="tabSubjAsig" onclick="setSubjTab('asignaturas')">🎓 Asignaturas</button>
+    <button class="home-tab" id="tabSubjTareas" onclick="setSubjTab('tareas')">✅ Tareas <span class="tab-count" id="subjTareasCount">0</span></button>
+  </div>
+
+  <div id="tareasTray" style="display:none;"></div>
 
   <div class="subjects-grid" id="ambitosGrid"></div>
   <div class="empty-state" id="emptyAmbitosState" style="display:none;">
@@ -145,6 +197,46 @@
   </div>
 </div>
 
+<!-- Modal Código de participante -->
+<div class="modal-overlay" id="modalParticipante">
+  <div class="modal">
+    <h3>🔑 Código de participante</h3>
+    <div class="form-group"><div id="partEstado" style="font-size:0.85rem;color:#374151"></div></div>
+    <div class="form-group" id="partForm">
+      <label>Código</label>
+      <input type="password" id="inputPartCodigo" autocomplete="off" autocapitalize="off" placeholder="Código de participante" onkeydown="if(event.key==='Enter')entrarParticipante()">
+      <div id="partErr" style="color:#dc2626;font-size:0.78rem;margin-top:4px"></div>
+      <div style="font-size:0.72rem;color:#6b7280;margin-top:4px">Solo se usa para consultar tu glosario (contextos, orígenes y definiciones). No modifica nada.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalParticipante'); openRegistro()">📝 Registrar participante</button>
+      <button class="btn btn-ghost" onclick="closeModal('modalParticipante')">Cerrar</button>
+      <button class="btn btn-ghost" id="btnPartSalir" onclick="salirParticipante()">Cerrar sesión</button>
+      <button class="btn btn-primary" id="btnPartEntrar" onclick="entrarParticipante()">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Archivar / mover asignaturas a una carpeta -->
+<div class="modal-overlay" id="modalArchivar">
+  <div class="modal">
+    <h3>📦 Archivar en carpeta</h3>
+    <div class="form-group">
+      <label>Carpeta destino</label>
+      <select id="selectArchivarDestino" class="casc-sel" onchange="onArchivarDestinoCambia()"></select>
+      <input type="text" id="inputArchivarNombre" placeholder="Ej: Semestre 2026-1" style="margin-top:0.4rem;">
+    </div>
+    <div class="form-group">
+      <label>Asignaturas a mover</label>
+      <div id="archivarLista" style="max-height:240px;overflow:auto;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalArchivar')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmArchivar()">Mover</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Nueva/Editar Asignatura -->
 <div class="modal-overlay" id="modalSubject">
   <div class="modal">
@@ -155,7 +247,17 @@
     </div>
     <div class="form-group" id="subjectAmbitoGroup">
       <label>Ámbito</label>
-      <select id="selectSubjectAmbito" style="width:100%; padding:0.55rem 0.75rem; border:1.5px solid #d1d5db; border-radius:8px; font-size:0.9rem; outline:none; background:#fff;"></select>
+      <select id="selectSubjectAmbito" onchange="buildCarpetaSelect(this.value, '')" style="width:100%; padding:0.55rem 0.75rem; border:1.5px solid #d1d5db; border-radius:8px; font-size:0.9rem; outline:none; background:#fff;"></select>
+    </div>
+    <div class="form-group" id="subjectCarpetaGroup" style="display:none;">
+      <label>Carpeta <span style="font-weight:400;color:#6b7280">(opcional)</span></label>
+      <select id="selectSubjectCarpeta" class="casc-sel"></select>
+    </div>
+    <div class="form-group">
+      <label>Contexto del glosario <span style="font-weight:400;color:#6b7280">(opcional)</span></label>
+      <select id="selectSubjectPertenece" onchange="onPerteneceSubjectCambia()" class="casc-sel"></select>
+      <select id="inputSubjectContexto" class="casc-sel" style="margin-top:0.4rem;"></select>
+      <div id="contextoHint" style="font-size:0.72rem;color:#6b7280;margin-top:4px"></div>
     </div>
     <div class="form-group">
       <label>Ícono</label>
@@ -172,6 +274,50 @@
   </div>
 </div>
 
+<!-- Modal Asignatura desde contexto: nombre = contexto · una clase por origen (nombre = origen) -->
+<div class="modal-overlay" id="modalSubjectCtx">
+  <div class="modal">
+    <h3>🪄 Asignatura desde contexto</h3>
+    <div class="form-group">
+      <label>1. Pertenece a <span style="font-weight:400;color:#6b7280">(denominación, carrera…)</span></label>
+      <select id="selectCtxPertenece" onchange="onCtxPerteneceCambia()" class="casc-sel"></select>
+    </div>
+    <div class="form-group">
+      <label>2. Contexto</label>
+      <select id="selectCtxDirecto" onchange="onCtxDirectoCambia()" class="casc-sel"></select>
+      <div id="ctxDirectoHint" style="font-size:0.72rem;color:#6b7280;margin-top:4px"></div>
+    </div>
+    <div class="form-group" id="ctxDirectoOrigenes" style="display:none;">
+      <label>3. Orígenes <span style="font-weight:400;color:#6b7280">(cada uno será una clase)</span></label>
+      <div id="ctxDirectoResumen" style="font-size:0.85rem;color:#374151;line-height:1.5"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalSubjectCtx')">Cancelar</button>
+      <button class="btn btn-primary" id="btnCrearCtx" onclick="saveSubjectCtx()" disabled>Crear</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Asignatura desde servidor: asignatura del servidor · sus clases (con fecha) · cada clase con TODOS sus orígenes -->
+<div class="modal-overlay" id="modalSubjectSrv">
+  <div class="modal">
+    <h3>🛰️ Asignatura desde servidor</h3>
+    <div class="form-group">
+      <label>1. Asignatura <span style="font-weight:400;color:#6b7280">(la del servidor; reemplaza al contexto)</span></label>
+      <select id="selectAsigSrv" onchange="onAsigSrvCambia()" class="casc-sel"></select>
+      <div id="asigSrvHint" style="font-size:0.72rem;color:#6b7280;margin-top:4px"></div>
+    </div>
+    <div class="form-group" id="asigSrvClasesBox" style="display:none;">
+      <label>2. Clases <span style="font-weight:400;color:#6b7280">(con su fecha y sus orígenes; reemplazan al origen)</span></label>
+      <div id="asigSrvClases" style="font-size:0.85rem;color:#374151;line-height:1.5"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalSubjectSrv')">Cancelar</button>
+      <button class="btn btn-primary" id="btnCrearAsigSrv" onclick="saveSubjectSrv()" disabled>Crear</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Nuevo/Editar Ámbito -->
 <div class="modal-overlay" id="modalAmbito">
   <div class="modal">
@@ -179,6 +325,11 @@
     <div class="form-group">
       <label>Nombre</label>
       <input type="text" id="inputAmbitoName" placeholder="Ej: Colegio, Universidad, Iglesia">
+    </div>
+    <div class="form-group" id="ambitoConjuntoGroup">
+      <label>🛰️ Código de conjunto <span style="font-weight:400;color:#6b7280">(opcional)</span></label>
+      <input type="text" id="inputAmbitoConjunto" placeholder="CJ-XXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="this.value=this.value.toUpperCase();onAmbitoConjuntoInput()">
+      <div id="ambitoConjuntoHint" style="font-size:0.72rem;color:#6b7280;margin-top:4px">Si lo escribes, el ámbito se crea con el nombre del conjunto y sus asignaturas del servidor.</div>
     </div>
     <div class="form-group">
       <label>Ícono</label>
@@ -190,7 +341,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modalAmbito')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveAmbito()">Guardar</button>
+      <button class="btn btn-primary" id="btnSaveAmbito" onclick="saveAmbito()">Guardar</button>
     </div>
   </div>
 </div>
@@ -228,51 +379,6 @@
   </div>
 </div>
 
-<!-- Modal de clave — función de pago para Exportar -->
-<div class="modal-overlay" id="modalUnlockExport">
-  <div class="modal" style="max-width:420px;">
-    <h3 id="unlockModalTitle">🔒 Función de pago</h3>
-    <p id="unlockReasonText" style="font-size:0.82rem; color:#6b7280; margin:-0.75rem 0 1rem;">Exportar asignaturas o clases requiere una clave de activación.</p>
-    <div class="unlock-bar" id="unlockBar">
-      <div class="unlock-bar-title" id="unlockBarTitle">🔒 Función de pago</div>
-      <div id="modeApp" style="display:none;">
-        <div class="time-hint">Copia tu código y envíalo al administrador para recibir tu clave, o muéstrale el QR para que lo escanee.</div>
-        <div class="devcode-row">
-          <div class="devcode-box" id="devCodeDisplay">Calculando…</div>
-          <button class="copy-devcode-btn" onclick="copyDevCode()">📋 Copiar</button>
-        </div>
-        <button type="button" class="qr-toggle-btn" onclick="qrToggleBox('fpQrBox','fpQrCanvas', _deviceFp)">🔲 Mostrar mi huella en QR</button>
-        <div class="qr-box" id="fpQrBox" style="display:none;">
-          <div id="fpQrCanvas"></div>
-          <div class="qr-caption">Muéstrale esto al administrador para que lo escanee con su cámara</div>
-        </div>
-      </div>
-      <div id="modeBrowser" style="display:none;">
-        <div class="time-hint" id="timeHint">El administrador te indicará el momento exacto.<br>Tendrás <span>5 minutos</span> para ingresar la clave. Una vez activada, <span>quedará guardada permanentemente</span> en este navegador.</div>
-      </div>
-      <div id="unlockInputArea">
-        <div class="unlock-row">
-          <input class="unlock-input" id="unlockKeyInput" placeholder="XXXX-XXXX" oninput="onUnlockInput()">
-          <button class="unlock-btn" onclick="tryUnlock()">🔓 Activar</button>
-        </div>
-        <div class="unlock-fb" id="unlockFb"></div>
-        <button type="button" class="scan-btn" onclick="qrToggleScanner('keyScanBox','keyScanVideo','keyScanHint','unlockKeyInput', function(){ onUnlockInput(); })">📷 Escanear clave (QR)</button>
-        <div class="scanner-box" id="keyScanBox" style="display:none;">
-          <video id="keyScanVideo" autoplay playsinline muted></video>
-          <div class="scanner-hint" id="keyScanHint">Apunta la cámara al código QR de tu clave…</div>
-          <button type="button" class="scanner-cancel" onclick="qrStopScanner('keyScanBox')">Cancelar escaneo</button>
-        </div>
-      </div>
-      <div id="unlockActive" style="display:none; align-items:center; gap:0.4rem; font-size:0.82rem; color:#166534;">
-        ✅ Funciones activas <span id="unlockActiveDetail"></span>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="qrStopScanner('keyScanBox'); document.getElementById('fpQrBox').style.display='none'; closeModal('modalUnlockExport')">Cancelar</button>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <script>
@@ -293,20 +399,95 @@ let editingAmbitoId = null;
 let selectedAmbitoEmoji = EMOJIS[0];
 let selectedAmbitoColor = COLORS[0];
 
-// ── Límites de la versión gratuita (creación + importación cuentan igual) ──
-// Los ÁMBITOS son ilimitados. El límite aplica al TOTAL de asignaturas
-// sumando entre TODOS los ámbitos.
-const MAX_SUBJECTS = 5;
-const MAX_CLASSES_PER_SUBJECT = 3;
-const MAX_ITEMS_PER_TYPE = 2; // contenido / glosario / cuestionario, por clase
-
-function itemCountsExceedLimit(data) {
-  if (!data) return false;
-  return ['contenido','glosario','cuestionario'].some(type => {
-    const idx = data[`${type}s_index`];
-    return idx && idx.length > MAX_ITEMS_PER_TYPE;
-  });
+// ── Carpetas dentro de un ámbito (p. ej. un semestre archivado) ──
+// Cada carpeta pertenece a un ámbito; la asignatura guarda `carpetaId` (sin carpetaId = suelta en el ámbito).
+let carpetas = JSON.parse(localStorage.getItem('study_carpetas') || '[]');
+let currentCarpetaId = null;       // carpeta abierta dentro del ámbito (null = raíz del ámbito)
+function saveCarpetas() { localStorage.setItem('study_carpetas', JSON.stringify(carpetas)); }
+function carpetasDe(ambId) { return carpetas.filter(c => c.ambitoId === ambId); }
+function goBack() {
+  if (viewMode === 'subjects' && currentCarpetaId) { currentCarpetaId = null; render(); }
+  else showAmbitosView();
 }
+function openCarpeta(id) { currentCarpetaId = id; render(); }
+function openNewCarpeta() {
+  if (!currentAmbitoId) return;
+  const n = prompt('Nombre de la carpeta (Ej: Semestre 2026-1):');
+  if (!n || !n.trim()) return;
+  carpetas.push({ id: Date.now().toString(), ambitoId: currentAmbitoId, name: n.trim() });
+  saveCarpetas(); render();
+}
+function renameCarpeta(id) {
+  const c = carpetas.find(x => x.id === id); if (!c) return;
+  const n = prompt('Nuevo nombre de la carpeta:', c.name);
+  if (!n || !n.trim()) return;
+  c.name = n.trim(); saveCarpetas(); render();
+}
+function deleteCarpeta(id) {
+  const c = carpetas.find(x => x.id === id); if (!c) return;
+  const n = subjects.filter(s => s.carpetaId === id).length;
+  if (!confirm(`¿Eliminar la carpeta "${c.name}"?${n ? ` Sus ${n} asignatura${n !== 1 ? 's' : ''} NO se borran: vuelven al ámbito.` : ''}`)) return;
+  subjects.forEach(s => { if (s.carpetaId === id) delete s.carpetaId; });
+  carpetas = carpetas.filter(x => x.id !== id);
+  if (currentCarpetaId === id) currentCarpetaId = null;
+  save(); saveCarpetas(); render();
+}
+function buildCarpetaSelect(ambId, selectedId) {
+  const cs = carpetasDe(ambId);
+  const sel = document.getElementById('selectSubjectCarpeta');
+  sel.innerHTML = '<option value="">— Sin carpeta —</option>' + cs.map(c =>
+    `<option value="${c.id}"${c.id === selectedId ? ' selected' : ''}>📁 ${escH(c.name)}</option>`).join('');
+  document.getElementById('subjectCarpetaGroup').style.display = cs.length ? 'block' : 'none';
+}
+// Archivar: mueve varias asignaturas (p. ej. todo un semestre) a una carpeta nueva o existente
+function openArchivar(preIds) {
+  if (!currentAmbitoId) return;
+  const cs = carpetasDe(currentAmbitoId);
+  // Solo asignaturas sin archivar (las que ya están en una carpeta no se listan),
+  // salvo la que se mueve a propósito desde su menú ⋮
+  const list = subjects.filter(s => s.ambitoId === currentAmbitoId &&
+    (!cs.some(c => c.id === s.carpetaId) || (preIds && preIds.includes(s.id))));
+  if (!list.length) { showToast('⚠️ No hay asignaturas sin archivar en este ámbito'); return; }
+  document.getElementById('selectArchivarDestino').innerHTML =
+    '<option value="__new">➕ Nueva carpeta…</option>' +
+    cs.map(c => `<option value="${c.id}">📁 ${escH(c.name)}</option>`).join('') +
+    '<option value="">↩️ Sin carpeta (dejar en el ámbito)</option>';
+  document.getElementById('inputArchivarNombre').value = '';
+  document.getElementById('archivarLista').innerHTML = list.map(s => {
+    const car = carpetas.find(c => c.id === s.carpetaId);
+    const checked = preIds ? preIds.includes(s.id) : true;
+    return `<label class="arch-row"><input type="checkbox" class="arch-chk" value="${s.id}"${checked ? ' checked' : ''}><span class="arch-name">${s.icon} ${escH(s.name)}</span>${car ? `<small>📁 ${escH(car.name)}</small>` : ''}</label>`;
+  }).join('');
+  onArchivarDestinoCambia();
+  openModal('modalArchivar');
+}
+function onArchivarDestinoCambia() {
+  document.getElementById('inputArchivarNombre').style.display =
+    document.getElementById('selectArchivarDestino').value === '__new' ? '' : 'none';
+}
+function confirmArchivar() {
+  const ids = [...document.querySelectorAll('#archivarLista .arch-chk:checked')].map(i => i.value);
+  if (!ids.length) return alert('Marca al menos una asignatura.');
+  const dest = document.getElementById('selectArchivarDestino').value;
+  let carpetaId = dest, nombre = '';
+  if (dest === '__new') {
+    nombre = document.getElementById('inputArchivarNombre').value.trim();
+    if (!nombre) return alert('Escribe un nombre para la carpeta.');
+    const c = { id: Date.now().toString(), ambitoId: currentAmbitoId, name: nombre };
+    carpetas.push(c); saveCarpetas(); carpetaId = c.id;
+  }
+  subjects.forEach(s => { if (ids.includes(s.id)) { if (carpetaId) s.carpetaId = carpetaId; else delete s.carpetaId; } });
+  save(); closeModal('modalArchivar');
+  const car = carpetas.find(c => c.id === carpetaId);
+  showToast(car ? `✅ ${ids.length} asignatura${ids.length !== 1 ? 's' : ''} en "${car.name}"` : '✅ Asignaturas fuera de carpetas');
+  render();
+}
+
+// ── Bandeja de tareas: pestaña activa de la pantalla principal y filtro ──
+let homeTab = (localStorage.getItem('study_home_tab') === 'tareas') ? 'tareas' : 'ambitos';
+let taskFilter = 'pendientes';   // 'pendientes' | 'entregadas' | 'todas'
+let subjTab = 'asignaturas';     // pestaña dentro de un ámbito: 'asignaturas' | 'tareas'
+let subjOptsOpen = false;  // menú desplegable de opciones (siempre cerrado al iniciar)
 
 function save() { localStorage.setItem('study_subjects', JSON.stringify(subjects)); }
 function saveAmbitos() { localStorage.setItem('study_ambitos', JSON.stringify(ambitos)); }
@@ -340,23 +521,90 @@ function initView() {
 }
 
 function render() {
-  const showSubjects = viewMode === 'subjects' && !!currentAmbitoId;
-  document.getElementById('ambitosGrid').style.display = showSubjects ? 'none' : '';
+  const inSubj = viewMode === 'subjects' && !!currentAmbitoId;
+  const showTray = inSubj ? subjTab === 'tareas' : homeTab === 'tareas';
+  const showSubjects = inSubj && !showTray;   // cuadrícula de asignaturas visible
+  document.getElementById('homeTabs').style.display = inSubj ? 'none' : 'flex';
+  document.getElementById('subjTabs').style.display = inSubj ? 'flex' : 'none';
+  document.getElementById('tareasTray').style.display = showTray ? '' : 'none';
+  document.getElementById('ambitosGrid').style.display = (inSubj || showTray) ? 'none' : '';
   document.getElementById('subjectsGrid').style.display = showSubjects ? '' : 'none';
-  document.getElementById('btnBackAmbitos').style.display = showSubjects ? 'inline-flex' : 'none';
-  document.getElementById('btnNewAmbito').style.display = showSubjects ? 'none' : 'inline-flex';
-  document.getElementById('btnNewSubject').style.display = showSubjects ? 'inline-flex' : 'none';
-  document.getElementById('btnImport').style.display = showSubjects ? 'inline-flex' : 'none';
-  if (showSubjects) {
+  document.getElementById('btnBackAmbitos').style.display = inSubj ? 'inline-flex' : 'none';
+  const optOn = (id, ok, why) => { const b = document.getElementById(id); b.disabled = !ok; b.title = ok ? '' : why; };
+  // Botón que despliega / oculta las opciones (Usuarios y Participante quedan siempre visibles)
+  const tog = document.getElementById('btnToggleOpts');
+  tog.classList.toggle('on', subjOptsOpen);
+  tog.setAttribute('aria-expanded', subjOptsOpen ? 'true' : 'false');
+  document.getElementById('subjOpts').style.display = subjOptsOpen ? 'flex' : 'none';
+  const enAsig = 'Entra a un ámbito para usar esta opción';
+  optOn('btnNewAmbito', true, '');
+  optOn('btnNewSubject', showSubjects, enAsig);
+  optOn('btnNewSubjectCtx', showSubjects, enAsig);
+  optOn('btnImport', showSubjects, enAsig);
+  const enRaiz = showSubjects && !currentCarpetaId;
+  optOn('btnNewCarpeta', enRaiz, showSubjects ? 'Sal de la carpeta para crear otra' : enAsig);
+  optOn('btnArchivar', enRaiz, showSubjects ? 'Sal de la carpeta para archivar' : enAsig);
+  if (inSubj) {
     const a = ambitos.find(x => x.id === currentAmbitoId);
-    document.getElementById('viewTitle').textContent = a ? `${a.icon} ${a.name}` : 'Asignaturas';
+    if (currentCarpetaId && !carpetas.find(c => c.id === currentCarpetaId)) currentCarpetaId = null;
+    const car = carpetas.find(c => c.id === currentCarpetaId);
+    document.getElementById('headerTitle').textContent = a ? `${a.icon} ${a.name}` : 'Asignaturas';
+    // El nombre del ámbito ya está en la cabecera: aquí solo se muestra la carpeta abierta (si hay)
+    const vt = document.getElementById('viewTitle');
+    vt.textContent = car ? `📁 ${car.name}` : '';
+    vt.style.display = car ? '' : 'none';
+    document.getElementById('btnBackAmbitos').textContent = car ? `← ${a ? a.name : 'Ámbito'}` : '← Ámbitos';
+    document.getElementById('tabSubjAsig').classList.toggle('on', !showTray);
+    document.getElementById('tabSubjTareas').classList.toggle('on', showTray);
     document.getElementById('emptyAmbitosState').style.display = 'none';
-    renderSubjects();
+    if (showTray) { document.getElementById('emptyState').style.display = 'none'; renderTareas(); }
+    else { renderSubjects(); refreshTareasCount(); }
   } else {
-    document.getElementById('viewTitle').textContent = 'Mis Ámbitos';
+    document.getElementById('headerTitle').textContent = 'Sistema de Estudio';
     document.getElementById('emptyState').style.display = 'none';
-    renderAmbitos();
+    document.getElementById('tabTareas').classList.toggle('on', homeTab === 'tareas');
+    document.getElementById('tabAmbitos').classList.toggle('on', homeTab === 'ambitos');
+    if (showTray) {
+      document.getElementById('viewTitle').style.display = '';
+      document.getElementById('viewTitle').textContent = 'Bandeja de tareas';
+      document.getElementById('emptyAmbitosState').style.display = 'none';
+      renderTareas();
+    } else {
+      document.getElementById('viewTitle').style.display = '';
+      document.getElementById('viewTitle').textContent = 'Mis Ámbitos';
+      renderAmbitos();
+      refreshTareasCount();
+    }
   }
+}
+
+function toggleSubjOpts() {
+  subjOptsOpen = !subjOptsOpen;
+  render();
+  if (subjOptsOpen) positionSubjOpts();
+}
+function positionSubjOpts() {
+  const m = document.getElementById('subjOpts'), b = document.getElementById('btnToggleOpts');
+  const r = b.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+  const left = Math.min(Math.max(8, r.right - mw), window.innerWidth - mw - 8);
+  let top = r.bottom + 4;
+  if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 4);
+  m.style.left = left + 'px'; m.style.top = top + 'px';
+}
+function closeSubjOpts() { if (subjOptsOpen) { subjOptsOpen = false; render(); } }
+document.addEventListener('click', e => {
+  if (!subjOptsOpen) return;
+  const tog = document.getElementById('btnToggleOpts');
+  if (tog && tog.contains(e.target)) return;          // lo maneja toggleSubjOpts
+  const m = document.getElementById('subjOpts');
+  if (m && m.contains(e.target) && !e.target.closest('.btn')) return;
+  closeSubjOpts();                                      // clic fuera o en una opción
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSubjOpts(); });
+window.addEventListener('resize', closeSubjOpts);
+function setSubjTab(t) {
+  subjTab = t === 'tareas' ? 'tareas' : 'asignaturas';
+  render();
 }
 
 function renderAmbitos() {
@@ -376,11 +624,8 @@ function renderAmbitos() {
           <div class="subject-name">${escH(a.name)}</div>
           <div class="subject-meta">${subjCount} asignatura${subjCount !== 1 ? 's' : ''}</div>
         </div>
+        <button class="kebab-btn" title="Más opciones" aria-label="Más opciones" onclick="openKebab(event, 'ambito', '${a.id}')">⋮</button>
         <span class="subject-arrow">›</span>
-      </div>
-      <div class="subject-card-footer">
-        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); openEditAmbito('${a.id}')">✏️</button>
-        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); deleteAmbito('${a.id}')">🗑️</button>
       </div>
     `;
     grid.appendChild(card);
@@ -391,9 +636,18 @@ function renderSubjects() {
   const grid = document.getElementById('subjectsGrid');
   const empty = document.getElementById('emptyState');
   grid.innerHTML = '';
-  const list = subjects.filter(s => s.ambitoId === currentAmbitoId);
-  if (!list.length) { empty.style.display = 'block'; return; }
+  const cs = currentCarpetaId ? [] : carpetasDe(currentAmbitoId);
+  const list = subjects.filter(s => currentCarpetaId
+    ? s.carpetaId === currentCarpetaId
+    : (s.ambitoId === currentAmbitoId && !cs.some(c => c.id === s.carpetaId)));
+  if (!cs.length && !list.length) {
+    empty.innerHTML = currentCarpetaId
+      ? '<div class="icon">📁</div><p>Esta carpeta está vacía.<br>Mueve asignaturas aquí desde ⋮ → Mover a carpeta.</p>'
+      : '<div class="icon">🎓</div><p>No tienes asignaturas todavía.<br>Crea una para comenzar.</p>';
+    empty.style.display = 'block'; return;
+  }
   empty.style.display = 'none';
+  const tst = tareasPorAsignatura();
   list.forEach(s => {
     const classCount = (s.classes || []).length;
     const card = document.createElement('div');
@@ -403,14 +657,27 @@ function renderSubjects() {
         <div class="subject-icon" style="background:${s.color}22;">${s.icon}</div>
         <div>
           <div class="subject-name">${escH(s.name)}</div>
-          <div class="subject-meta">${classCount} clase${classCount !== 1 ? 's' : ''}</div>
+          <div class="subject-meta has-tasks">${classCount} clase${classCount !== 1 ? 's' : ''}<span class="subject-tasks">${tareasChips(tst[s.id])}</span></div>
         </div>
+        <button class="kebab-btn" title="Más opciones" aria-label="Más opciones" onclick="openKebab(event, 'subject', '${s.id}')">⋮</button>
         <span class="subject-arrow">›</span>
       </div>
-      <div class="subject-card-footer">
-        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); exportSubject('${s.id}')">📤 Exportar</button>
-        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); openEditSubject('${s.id}')">✏️</button>
-        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); deleteSubject('${s.id}')">🗑️</button>
+    `;
+    grid.appendChild(card);
+  });
+  cs.forEach(c => {
+    const n = subjects.filter(s => s.carpetaId === c.id).length;
+    const card = document.createElement('div');
+    card.className = 'subject-card';
+    card.innerHTML = `
+      <div class="subject-body" onclick="openCarpeta('${c.id}')">
+        <div class="subject-icon" style="background:#f59e0b22;">📁</div>
+        <div>
+          <div class="subject-name">${escH(c.name)}</div>
+          <div class="subject-meta">${n} asignatura${n !== 1 ? 's' : ''}</div>
+        </div>
+        <button class="kebab-btn" title="Más opciones" aria-label="Más opciones" onclick="openKebab(event, 'carpeta', '${c.id}')">⋮</button>
+        <span class="subject-arrow">›</span>
       </div>
     `;
     grid.appendChild(card);
@@ -421,21 +688,208 @@ function openSubject(id) {
   navTo(`clases.html?s=${id}`);
 }
 
+// ── Bandeja de tareas ────────────────────────────────────────────────
+// Las tareas viven dentro de las «Notas» de cada clase (tematizacion.html):
+//   study_{asignatura}_{clase}_notas_index → [{id,name}]
+//   study_{asignatura}_{clase}_nota_{id}   → { titulo, notas:[{ kind:'tarea', limite:'AAAA-MM-DD', hecha, tipo:'texto'|'foto', texto }] }
+function collectTareas() {
+  const out = [];
+  subjects.forEach(s => {
+    const amb = ambitos.find(a => a.id === s.ambitoId);
+    (s.classes || []).forEach(c => {
+      const prefix = `study_${s.id}_${c.id}`;
+      let idx = []; try { idx = JSON.parse(localStorage.getItem(`${prefix}_notas_index`) || '[]'); } catch (e) {}
+      (idx || []).forEach(g => {
+        let d = null; try { d = JSON.parse(localStorage.getItem(`${prefix}_nota_${g.id}`) || 'null'); } catch (e) {}
+        ((d && d.notas) || []).forEach((e, i) => { if (e && e.kind === 'tarea') out.push({ s, c, amb, gid: g.id, i, e }); });
+      });
+    });
+  });
+  return out;
+}
+function tareaDias(limite) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(limite || ''); if (!m) return null;
+  const d = new Date(+m[1], +m[2] - 1, +m[3]), t = new Date(); t.setHours(0, 0, 0, 0);
+  return Math.round((d - t) / 86400000);
+}
+function tareaFecha(limite) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(limite || ''); if (!m) return '';
+  return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+function tareaBadge(e) {
+  const n = tareaDias(e.limite), f = tareaFecha(e.limite);
+  if (e.hecha) return `<span class="t-badge done">✅ Entregada${f ? ' · ' + f : ''}</span>`;
+  let cls = 'tarea', txt = f ? `Entrega: ${f}` : 'Sin fecha';
+  if (n !== null) {
+    if (n < 0) { cls = 'late'; txt = `Vencida hace ${-n} día${n === -1 ? '' : 's'} · ${f}`; }
+    else if (n === 0) { cls = 'soon'; txt = `Entrega hoy · ${f}`; }
+    else if (n === 1) { cls = 'soon'; txt = `Entrega mañana · ${f}`; }
+  }
+  return `<span class="t-badge ${cls}">📅 ${txt}</span>`;
+}
+function ordenarTareas(list) {
+  const key = t => t.e.limite || '9999-99-99';
+  const pend = list.filter(t => !t.e.hecha).sort((a, b) => key(a).localeCompare(key(b)));
+  const done = list.filter(t => t.e.hecha).sort((a, b) => key(b).localeCompare(key(a)));
+  return pend.concat(done);
+}
+// Fotos de tareas: las guarda la clase en IndexedDB ('study_notas_fotos' / 'fotos', clave «study_{s}_{c}|{grupo}|{foto}»)
+const tfUrls = {};
+function tfLeer(key) {
+  return new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error('sin IndexedDB'));
+    const r = indexedDB.open('study_notas_fotos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('fotos');
+    r.onerror = () => rej(r.error);
+    r.onsuccess = () => {
+      const db = r.result;
+      try {
+        const rq = db.transaction('fotos', 'readonly').objectStore('fotos').get(key);
+        rq.onsuccess = () => { db.close(); res(rq.result); };
+        rq.onerror = () => { db.close(); rej(rq.error); };
+      } catch (e) { db.close(); rej(e); }
+    };
+  });
+}
+// Despliega / pliega la foto dentro de la fila; se carga solo la primera vez que se abre
+async function tfAlternar(row, btn, key) {
+  const box = row.querySelector('.tf-box'); if (!box) return;
+  const abrir = box.hidden;
+  box.hidden = !abrir;
+  btn.textContent = abrir ? '📷 Foto ▾' : '📷 Foto ▸';
+  if (!abrir || box.dataset.ok) return;
+  box.innerHTML = '<span class="tf-msg">Cargando foto…</span>';
+  try {
+    const b = await tfLeer(key);
+    if (!tfUrls[key] && b) tfUrls[key] = URL.createObjectURL(b);
+    if (tfUrls[key]) {
+      box.innerHTML = '';
+      const im = new Image(); im.alt = 'Foto de la tarea'; im.src = tfUrls[key];
+      box.appendChild(im); box.dataset.ok = '1';
+    } else box.innerHTML = '<span class="tf-msg">⚠️ La foto ya no está en este dispositivo</span>';
+  } catch (e) { box.innerHTML = '<span class="tf-msg">⚠️ No se pudo cargar la foto</span>'; }
+}
+// Resumen por asignatura: { [id]: { total, hechas, vencidas } } (vencida = sin entregar y con fecha anterior a hoy)
+function tareasPorAsignatura() {
+  const m = {};
+  collectTareas().forEach(t => {
+    const r = m[t.s.id] || (m[t.s.id] = { total: 0, hechas: 0, vencidas: 0 });
+    r.total++;
+    if (t.e.hecha) r.hechas++;
+    else { const n = tareaDias(t.e.limite); if (n !== null && n < 0) r.vencidas++; }
+  });
+  return m;
+}
+// «✅ 3/8» (entregadas/total) + «⚠️ 2 vencidas» solo si las hay
+function tareasChips(r) {
+  if (!r || !r.total) return '<span class="t-badge vacio" title="Sin tareas">📋 0/0</span>';
+  return `<span class="t-badge ${r.hechas === r.total ? 'done' : 'prog'}" title="Tareas entregadas / total">✅ ${r.hechas}/${r.total}</span>` +
+    (r.vencidas ? `<span class="t-badge late" title="Tareas vencidas sin entregar">⚠️ ${r.vencidas} vencida${r.vencidas !== 1 ? 's' : ''}</span>` : '');
+}
+// Dentro de un ámbito la bandeja solo muestra sus tareas (y las de la carpeta abierta, si la hay)
+function tareasAlcance() {
+  const all = collectTareas();
+  if (viewMode === 'subjects' && currentAmbitoId)
+    return all.filter(t => t.s.ambitoId === currentAmbitoId && (!currentCarpetaId || t.s.carpetaId === currentCarpetaId));
+  return all;
+}
+function refreshTareasCount() {
+  const all = collectTareas();
+  const put = (id, list) => {
+    const el = document.getElementById(id); if (!el) return;
+    const n = list.filter(t => !t.e.hecha).length;
+    el.textContent = n;
+    el.style.display = n ? '' : 'none';
+  };
+  put('tareasCount', all);
+  put('subjTareasCount', tareasAlcance());
+}
+function setHomeTab(t) {
+  homeTab = t === 'ambitos' ? 'ambitos' : 'tareas';
+  localStorage.setItem('study_home_tab', homeTab);
+  render();
+}
+function setTaskFilter(f) { taskFilter = f; renderTareas(); }
+
+function renderTareas() {
+  const box = document.getElementById('tareasTray');
+  const all = ordenarTareas(tareasAlcance());
+  const pend = all.filter(t => !t.e.hecha), done = all.filter(t => t.e.hecha);
+  const late = pend.filter(t => { const n = tareaDias(t.e.limite); return n !== null && n < 0; }).length;
+  const soon = pend.filter(t => { const n = tareaDias(t.e.limite); return n !== null && n >= 0 && n <= 1; }).length;
+  refreshTareasCount();
+
+  if (!all.length) {
+    box.innerHTML = `<div class="empty-state"><div class="icon">✅</div><p>No tienes tareas todavía.<br>Crea una desde <b>Notas</b> dentro de cualquier clase (elige «✅ Tarea» y su fecha de entrega) y aparecerá aquí.</p></div>`;
+    return;
+  }
+  const list = taskFilter === 'entregadas' ? done : taskFilter === 'todas' ? all : pend;
+  const chip = (id, label, n) => `<button class="task-chip${taskFilter === id ? ' on' : ''}" onclick="setTaskFilter('${id}')">${label} (${n})</button>`;
+  const summary = [];
+  if (late) summary.push(`<span class="t-badge late">⚠️ ${late} vencida${late !== 1 ? 's' : ''}</span>`);
+  if (soon) summary.push(`<span class="t-badge soon">⏰ ${soon} para hoy o mañana</span>`);
+  if (!late && !soon && pend.length) summary.push(`<span>Todo al día · <b>${pend.length}</b> pendiente${pend.length !== 1 ? 's' : ''}</span>`);
+  if (!pend.length) summary.push('<span>🎉 No tienes tareas pendientes</span>');
+
+  box.innerHTML = `
+    <div class="task-summary">${summary.join('')}</div>
+    <div class="task-filters">${chip('pendientes', 'Pendientes', pend.length)}${chip('entregadas', 'Entregadas', done.length)}${chip('todas', 'Todas', all.length)}</div>
+    <div class="task-list">${list.length ? list.map(t => {
+      const txt = t.e.foto ? `<button type="button" class="tf-tog" data-foto="${escH(t.e.foto)}">📷 Foto ▸</button>` : escH(t.e.texto || '');
+      const car = carpetas.find(c => c.id === t.s.carpetaId);
+      const path = [t.amb ? `${t.amb.icon} ${escH(t.amb.name)}` : '', car ? `📁 ${escH(car.name)}` : '', `${t.s.icon} ${escH(t.s.name)}`, `🗂️ ${escH(t.c.name)}`].filter(Boolean).join(' › ');
+      return `<div class="task-row${t.e.hecha ? ' is-done' : ''}" style="--c:${t.s.color || '#4f46e5'}" data-s="${t.s.id}" data-c="${t.c.id}" data-g="${t.gid}" data-i="${t.i}">
+        <input type="checkbox" class="task-chk" aria-label="Marcar como entregada" ${t.e.hecha ? 'checked' : ''}>
+        <div class="task-main"><div class="task-text">${txt}</div><div class="task-path">${path}</div>${t.e.foto ? '<div class="tf-box" hidden></div>' : ''}</div>
+        <div class="task-side">${tareaBadge(t.e)}<span class="task-go">Ir a la clase ›</span></div>
+      </div>`;
+    }).join('') : `<div class="empty-state" style="padding:1.5rem 1rem"><p>${taskFilter === 'entregadas' ? 'Aún no has entregado ninguna tarea.' : 'No hay tareas en esta lista.'}</p></div>`}</div>`;
+}
+// Un solo manejador para toda la bandeja: casilla = marcar entregada; resto de la fila = ir a la clase
+document.getElementById('tareasTray').addEventListener('click', ev => {
+  const row = ev.target.closest('.task-row'); if (!row) return;
+  const { s, c, g, i } = row.dataset;
+  if (ev.target.closest('.tf-box')) return;
+  const tg = ev.target.closest('.tf-tog');
+  if (tg) { tfAlternar(row, tg, `study_${s}_${c}|${g}|${tg.dataset.foto}`); return; }
+  if (ev.target.classList.contains('task-chk')) {
+    const key = `study_${s}_${c}_nota_${g}`;
+    try {
+      const d = JSON.parse(localStorage.getItem(key) || 'null');
+      if (!d || !d.notas || !d.notas[i]) return;
+      d.notas[i].hecha = ev.target.checked;
+      localStorage.setItem(key, JSON.stringify(d));
+    } catch (e) { showToast('❌ No se pudo actualizar la tarea'); return; }
+    renderTareas();
+    return;
+  }
+  navTo(`tematizacion.html?s=${s}&c=${c}&ver=notas&g=${g}&n=${i}`);
+});
+// Al volver desde una clase (o regresar a la pestaña) se refresca la bandeja
+window.addEventListener('pageshow', () => render());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+
 // ── Ámbitos: navegación y CRUD ───────────────────────────────────────
 function openAmbito(id) {
   currentAmbitoId = id;
+  currentCarpetaId = null;
   localStorage.setItem('study_current_ambito', id); // recordar para el próximo inicio
   viewMode = 'subjects';
+  subjTab = 'asignaturas';
   render();
 }
 function showAmbitosView() {
   viewMode = 'ambitos';
+  currentCarpetaId = null;
   render();
 }
 function openNewAmbito() {
   editingAmbitoId = null;
   selectedAmbitoEmoji = EMOJIS[0]; selectedAmbitoColor = COLORS[0];
   document.getElementById('inputAmbitoName').value = '';
+  document.getElementById('inputAmbitoConjunto').value = '';
+  document.getElementById('ambitoConjuntoGroup').style.display = '';
+  onAmbitoConjuntoInput();
   document.getElementById('modalAmbitoTitle').textContent = 'Nuevo Ámbito';
   buildAmbitoEmojiPicker(); buildAmbitoColorPicker();
   openModal('modalAmbito');
@@ -446,18 +900,193 @@ function openEditAmbito(id) {
   editingAmbitoId = id;
   selectedAmbitoEmoji = a.icon; selectedAmbitoColor = a.color;
   document.getElementById('inputAmbitoName').value = a.name;
+  document.getElementById('inputAmbitoConjunto').value = '';
+  document.getElementById('ambitoConjuntoGroup').style.display = 'none';
+  onAmbitoConjuntoInput();
   document.getElementById('modalAmbitoTitle').textContent = 'Editar Ámbito';
   buildAmbitoEmojiPicker(); buildAmbitoColorPicker();
   openModal('modalAmbito');
 }
-function saveAmbito() {
+/* ── Ámbito desde un CONJUNTO del servidor ──
+   El código (CJ-XXXXXXXX) identifica un conjunto: su nombre pasa a ser el del ámbito y cada asignatura del conjunto se crea
+   en el ámbito como una asignatura del servidor (igual que «Asignatura desde servidor»: asignaturaId + todas sus clases con
+   fecha y orígenes), así que de ahí en adelante se comporta como cualquier asignatura del servidor.
+   Rutas: GET /conjuntos, GET /conjuntos/:id y GET /asignaturas/:id. */
+let guardandoAmbito = false;
+function onAmbitoConjuntoInput() {
+  const campo = document.getElementById('inputAmbitoConjunto');
+  const pegado = extraerCodigoConjunto(campo.value);
+  if (pegado && campo.value.trim().toUpperCase() !== pegado) campo.value = pegado;   // pegaron el enlace completo: se deja solo el código
+  const cod = campo.value.trim();
+  const nom = document.getElementById('inputAmbitoName');
+  nom.disabled = !!cod && !editingAmbitoId;
+  nom.placeholder = nom.disabled ? 'Se usará el nombre del conjunto' : 'Ej: Colegio, Universidad, Iglesia';
+  document.getElementById('btnSaveAmbito').textContent = (cod && !editingAmbitoId) ? 'Crear desde conjunto' : 'Guardar';
+}
+/* Lee cada asignatura del servidor y la deja con la forma de «Asignatura desde servidor» (todas sus clases, con fecha y orígenes). */
+async function armarAsignaturasSrv(asigs, ambitoId, nid) {
+  const detalles = await Promise.all(asigs.map(a => gApi('/asignaturas/' + a.id)));
+  return asigs.map((a, i) => {
+    const d = detalles[i] || {};
+    const clases = (d.clases || []).map(k => ({ id: k.id, nombre: k.nombre, fecha: k.fecha || '', origenes: Array.isArray(k.origenes) ? k.origenes : [] }));
+    return {
+      id: nid(), name: d.nombre || a.nombre, icon: EMOJIS[0], color: COLORS[0], ambitoId,
+      contexto: '', asignaturaId: a.id,
+      cohortes: [{ id: 'general', name: 'General', icon: '🗂️', color: COLORS[0] }],
+      classes: clases.map(k => ({ id: nid(), name: k.nombre, cohorteId: 'general', fecha: k.fecha, origenes: [...k.origenes], origen: k.origenes[0] || '', claseId: k.id }))
+    };
+  });
+}
+/* Actualiza un ámbito creado desde un conjunto: suma las asignaturas que el conjunto tiene ahora y el ámbito aún no.
+   No borra nada: las asignaturas que ya estaban (con tus cambios) se dejan tal cual, aunque el conjunto ya no las incluya. */
+let actualizandoAmbito = false;
+async function actualizarAmbitoDesdeConjunto(id) {
+  const a = ambitos.find(x => x.id === id);
+  if (!a || !a.conjuntoCodigo || actualizandoAmbito) return;
+  actualizandoAmbito = true;
+  showToast('🔄 Consultando el conjunto…');
+  try {
+    if (!gHaySesion()) throw new Error('Ingresa tu código en 🔑 Participante para leer el conjunto.');
+    const cod = String(a.conjuntoCodigo).toUpperCase();
+    // se busca por código (no por id) por si el conjunto fue recreado; el código es único
+    const lista = (await gApi('/conjuntos?limit=1000')).conjuntos || [];
+    const c = lista.find(x => String(x.codigo || '').toUpperCase() === cod);
+    if (!c) throw new Error('El conjunto ' + cod + ' ya no existe o no puedes verlo.');
+    const det = await gApi('/conjuntos/' + c.id);
+    const asigs = det.asignaturas || [];
+    const tengo = new Set(subjects.filter(s => s.ambitoId === a.id && s.asignaturaId != null).map(s => s.asignaturaId));
+    const faltan = asigs.filter(x => !tengo.has(x.id));
+    const enConjunto = new Set(asigs.map(x => x.id));
+    const sobran = [...tengo].filter(x => !enConjunto.has(x)).length;
+    let n = Date.now();
+    const nuevas = faltan.length ? await armarAsignaturasSrv(faltan, a.id, () => String(n++)) : [];
+    const renombrado = !!det.nombre && det.nombre !== a.name;
+    if (renombrado) a.name = det.nombre;
+    a.conjuntoId = c.id;
+    subjects.push(...nuevas);
+    save(); saveAmbitos(); render();
+    const partes = [];
+    if (nuevas.length) partes.push(`${nuevas.length} asignatura${nuevas.length !== 1 ? 's' : ''} nueva${nuevas.length !== 1 ? 's' : ''}`);
+    if (renombrado) partes.push('nombre actualizado');
+    showToast(partes.length ? `✅ «${a.name}»: ${partes.join(' y ')}` : '✅ El ámbito ya está al día'
+      + (sobran ? ` (${sobran} asignatura${sobran !== 1 ? 's' : ''} ya no están en el conjunto; se conservan)` : ''));
+  } catch (e) {
+    showToast('⚠️ ' + (e.status === 401 ? 'Tu código ya no es válido: vuelve a ingresarlo en 🔑 Participante.' : e.message));
+  } finally { actualizandoAmbito = false; }
+}
+async function crearAmbitoDesdeConjunto(codigo) {
+  if (!gHaySesion()) throw new Error('Ingresa tu código en 🔑 Participante para leer el conjunto.');
+  const cod = codigo.trim().toUpperCase();
+  const lista = (await gApi('/conjuntos?limit=1000')).conjuntos || [];
+  const c = lista.find(x => String(x.codigo || '').toUpperCase() === cod);
+  if (!c) throw new Error('No existe ningún conjunto con el código ' + cod + '.');
+  const dup = ambitos.find(a => String(a.conjuntoCodigo || '').toUpperCase() === cod);
+  if (dup && !confirm(`Ya existe el ámbito «${dup.name}» creado con este conjunto. ¿Crear otro de todos modos?`)) return null;
+  const det = await gApi('/conjuntos/' + c.id);
+  const asigs = det.asignaturas || [];
+  // Se leen todas las asignaturas antes de tocar nada: si una falla, no queda un ámbito a medias.
+  let n = Date.now();
+  const nid = () => String(n++);
+  const nuevas0 = await armarAsignaturasSrv(asigs, null, nid);
+  const ambito = { id: nid(), name: det.nombre || c.nombre, icon: selectedAmbitoEmoji, color: selectedAmbitoColor, conjuntoId: c.id, conjuntoCodigo: c.codigo };
+  const nuevas = nuevas0.map(x => ({ ...x, ambitoId: ambito.id }));
+  ambitos.push(ambito);
+  subjects.push(...nuevas);
+  save(); saveAmbitos();
+  return { ambito, n: nuevas.length };
+}
+/* ── Enlace de conjunto (…/index.html?conjunto=CJ-XXXXXXXX) ──
+   Lo genera glosario.py con «Copiar enlace». Al abrirlo (en el navegador o en la app instalada) se crea el ámbito con ese conjunto;
+   si ya existe uno creado con ese código, solo se actualiza. Sin sesión de Participante, el código queda pendiente y se retoma al ingresar. */
+const CJ_PENDIENTE = 'conjunto_pendiente';
+function extraerCodigoConjunto(txt) {
+  const m = /CJ-[A-Z0-9]{4,}/i.exec(String(txt || ''));
+  return m ? m[0].toUpperCase() : '';
+}
+function procesarEnlaceConjunto(url) {
+  const cod = extraerCodigoConjunto(url);
+  if (!cod) return false;
+  try { localStorage.setItem(CJ_PENDIENTE, cod); } catch (e) {}
+  abrirConjuntoPendiente();
+  return true;
+}
+let abriendoConjunto = false;
+async function abrirConjuntoPendiente() {
+  let cod = '';
+  try { cod = localStorage.getItem(CJ_PENDIENTE) || ''; } catch (e) {}
+  if (!cod || abriendoConjunto) return;
+  if (!gHaySesion()) {
+    showToast('🔑 Ingresa tu código de participante para abrir el conjunto ' + cod);
+    openParticipante();
+    return;                                                   // el pendiente se conserva
+  }
+  abriendoConjunto = true;
+  try {
+    const dup = ambitos.find(a => String(a.conjuntoCodigo || '').toUpperCase() === cod);
+    if (dup) {
+      try { localStorage.removeItem(CJ_PENDIENTE); } catch (e) {}
+      viewMode = 'ambitos'; currentCarpetaId = null; render();
+      await actualizarAmbitoDesdeConjunto(dup.id);          // ya lo tienes: solo se ponen al día sus asignaturas
+      return;
+    }
+    showToast('🛰️ Abriendo el conjunto ' + cod + '…');
+    const r = await crearAmbitoDesdeConjunto(cod);
+    try { localStorage.removeItem(CJ_PENDIENTE); } catch (e) {}
+    if (!r) return;
+    viewMode = 'ambitos'; currentCarpetaId = null; render();
+    showToast(r.n ? `✅ Ámbito «${r.ambito.name}» creado con ${r.n} asignatura${r.n !== 1 ? 's' : ''}` : `⚠️ Ámbito «${r.ambito.name}» creado, pero el conjunto no tiene asignaturas visibles para ti`);
+  } catch (e) {
+    if (e.status === 401) { showToast('⚠️ Tu código ya no es válido: vuelve a ingresarlo en 🔑 Participante.'); openParticipante(); }   // se conserva el pendiente
+    else { try { localStorage.removeItem(CJ_PENDIENTE); } catch (_) {} showToast('⚠️ ' + e.message); }
+  } finally { abriendoConjunto = false; }
+}
+/* ── Puente navegador → app ──
+   Si el enlace se abre en el navegador del celular (Android) en vez de en la app, esta pantalla manda el enlace a la app instalada
+   (intent://… con el esquema estudio://) y NO crea nada en la web. Solo si la app no está instalada se cae a la web (?web=1). */
+const APP_PAQUETE = 'com.estudio.app';
+const enAppCordova = () => !!window.cordova || location.protocol === 'file:' || location.hostname === 'localhost';
+function mostrarPuenteApp(cod) {
+  const web = location.origin + location.pathname + '?conjunto=' + encodeURIComponent(cod) + '&web=1';
+  const intent = 'intent://danielalbarracin18.github.io/Sistemadeestudio/index.html?conjunto=' + encodeURIComponent(cod) + '#Intent;scheme=https;package=' + APP_PAQUETE + ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#1a1a2e;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,sans-serif';
+  d.innerHTML = '<div style="max-width:360px"><div style="font-size:2.6rem">🛰️</div>'
+    + '<h2 style="margin:10px 0 6px;font-size:1.25rem">Conjunto ' + escH(cod) + '</h2>'
+    + '<p style="color:#cbd5e1;font-size:.95rem;margin-bottom:18px">Se abrirá en la app Sistema de Estudio para crear el ámbito.</p>'
+    + '<a href="' + intent + '" style="display:block;background:#6366f1;color:#fff;text-decoration:none;font-weight:700;padding:14px;border-radius:12px;font-size:1.05rem">Abrir en la app</a>'
+    + '<a href="' + web + '" style="display:inline-block;margin-top:16px;color:#94a3b8;font-size:.8rem">No tengo la app: continuar en la web</a></div>';
+  document.body.appendChild(d);
+  setTimeout(() => { try { location.href = intent; } catch (e) {} }, 400);   // intento automático; si Chrome lo bloquea, queda el botón
+}
+
+/* Cordova: UniversalLinks recibe el enlace https que abre la app. */
+window.handleOpenURL = function (url) { setTimeout(() => procesarEnlaceConjunto(url), 0); };
+document.addEventListener('deviceready', () => {
+  try { if (window.universalLinks && universalLinks.subscribe) universalLinks.subscribe(null, ev => procesarEnlaceConjunto((ev && ev.url) || '')); } catch (e) {}
+}, false);
+
+async function saveAmbito() {
+  if (guardandoAmbito) return;
+  const cod = document.getElementById('inputAmbitoConjunto').value.trim();
+  if (cod && !editingAmbitoId) {
+    guardandoAmbito = true;
+    const btn = document.getElementById('btnSaveAmbito'); btn.disabled = true; btn.textContent = 'Creando…';
+    try {
+      const r = await crearAmbitoDesdeConjunto(cod);
+      if (!r) return;
+      render(); closeModal('modalAmbito');
+      showToast(r.n ? `✅ Ámbito «${r.ambito.name}» creado con ${r.n} asignatura${r.n !== 1 ? 's' : ''}` : `⚠️ Ámbito «${r.ambito.name}» creado, pero el conjunto no tiene asignaturas visibles para ti`);
+    } catch (e) {
+      showToast('⚠️ ' + (e.status === 401 ? 'Tu código ya no es válido: vuelve a ingresarlo en 🔑 Participante.' : e.message));
+    } finally { guardandoAmbito = false; btn.disabled = false; onAmbitoConjuntoInput(); }
+    return;
+  }
   const name = document.getElementById('inputAmbitoName').value.trim();
   if (!name) return alert('Escribe un nombre para el ámbito.');
   if (editingAmbitoId) {
     const a = ambitos.find(x => x.id === editingAmbitoId);
     a.name = name; a.icon = selectedAmbitoEmoji; a.color = selectedAmbitoColor;
   } else {
-    // Los ámbitos son ilimitados: no hay restricción de clave aquí.
     ambitos.push({ id: Date.now().toString(), name, icon: selectedAmbitoEmoji, color: selectedAmbitoColor });
   }
   saveAmbitos(); render(); closeModal('modalAmbito');
@@ -470,7 +1099,8 @@ function deleteAmbito(id) {
   if (!confirm(msg)) return;
   subjects = subjects.filter(s => s.ambitoId !== id);
   ambitos = ambitos.filter(a => a.id !== id);
-  save(); saveAmbitos();
+  carpetas = carpetas.filter(c => c.ambitoId !== id);
+  save(); saveAmbitos(); saveCarpetas();
   if (currentAmbitoId === id) {
     currentAmbitoId = null;
     localStorage.removeItem('study_current_ambito');
@@ -535,8 +1165,9 @@ function openNewSubject() {
   editingSubjectId = null;
   selectedEmoji = EMOJIS[0]; selectedColor = COLORS[0];
   document.getElementById('inputSubjectName').value = '';
+  poblarContextos('');
   document.getElementById('modalSubjectTitle').textContent = 'Nueva Asignatura';
-  buildEmojiPicker(); buildColorPicker(); buildAmbitoSelect(currentAmbitoId);
+  buildEmojiPicker(); buildColorPicker(); buildAmbitoSelect(currentAmbitoId); buildCarpetaSelect(currentAmbitoId, currentCarpetaId);
   openModal('modalSubject');
 }
 function openEditSubject(id) {
@@ -545,18 +1176,22 @@ function openEditSubject(id) {
   editingSubjectId = id;
   selectedEmoji = s.icon; selectedColor = s.color;
   document.getElementById('inputSubjectName').value = s.name;
+  poblarContextos(s.contexto || '');
   document.getElementById('modalSubjectTitle').textContent = 'Editar Asignatura';
-  buildEmojiPicker(); buildColorPicker(); buildAmbitoSelect(s.ambitoId);
+  buildEmojiPicker(); buildColorPicker(); buildAmbitoSelect(s.ambitoId); buildCarpetaSelect(s.ambitoId, s.carpetaId);
   openModal('modalSubject');
 }
 function saveSubject() {
   const name = document.getElementById('inputSubjectName').value.trim();
   if (!name) return alert('Escribe un nombre para la asignatura.');
   const selectedAmbitoId = document.getElementById('selectSubjectAmbito').value || currentAmbitoId;
+  const contexto = document.getElementById('inputSubjectContexto').value.trim();
+  const selectedCarpetaId = document.getElementById('selectSubjectCarpeta').value || '';
   if (editingSubjectId) {
     const s = subjects.find(x => x.id === editingSubjectId);
     const movedOut = s.ambitoId !== selectedAmbitoId;
-    s.name = name; s.icon = selectedEmoji; s.color = selectedColor; s.ambitoId = selectedAmbitoId;
+    s.name = name; s.icon = selectedEmoji; s.color = selectedColor; s.ambitoId = selectedAmbitoId; s.contexto = contexto;
+    if (selectedCarpetaId) s.carpetaId = selectedCarpetaId; else delete s.carpetaId;
     save(); closeModal('modalSubject');
     if (movedOut) {
       const destino = ambitos.find(a => a.id === selectedAmbitoId);
@@ -567,14 +1202,10 @@ function saveSubject() {
   }
   if (!currentAmbitoId) { showToast('⚠️ Abre un ámbito primero'); return; }
   const create = () => {
-    subjects.push({ id: Date.now().toString(), name, icon: selectedEmoji, color: selectedColor, classes: [], ambitoId: selectedAmbitoId });
+    subjects.push({ id: Date.now().toString(), name, icon: selectedEmoji, color: selectedColor, classes: [], ambitoId: selectedAmbitoId, contexto, ...(selectedCarpetaId ? { carpetaId: selectedCarpetaId } : {}) });
     save(); render(); closeModal('modalSubject');
   };
-  if (subjects.length >= MAX_SUBJECTS) {
-    requireUnlock('import', create, `🔒 Límite gratuito: máximo ${MAX_SUBJECTS} asignaturas en total (sumando entre todos tus ámbitos). Ingresa tu clave de importación/creación para crear más.`);
-  } else {
-    create();
-  }
+  create();
 }
 function deleteSubject(id) {
   if (!confirm('¿Eliminar esta asignatura y todas sus clases?')) return;
@@ -582,18 +1213,8 @@ function deleteSubject(id) {
   save(); render();
 }
 
-// ════════════════════════════════════════════════════════════════
-// SISTEMA DE CLAVE — dual: app (huella) o navegador (tiempo)
-// Dos claves INDEPENDIENTES (mismo mecanismo, distinta sal):
-//   • Clave de Importación/Creación → crear nuevas asignaturas/clases
-//     e importar archivos .json que superen el límite gratuito.
-//   • Clave de Exportación          → exportar asignaturas/clases.
-// El estado se comparte vía localStorage/sessionStorage entre pantallas.
-// ════════════════════════════════════════════════════════════════
-const _SALT_IMPORT = 'EST2025XZ-IMP';
-const _SALT_EXPORT = 'EST2025XZ-EXP';
-
 // ── Firma oficial (archivos firmados por la oficina central) ──────
+// Solo sirve para mostrar la insignia "Oficial" al importar; ya no desbloquea nada.
 // Esta clave SOLO la conoce el servidor que genera los JSON oficiales.
 // No aparece en el export normal del usuario — se inyecta en el servidor.
 const _OFFICIAL_SIGN_KEY = 'OFIC-EST2025-SEC-7f3a9b';
@@ -642,372 +1263,24 @@ async function verifyOfficialSignature(payload) {
   } catch(e) { return false; }
 }
 
-// ════════ QR: mostrar huella como QR y leer claves con la cámara ════════
-const _qrScanState = {}; // boxId -> { stream, raf }
-
-function qrRenderText(text, holderId) {
-  const holder = document.getElementById(holderId);
-  if (!holder) return;
-  holder.innerHTML = '';
-  if (typeof QRCode === 'undefined' || !text) { holder.textContent = '⚠️ QR no disponible'; return; }
-  new QRCode(holder, {
-    text: text, width: 170, height: 170,
-    colorDark: '#1a1a2e', colorLight: '#ffffff',
-    correctLevel: QRCode.CorrectLevel.M
-  });
-}
-
-function qrToggleBox(boxId, holderId, text) {
-  const box = document.getElementById(boxId);
-  if (!box) return;
-  const showing = box.style.display !== 'none';
-  box.style.display = showing ? 'none' : 'block';
-  if (!showing) qrRenderText(text, holderId);
-}
-
-async function qrToggleScanner(boxId, videoId, hintId, inputId, onFilled) {
-  const box = document.getElementById(boxId);
-  if (!box) return;
-  if (box.style.display !== 'none') { qrStopScanner(boxId); return; }
-  box.style.display = 'block';
-  const hint = document.getElementById(hintId);
-  if (typeof jsQR === 'undefined') { if (hint) hint.textContent = '⚠️ Lector de QR no disponible'; return; }
-  let stream;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-  } catch (e) {
-    if (hint) hint.textContent = '⚠️ No se pudo acceder a la cámara';
-    return;
-  }
-  const video = document.getElementById(videoId);
-  video.srcObject = stream;
-  await video.play();
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
-  _qrScanState[boxId] = { stream, raf: null };
-  const tick = () => {
-    const st = _qrScanState[boxId];
-    if (!st) return;
-    if (video.readyState === video.HAVE_ENOUGH_DATA) {
-      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const code = jsQR(imgData.data, imgData.width, imgData.height);
-      if (code && code.data) {
-        const val = code.data.trim().toUpperCase();
-        const input = document.getElementById(inputId);
-        if (input) input.value = val;
-        qrStopScanner(boxId);
-        if (typeof onFilled === 'function') onFilled(val);
-        return;
-      }
-    }
-    st.raf = requestAnimationFrame(tick);
-  };
-  _qrScanState[boxId].raf = requestAnimationFrame(tick);
-}
-
-function qrStopScanner(boxId) {
-  const st = _qrScanState[boxId];
-  if (st) {
-    if (st.raf) cancelAnimationFrame(st.raf);
-    if (st.stream) st.stream.getTracks().forEach(t => t.stop());
-    delete _qrScanState[boxId];
-  }
-  const box = document.getElementById(boxId);
-  if (box) box.style.display = 'none';
-}
-
-function isApp() {
-  return !!(window.cordova || window.PhoneGap || window.phonegap ||
-            (typeof window.device !== 'undefined') ||
-            /^file:\/\//.test(location.protocol) === false && window.cordova);
-}
-function isBrowser() { return !isApp(); }
-
-let _deviceFp = null;
-let _unlockedImport = false;
-let _unlockedExport = false;
-let _unlockMode = 'browser';
-let _unlockPurpose = 'export'; // qué clave está pidiendo el modal abierto ahora: 'import' | 'export'
-let _pendingUnlockAction = null;
-
-function isUnlocked(purpose) { return purpose === 'import' ? _unlockedImport : _unlockedExport; }
-
-const PURPOSE_LABEL = {
-  import: { title: '🔒 Clave de importación', locked: '🔒 Clave de importación', default: 'Esta acción requiere una clave de importación/creación.' },
-  export: { title: '🔒 Clave de exportación',  locked: '🔒 Clave de exportación',  default: 'Exportar asignaturas o clases requiere una clave de activación.' }
-};
-
-async function getDeviceFingerprint() {
-  // Nota: NO se incluye navigator.userAgent ni navigator.language aquí.
-  // El user-agent cambia solo cuando el navegador se actualiza (ej. Chrome
-  // sube de versión cada pocas semanas), lo que antes hacía que la huella
-  // cambiara sola y el desbloqueo guardado en localStorage dejara de
-  // coincidir — es decir, la app "olvidaba" la clave sin que el usuario
-  // hiciera nada. Usamos solo señales estables del dispositivo/navegador.
-  const parts = [
-    screen.width + 'x' + screen.height, screen.colorDepth,
-    Intl.DateTimeFormat().resolvedOptions().timeZone,
-    (navigator.hardwareConcurrency || ''), (navigator.platform || '')
-  ];
-  const raw = parts.join('||');
-  if (crypto.subtle) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
-    const hex = Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
-    return hex.substring(0,48).toUpperCase().match(/.{1,8}/g).join('-');
-  } else {
-    let h = 0;
-    for (let i = 0; i < raw.length; i++) { h = (Math.imul(31, h) + raw.charCodeAt(i)) | 0; }
-    const hex = (h >>> 0).toString(16).padStart(8,'0').toUpperCase();
-    return hex.match(/.{1,2}/g).join('').padEnd(48,'0').match(/.{1,8}/g).join('-');
-  }
-}
-
-async function computeDeviceKey(fp, salt) {
-  const base = fp.replace(/-/g,'').substring(0,16) + salt;
-  if (crypto.subtle) {
-    const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(salt),
-      {name:'HMAC',hash:'SHA-256'}, false, ['sign']);
-    const sig = await crypto.subtle.sign('HMAC', km, new TextEncoder().encode(fp.replace(/-/g,'').substring(0,16)));
-    const hex = Array.from(new Uint8Array(sig)).map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
-    return hex.substring(0,4)+'-'+hex.substring(4,8);
-  } else {
-    let h = 0;
-    for (let i=0; i<base.length; i++) { h = (Math.imul(31,h)+base.charCodeAt(i))|0; }
-    const hex = (h>>>0).toString(16).padStart(8,'0').toUpperCase();
-    return hex.substring(0,4)+'-'+hex.substring(4,8);
-  }
-}
-
-function currentTimeBlock() {
-  const n = new Date();
-  const Y = n.getFullYear();
-  const M = String(n.getMonth()+1).padStart(2,'0');
-  const D = String(n.getDate()).padStart(2,'0');
-  const H = String(n.getHours()).padStart(2,'0');
-  const B = String(Math.floor(n.getMinutes()/5)).padStart(2,'0');
-  return `${Y}${M}${D}${H}${B}`;
-}
-
-function simpleHash(str) {
-  let h = 5381;
-  for (let i=0; i<str.length; i++) h = ((h<<5)+h) ^ str.charCodeAt(i);
-  return (h>>>0).toString(16).padStart(8,'0').toUpperCase();
-}
-
-function computeTimeKey(block, salt) {
-  const raw = salt + block;
-  const hex = simpleHash(raw);
-  return hex.substring(0,4)+'-'+hex.substring(4,8);
-}
-
-function validTimeKeys(salt) {
-  const now = currentTimeBlock();
-  const prev = (() => {
-    const n = new Date(Date.now() - 5*60*1000);
-    const Y=n.getFullYear(), M=String(n.getMonth()+1).padStart(2,'0'),
-          D=String(n.getDate()).padStart(2,'0'), H=String(n.getHours()).padStart(2,'0'),
-          B=String(Math.floor(n.getMinutes()/5)).padStart(2,'0');
-    return `${Y}${M}${D}${H}${B}`;
-  })();
-  return [computeTimeKey(now, salt), computeTimeKey(prev, salt)];
-}
-
-function applyUnlockState() {
-  const bar = document.getElementById('unlockBar');
-  if (!bar) return;
-  const unlocked = isUnlocked(_unlockPurpose);
-  const titleEl = document.getElementById('unlockModalTitle');
-  if (titleEl) titleEl.textContent = PURPOSE_LABEL[_unlockPurpose].title;
-  if (unlocked) {
-    bar.classList.add('unlocked');
-    document.getElementById('unlockBarTitle').textContent = '✅ Funciones activas';
-    document.getElementById('unlockInputArea').style.display = 'none';
-    document.getElementById('modeApp').style.display = 'none';
-    document.getElementById('modeBrowser').style.display = 'none';
-    const act = document.getElementById('unlockActive');
-    act.style.display = 'flex';
-    document.getElementById('unlockActiveDetail').textContent =
-      'en este navegador/dispositivo';
-  } else {
-    bar.classList.remove('unlocked');
-    document.getElementById('unlockBarTitle').textContent = PURPOSE_LABEL[_unlockPurpose].locked;
-    document.getElementById('unlockInputArea').style.display = 'block';
-    document.getElementById('unlockActive').style.display = 'none';
-    if (_unlockMode === 'app') {
-      document.getElementById('modeApp').style.display = 'block';
-      document.getElementById('modeBrowser').style.display = 'none';
-    } else {
-      document.getElementById('modeApp').style.display = 'none';
-      document.getElementById('modeBrowser').style.display = 'block';
-    }
-  }
-}
-
-async function initDevUnlock() {
-  _unlockMode = isApp() ? 'app' : 'browser';
-  // En ambos modos (app y web) se usa fingerprint + localStorage para que
-  // el desbloqueo sea permanente en ese navegador/dispositivo y no se pierda
-  // al cerrar la pestaña. La clave sigue siendo por cuenta: el fingerprint
-  // del navegador actua como identificador unico del "usuario en ese equipo".
-  if (!_deviceFp) _deviceFp = await getDeviceFingerprint();
-  const el = document.getElementById('devCodeDisplay');
-  if (el) el.textContent = _deviceFp;
-  const fpBox = document.getElementById('fpQrBox');
-  if (fpBox && fpBox.style.display !== 'none') qrRenderText(_deviceFp, 'fpQrCanvas');
-  // Bóveda de claves: campo vacío hasta que se ingresa la clave correcta;
-  // una vez correcta, queda "ocupado" con 'true' y ya no se vuelve a pedir.
-  // No depende de la huella del dispositivo (que puede variar), así que
-  // sobrevive a actualizaciones de la app igual que el resto del contenido.
-  if (localStorage.getItem('study_devkey_unlock_import') === 'true') _unlockedImport = true;
-  if (localStorage.getItem('study_devkey_unlock_export') === 'true') _unlockedExport = true;
-  // Compatibilidad hacia atras: desbloqueos guardados con el formato antiguo
-  // (huella de dispositivo o sessionStorage) se migran al campo nuevo.
-  if (!_unlockedImport && (localStorage.getItem('study_devkey_unlock_import') === _deviceFp || sessionStorage.getItem('study_session_unlock_import') === 'true')) {
-    _unlockedImport = true;
-    localStorage.setItem('study_devkey_unlock_import', 'true');
-    sessionStorage.removeItem('study_session_unlock_import');
-  }
-  if (!_unlockedExport && (localStorage.getItem('study_devkey_unlock_export') === _deviceFp || sessionStorage.getItem('study_session_unlock_export') === 'true')) {
-    _unlockedExport = true;
-    localStorage.setItem('study_devkey_unlock_export', 'true');
-    sessionStorage.removeItem('study_session_unlock_export');
-  }
-  applyUnlockState();
-}
-
-function copyDevCode() {
-  if (!_deviceFp) { showToast('⚠️ Código aún calculando'); return; }
-  const fallback = () => {
-    const ta = document.createElement('textarea');
-    ta.value = _deviceFp; ta.style.cssText='position:fixed;opacity:0';
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); showToast('📋 Código copiado'); } catch {}
-    document.body.removeChild(ta);
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText)
-    navigator.clipboard.writeText(_deviceFp).then(()=>showToast('📋 Código copiado')).catch(fallback);
-  else fallback();
-}
-
-function onUnlockInput() {
-  const inp = document.getElementById('unlockKeyInput');
-  const fb  = document.getElementById('unlockFb');
-  const val = inp.value.trim().toUpperCase();
-  if (!val) { inp.className='unlock-input'; fb.textContent=''; return; }
-  const fmt = /^[A-F0-9]{4}-[A-F0-9]{4}$/;
-  if (fmt.test(val)) {
-    inp.className='unlock-input ok'; fb.textContent=''; fb.className='unlock-fb';
-  } else {
-    inp.className='unlock-input err';
-    fb.textContent='Formato: XXXX-XXXX'; fb.className='unlock-fb err';
-  }
-}
-
-async function tryUnlock() {
-  const entered = (document.getElementById('unlockKeyInput').value||'').trim().toUpperCase();
-  if (!entered) { showToast('⚠️ Ingresa la clave'); return; }
-
-  const salt = _unlockPurpose === 'import' ? _SALT_IMPORT : _SALT_EXPORT;
-  let valid = false;
-  if (_unlockMode === 'app') {
-    if (!_deviceFp) { showToast('⚠️ Código de dispositivo no listo'); return; }
-    const expected = await computeDeviceKey(_deviceFp, salt);
-    valid = (entered === expected);
-    if (valid) localStorage.setItem(_unlockPurpose === 'import' ? 'study_devkey_unlock_import' : 'study_devkey_unlock_export', 'true');
-  } else {
-    // Modo web: valida con clave de tiempo (ventana de 5 min),
-    // y guarda el desbloqueo en un campo fijo de localStorage
-    // (no atado a la huella del dispositivo) para que sea permanente
-    // y no se pierda si la huella cambia o la app se actualiza.
-    const keys = validTimeKeys(salt);
-    valid = keys.includes(entered);
-    if (valid) {
-      localStorage.setItem(_unlockPurpose === 'import' ? 'study_devkey_unlock_import' : 'study_devkey_unlock_export', 'true');
-    }
-  }
-
-  if (valid) {
-    if (_unlockPurpose === 'import') _unlockedImport = true; else _unlockedExport = true;
-    applyUnlockState();
-    showToast('✅ Funciones desbloqueadas');
-    closeModal('modalUnlockExport');
-    if (_pendingUnlockAction) { const fn = _pendingUnlockAction; _pendingUnlockAction = null; fn(); }
-  } else {
-    const inp = document.getElementById('unlockKeyInput');
-    const fb  = document.getElementById('unlockFb');
-    inp.className='unlock-input err';
-    fb.textContent='❌ Clave incorrecta'; fb.className='unlock-fb err';
-    showToast('❌ Clave incorrecta');
-  }
-}
-
-// Punto de entrada: exige clave activa del tipo `purpose` ('import' | 'export') antes de ejecutar `action`.
-async function requireUnlock(purpose, action, reason) {
-  _unlockPurpose = purpose === 'import' ? 'import' : 'export';
-  await initDevUnlock(); // refresca estado (puede haberse desbloqueado en otra pantalla)
-  if (isUnlocked(_unlockPurpose)) { action(); return; }
-  _pendingUnlockAction = action;
-  const reasonEl = document.getElementById('unlockReasonText');
-  if (reasonEl) reasonEl.textContent = reason || PURPOSE_LABEL[_unlockPurpose].default;
-  const inp = document.getElementById('unlockKeyInput');
-  inp.value = ''; inp.className = 'unlock-input';
-  document.getElementById('unlockFb').textContent = '';
-  openModal('modalUnlockExport');
-}
-// ════════════════════════════════════════════════════════════════
 
 // ── Export ────────────────────────────────────────────────────────
-function exportSubject(subjectId) {
-  requireUnlock('export', () => {
-    const s = subjects.find(x => x.id === subjectId);
-    if (!s) return;
-    const payload = buildExportPayload([s], 'subject');
+async function exportSubject(subjectId) {
+  const s = subjects.find(x => x.id === subjectId);
+  if (!s) return;
+  showToast('⏳ Preparando exportación completa…');
+  try {
+    const payload = await STUDY.buildExport(s, 'subject');
     const filename = `asignatura_${slugify(s.name)}.json`;
     STUDY.shareFile(payload, filename, {
       message: `📚 Asignatura "${s.name}" — Sistema de Estudio`,
       subject: filename,
-      onFallback: () => showToast(`📤 "${s.name}" exportada`)
+      onFallback: () => showToast(`📤 "${s.name}" exportada completa`)
     });
-  });
-}
-
-function buildExportPayload(subjectList, scope) {
-  const payload = { version: 1, type: 'study_export', scope: scope || 'subject', exportedAt: new Date().toISOString(), subjects: [] };
-  subjectList.forEach(s => {
-    const sExp = { id: s.id, name: s.name, icon: s.icon, color: s.color, classes: [] };
-    (s.classes || []).forEach(cls => {
-      const prefix = `study_${s.id}_${cls.id}`;
-      const clsExp = { id: cls.id, name: cls.name, data: {} };
-      // Tematización: dato único por clase
-      const tRaw = localStorage.getItem(`${prefix}_tematizacion`);
-      if (tRaw) { try { clsExp.data.tematizacion = JSON.parse(tRaw); } catch {} }
-      // Glosario / Cuestionario: espejo legado (compatibilidad con versiones anteriores)
-      ['glosario','cuestionario'].forEach(t => {
-        const raw = localStorage.getItem(`${prefix}_${t}`);
-        if (raw) { try { clsExp.data[t] = JSON.parse(raw); } catch {} }
-      });
-      // Multi-item: Contenido, Glosario, Cuestionario
-      ['contenido','glosario','cuestionario'].forEach(type => {
-        const idxRaw = localStorage.getItem(`${prefix}_${type}s_index`);
-        if (idxRaw) {
-          try {
-            const idx = JSON.parse(idxRaw);
-            clsExp.data[`${type}s_index`] = idx;
-            clsExp.data[`${type}_items`] = {};
-            idx.forEach(item => {
-              const d = localStorage.getItem(`${prefix}_${type}_${item.id}`);
-              if (d) { try { clsExp.data[`${type}_items`][item.id] = JSON.parse(d); } catch {} }
-            });
-          } catch {}
-        }
-      });
-      sExp.classes.push(clsExp);
-    });
-    payload.subjects.push(sExp);
-  });
-  return payload;
+  } catch (err) {
+    console.warn('exportSubject', err);
+    showToast('❌ No se pudo exportar la asignatura');
+  }
 }
 
 function downloadJSON(data, filename) {
@@ -1084,71 +1357,42 @@ function applyImportPayload(payload) {
   }
 }
 
-function restoreClassData(s_id, cls) {
-  const prefix = `study_${s_id}_${cls.id}`;
-  const d = cls.data || {};
-  // Dato único: glosario espejo, cuestionario espejo, tematizacion
-  ['glosario','cuestionario','tematizacion'].forEach(t => {
-    if (d[t]) localStorage.setItem(`${prefix}_${t}`, JSON.stringify(d[t]));
-  });
-  // Multi-item: Contenido, Glosario, Cuestionario
-  ['contenido','glosario','cuestionario'].forEach(type => {
-    const idxKey = `${type}s_index`, itemsKey = `${type}_items`;
-    if (d[idxKey]) {
-      localStorage.setItem(`${prefix}_${idxKey}`, JSON.stringify(d[idxKey]));
-      Object.entries(d[itemsKey] || {}).forEach(([id, val]) => {
-        localStorage.setItem(`${prefix}_${type}_${id}`, JSON.stringify(val));
-      });
-    }
-  });
-}
-
-function subjectImportExceedsLimits(payload) {
-  const newSubjects = payload.subjects.filter(s => !subjects.find(x => x.id === s.id));
-  if (subjects.length + newSubjects.length > MAX_SUBJECTS) return true;
-  for (const s of payload.subjects) {
-    const exists = subjects.find(x => x.id === s.id);
-    if (!exists && (s.classes || []).length > MAX_CLASSES_PER_SUBJECT) return true;
-    for (const cls of (s.classes || [])) {
-      if (itemCountsExceedLimit(cls.data)) return true;
-    }
-  }
-  return false;
-}
+// Campos de una clase que viene del servidor (varios orígenes + id de la clase en el servidor)
+const extraSrv = c => ({ ...(Array.isArray(c.origenes) && c.origenes.length ? { origenes: [...c.origenes] } : {}), ...(c.claseId ? { claseId: c.claseId } : {}) });
 
 async function importFullSubjects(payload) {
   if (!currentAmbitoId) { showToast('⚠️ Abre un ámbito primero para importar'); return; }
-  // ── Verificar firma oficial ───────────────────────────────────────
-  const isOfficial = await verifyOfficialSignature(payload);
-  if (!isOfficial) {
-    // Sin firma válida → aplicar restricciones normales
-    await initDevUnlock();
-    if (!_unlockedImport && subjectImportExceedsLimits(payload)) {
-      requireUnlock('import', () => importFullSubjects(payload),
-        `🔒 Este archivo supera los límites gratuitos (máx. ${MAX_SUBJECTS} asignaturas, ${MAX_CLASSES_PER_SUBJECT} clases por asignatura y ${MAX_ITEMS_PER_TYPE} ítems por sección). Ingresa tu clave de importación/creación para importar todo.`);
-      return;
+  let added = 0, updated = 0, failed = 0, pdfs = 0;
+  for (const s of payload.subjects) {
+    let target = subjects.find(x => x.id === s.id);
+    const isNew = !target;
+    if (isNew) {
+      target = { id: s.id, name: s.name, icon: s.icon, color: s.color, contexto: s.contexto || '', ...(s.asignaturaId ? { asignaturaId: s.asignaturaId } : {}), classes: [], cohortes: [...(s.cohortes || [])], ambitoId: currentAmbitoId, ...(currentCarpetaId ? { carpetaId: currentCarpetaId } : {}) };
+      subjects.push(target);
+    } else {
+      if (!target.cohortes) target.cohortes = [];
+      (s.cohortes || []).forEach(co => { if (!target.cohortes.some(x => x.id === co.id)) target.cohortes.push(co); });
+      if (!target.contexto && s.contexto) target.contexto = s.contexto;
+      if (!target.asignaturaId && s.asignaturaId) target.asignaturaId = s.asignaturaId;
     }
+    if (!target.classes) target.classes = [];
+    for (const cls of (s.classes || [])) {
+      const r = await STUDY.restoreClassData(s.id, cls.id, cls);
+      failed += r.failed; pdfs += r.pdfs;
+      const ex = target.classes.find(x => x.id === cls.id);
+      if (ex) { if (!ex.origen && cls.origen) ex.origen = cls.origen; if (!ex.fecha && cls.fecha) ex.fecha = cls.fecha; if (!(ex.origenes || []).length && (cls.origenes || []).length) ex.origenes = [...cls.origenes]; if (!ex.claseId && cls.claseId) ex.claseId = cls.claseId; continue; }
+      const entry = { id: cls.id, name: cls.name, origen: cls.origen || '', fecha: cls.fecha || '', ...extraSrv(cls) };
+      if (cls.cohorteId && (target.cohortes || []).some(co => co.id === cls.cohorteId)) entry.cohorteId = cls.cohorteId;
+      target.classes.push(entry);
+    }
+    isNew ? added++ : updated++;
   }
-  // Con firma oficial válida → sin restricciones, importar todo directamente
-  let added = 0, updated = 0;
-  payload.subjects.forEach(s => {
-    const exists = subjects.find(x => x.id === s.id);
-    if (exists) {
-      // La asignatura ya existe: restaurar datos de localStorage de las clases del export
-      (s.classes || []).forEach(cls => restoreClassData(s.id, cls));
-      updated++;
-      return;
-    }
-    // Nueva asignatura: restaurar todo (se agrega al ámbito actualmente abierto)
-    (s.classes || []).forEach(cls => restoreClassData(s.id, cls));
-    subjects.push({ id: s.id, name: s.name, icon: s.icon, color: s.color, classes: (s.classes||[]).map(c => ({ id: c.id, name: c.name })), ambitoId: currentAmbitoId });
-    added++;
-  });
   save(); render();
   const parts = [];
   if (added)   parts.push(`${added} asignatura${added !== 1 ? 's' : ''} importada${added !== 1 ? 's' : ''}`);
   if (updated) parts.push(`${updated} actualizada${updated !== 1 ? 's' : ''} (datos restaurados)`);
-  showToast(`✅ ${parts.join(', ')}`);
+  if (pdfs)    parts.push(`${pdfs} PDF`);
+  showToast(`✅ ${parts.join(', ')}` + (failed ? ` · ⚠️ ${failed} dato(s) no cupieron en el almacenamiento` : ''));
 }
 
 let pendingClassPayload = null;
@@ -1174,37 +1418,28 @@ async function confirmClassImportTarget(targetSubjectId) {
   if (!pendingClassPayload) return;
   const target = subjects.find(s => s.id === targetSubjectId);
   if (!target) return;
-
-  // ── Verificar firma oficial ───────────────────────────────────────
-  const isOfficial = await verifyOfficialSignature(pendingClassPayload);
-  if (!isOfficial) {
-    await initDevUnlock();
-    const incomingClasses = pendingClassPayload.subjects.flatMap(s => s.classes || []);
-    const wouldExceedClasses = (target.classes || []).length + incomingClasses.length > MAX_CLASSES_PER_SUBJECT;
-    const itemsTooMany = incomingClasses.some(cls => itemCountsExceedLimit(cls.data));
-    if (!_unlockedImport && (wouldExceedClasses || itemsTooMany)) {
-      requireUnlock('import', () => confirmClassImportTarget(targetSubjectId),
-        `🔒 Esta importación supera el límite gratuito (máx. ${MAX_CLASSES_PER_SUBJECT} clases por asignatura y ${MAX_ITEMS_PER_TYPE} ítems por sección). Ingresa tu clave de importación/creación para continuar.`);
-      return;
-    }
-  }
-  // Con firma oficial válida → sin restricciones
-
-  let imported = 0;
-  pendingClassPayload.subjects.forEach(s => {
-    (s.classes || []).forEach(cls => {
+  let imported = 0, failed = 0, pdfs = 0;
+  for (const s of pendingClassPayload.subjects) {
+    for (const cls of (s.classes || [])) {
       const newId = Date.now().toString() + Math.random().toString(36).slice(2,6);
       if (!target.classes) target.classes = [];
-      target.classes.push({ id: newId, name: cls.name });
-      // Restaurar datos con el nuevo id de clase pero conservando los IDs de los ítems
-      restoreClassData(targetSubjectId, { id: newId, data: cls.data });
+      // Restaurar TODO (incluye otros recursos, PDF y claves extra) bajo el nuevo id de clase
+      const r = await STUDY.restoreClassData(targetSubjectId, newId, cls);
+      failed += r.failed; pdfs += r.pdfs;
+      const entry = { id: newId, name: cls.name, origen: cls.origen || '', fecha: cls.fecha || '', ...extraSrv(cls) };
+      if (cls.cohorteId) {
+        const donorCo = (s.cohortes || []).find(co => co.id === cls.cohorteId);
+        if (donorCo) { if (!target.cohortes) target.cohortes = []; if (!target.cohortes.some(co => co.id === donorCo.id)) target.cohortes.push(donorCo); }
+        if ((target.cohortes || []).some(co => co.id === cls.cohorteId)) entry.cohorteId = cls.cohorteId;
+      }
+      target.classes.push(entry);
       imported++;
-    });
-  });
+    }
+  }
   save(); render();
   closeModal('modalClassTarget');
   pendingClassPayload = null;
-  showToast(`✅ ${imported} clase${imported !== 1 ? 's' : ''} agregada${imported !== 1 ? 's' : ''} a "${target.name}"`);
+  showToast(`✅ ${imported} clase${imported !== 1 ? 's' : ''} agregada${imported !== 1 ? 's' : ''} a "${target.name}"` + (pdfs ? ` · ${pdfs} PDF` : '') + (failed ? ` · ⚠️ ${failed} dato(s) no cupieron` : ''));
 }
 
 // Recibe archivos .json abiertos/compartidos desde WhatsApp u otra app (vía _share.js)
@@ -1217,6 +1452,374 @@ function tryConsumeIncomingImport() {
 window.addEventListener('study:incoming-import', tryConsumeIncomingImport);
 
 // ── Helpers ───────────────────────────────────────────────────────
+
+/* ── Participante (solo REFERENCIA): el código permite LEER el glosario (contextos, orígenes y definiciones). No modifica nada. ── */
+const GAPI = 'https://glosario-api.daniel-albarracin300.workers.dev';
+let G_TOKEN = '', G_USER = null, G_COD = '';
+try { G_COD = localStorage.getItem('glosario_codigo') || ''; G_TOKEN = localStorage.getItem('glosario_token') || ''; G_USER = JSON.parse(localStorage.getItem('glosario_user') || 'null'); } catch (e) {}
+function gGuardar() {
+  try {
+    G_COD ? localStorage.setItem('glosario_codigo', G_COD) : localStorage.removeItem('glosario_codigo');
+    if (G_TOKEN) { localStorage.setItem('glosario_token', G_TOKEN); localStorage.setItem('glosario_user', JSON.stringify(G_USER)); }
+    else { localStorage.removeItem('glosario_token'); localStorage.removeItem('glosario_user'); }
+  } catch (e) {}
+}
+const gNk = x => String(x == null ? '' : x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const gHaySesion = () => !!(G_TOKEN || G_COD);
+/* Clave de la API: viene de config.local.js (solo en tu computador, NO se sube a GitHub). Si el Worker usa otro nombre de cabecera, cambia solo GKEY_HEADER. */
+const GKEY_HEADER = 'X-API-Key';
+const gKey = () => { const k = window.APP_CONFIG && window.APP_CONFIG.API_KEY; return (k && k !== 'PEGA_AQUI_TU_CLAVE') ? String(k) : ''; };
+function gHeaders(extra) { const h = Object.assign({}, extra || {}), k = gKey(); if (k) h[GKEY_HEADER] = k; return h; }
+const gSinClave = () => new Error('Falta la clave de la API: revisa que config.local.js esté junto a esta página y tenga tu clave.');
+async function gLoginPost(codigo) {
+  let r, j;
+  if (!gKey()) throw gSinClave();
+  try { r = await fetch(GAPI + '/auth/login', { method: 'POST', headers: gHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ codigo }) }); j = await r.json().catch(() => ({})); }
+  catch (e) { throw new Error('No se pudo conectar con el servidor.'); }
+  if (r.ok) { G_TOKEN = j.token; G_USER = j.usuario; G_COD = codigo; gGuardar(); return true; }
+  if (r.status === 401) return false;
+  throw new Error(j.error || 'Error ' + r.status);
+}
+async function gApi(path, reintento = true) {
+  if (!gKey()) throw gSinClave();
+  const tok = G_TOKEN, h = gHeaders(); if (tok) h.Authorization = 'Bearer ' + tok;
+  let r; try { r = await fetch(GAPI + path, { headers: h }); } catch (e) { throw new Error('No se pudo conectar con el servidor.'); }
+  const d = await r.json().catch(() => null);
+  if (r.status === 401) {
+    if (tok === G_TOKEN) { G_TOKEN = ''; G_USER = null; gGuardar(); }
+    if (reintento && G_COD && await gLoginPost(G_COD).catch(() => false)) return gApi(path, false);
+    throw Object.assign(new Error('auth'), { status: 401 });
+  }
+  if (!r.ok) throw new Error((d && d.error) || 'Error ' + r.status);
+  return d;
+}
+
+function pintarParticipante() {
+  const nom = G_USER && (G_USER.nombre_usuario || G_USER.nombre || G_USER.codigo);
+  document.getElementById('btnParticipante').textContent = nom ? '🔑 ' + nom : '🔑 Participante';
+  const ok = !!G_TOKEN || (!!G_COD);
+  document.getElementById('partEstado').textContent = ok ? ('Sesión: ' + (nom || 'código guardado en este dispositivo')) : 'Sin sesión. Ingresa tu código para elegir el contexto de cada asignatura.';
+  document.getElementById('partForm').style.display = ok ? 'none' : 'block';
+  document.getElementById('btnPartEntrar').style.display = ok ? 'none' : '';
+  document.getElementById('btnPartSalir').style.display = ok ? '' : 'none';
+}
+function openParticipante() { document.getElementById('partErr').textContent = ''; document.getElementById('inputPartCodigo').value = ''; pintarParticipante(); openModal('modalParticipante'); }
+async function entrarParticipante() {
+  const c = document.getElementById('inputPartCodigo').value.trim(), err = document.getElementById('partErr');
+  if (!c) { err.textContent = 'Escribe tu código.'; return; }
+  err.textContent = 'Entrando…';
+  try {
+    if (await gLoginPost(c)) { pintarParticipante(); showToast('✅ Participante identificado'); closeModal('modalParticipante'); abrirConjuntoPendiente(); }
+    else err.textContent = 'Código no reconocido.';
+  } catch (e) { err.textContent = e.message; }
+}
+function salirParticipante() { G_TOKEN = ''; G_USER = null; G_COD = ''; gGuardar(); pintarParticipante(); showToast('Sesión cerrada'); }
+
+/* Contexto de la asignatura = una carpeta REAL del glosario.
+   Selección en cascada: 1) a qué pertenece (denominación / carrera, según `alcance` de la carpeta) → 2) contexto → 3) orígenes. */
+const CTX_CACHE = 'study_contextos_cache2';
+const normCarpeta = c => typeof c === 'string'
+  ? { nombre: c, alcance: null, ref_id: null, alcance_nombre: null }
+  : { nombre: c.nombre, alcance: c.alcance || null, ref_id: c.ref_id == null ? null : c.ref_id, alcance_nombre: c.alcance_nombre || null };
+const pertKey = c => c.alcance ? c.alcance + ':' + c.ref_id : 'none';
+const pertLabel = c => c.alcance ? (c.alcance_nombre || ((c.alcance === 'denominacion' ? 'Denominación' : 'Carrera') + ' #' + c.ref_id)) : 'Sin clasificar';
+const cmpEs = (a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' });
+
+/* Trae las carpetas con su alcance; sin sesión (o si falla) usa la última lista guardada */
+async function cargarCarpetas() {
+  let lista = null, aviso = '';
+  if (gHaySesion()) {
+    try { lista = ((await gApi('/carpetas')).carpetas || []).map(normCarpeta); try { localStorage.setItem(CTX_CACHE, JSON.stringify(lista)); } catch (e) {} }
+    catch (e) { aviso = e.status === 401 ? 'Tu código ya no es válido: vuelve a ingresarlo en 🔑 Participante.' : 'No se pudo consultar el glosario; se muestra la última lista guardada.'; }
+  } else aviso = 'Ingresa tu código en 🔑 Participante para elegir el contexto.';
+  if (!lista) { try { lista = (JSON.parse(localStorage.getItem(CTX_CACHE) || 'null') || []).map(normCarpeta); } catch (e) { lista = []; } }
+  return { lista: lista.sort((a, b) => cmpEs(a.nombre, b.nombre)), aviso };
+}
+/* Select 1: opciones agrupadas (Denominaciones / Carreras / Sin clasificar) */
+function llenarPertenece(sel, lista, vacio, keyActual) {
+  const grupos = new Map();
+  lista.forEach(c => { const k = pertKey(c); if (!grupos.has(k)) grupos.set(k, { k, alcance: c.alcance, label: pertLabel(c), n: 0 }); grupos.get(k).n++; });
+  const g = [...grupos.values()].sort((a, b) => cmpEs(a.label, b.label));
+  const opt = x => `<option value="${escH(x.k)}">${escH(x.label)} (${x.n})</option>`;
+  const bloque = (t, al) => { const l = g.filter(x => x.alcance === al); return l.length ? `<optgroup label="${t}">${l.map(opt).join('')}</optgroup>` : ''; };
+  sel.innerHTML = `<option value="">${vacio}</option>` + bloque('⛪ Denominación', 'denominacion') + bloque('🎓 Carrera / universidad', 'carrera') + bloque('📂 Otros', null);
+  sel.value = keyActual && grupos.has(keyActual) ? keyActual : '';
+  sel.disabled = !lista.length;
+}
+/* Select 2: solo los contextos de lo elegido en el select 1 */
+function llenarContextosDe(sel, lista, key, vacio, actual) {
+  const l = key ? lista.filter(c => pertKey(c) === key) : [];
+  sel.innerHTML = `<option value="">${vacio}</option>` + l.map(c => `<option value="${escH(c.nombre)}">${escH(c.nombre)}</option>`).join('');
+  const m = actual && l.find(c => gNk(c.nombre) === gNk(actual));
+  sel.value = m ? m.nombre : '';
+  sel.disabled = !key;
+}
+
+/* ── Modal de asignatura: contexto opcional en cascada ── */
+let CARPETAS_SUBJ = [];
+async function poblarContextos(actual) {
+  const selP = document.getElementById('selectSubjectPertenece'), sel = document.getElementById('inputSubjectContexto'), hint = document.getElementById('contextoHint');
+  selP.innerHTML = '<option value="">Cargando…</option>'; selP.disabled = true;
+  sel.innerHTML = '<option value="">(Sin contexto)</option>'; sel.disabled = true;
+  const { lista, aviso } = await cargarCarpetas();
+  if (actual && !lista.some(c => gNk(c.nombre) === gNk(actual))) lista.unshift(normCarpeta(actual));
+  CARPETAS_SUBJ = lista;
+  const cur = actual && lista.find(c => gNk(c.nombre) === gNk(actual));
+  const key = cur ? pertKey(cur) : '';
+  llenarPertenece(selP, lista, '(Sin contexto)', key);
+  llenarContextosDe(sel, lista, key, '(Sin contexto)', actual);
+  hint.textContent = aviso || 'Elige primero a qué pertenece (denominación o carrera) y luego el contexto. El origen se elige en cada clase.';
+}
+function onPerteneceSubjectCambia() {
+  llenarContextosDe(document.getElementById('inputSubjectContexto'), CARPETAS_SUBJ, document.getElementById('selectSubjectPertenece').value, '(Sin contexto)', '');
+}
+
+/* ── Opción aparte: crear asignatura DESDE un contexto ──
+   Contexto → nombre de la asignatura · cada origen de las definiciones de esa carpeta → una clase (nombre = origen).
+   Usa las mismas consultas que poblarContextos (/carpetas) y que clases.html (orígenes vía /terminos). */
+let guardandoCtx = false;
+const ORIGENES_MEM = new Map();
+const ETQ_FUENTE = { glosario: 'glosario', tematizacion: 'tematización', contenido: 'contenido', cuestionario: 'cuestionario' };
+// Tablas del servidor que también se asocian a contexto (carpeta) + origen; misma forma de consulta que sincronizarServidor en tematizacion.html
+const OTRAS_FUENTES = [
+  { id: 'tematizacion', ruta: '/tematizaciones', lista: 'tematizaciones' },
+  { id: 'contenido',    ruta: '/contenidos',     lista: 'contenidos' },
+  { id: 'cuestionario', ruta: '/cuestionarios',  lista: 'cuestionarios' }
+];
+/* Orígenes de un contexto = la unión de los orígenes de sus definiciones (glosario), tematizaciones, contenidos y cuestionarios.
+   Devuelve [{ nombre, fuentes: ['glosario','contenido',…] }] ordenado alfabéticamente. */
+async function cargarOrigenesContexto(ctx) {
+  const k = gNk(ctx), KC = 'study_origenes_ctx_' + k;
+  if (ORIGENES_MEM.has(k)) return ORIGENES_MEM.get(k);
+  const ordenar = l => l.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
+  let falla = null;
+  if (gHaySesion()) {
+    try {
+      const mapa = new Map(), PAG = 300, MAX = 200;
+      const sumar = (o, fuente) => {
+        o = String(o == null ? '' : o).trim(); if (!o) return;
+        const c = gNk(o); if (!mapa.has(c)) mapa.set(c, { nombre: o, fuentes: [] });
+        const e = mapa.get(c); if (!e.fuentes.includes(fuente)) e.fuentes.push(fuente);
+      };
+      // 1) glosario: orígenes de las definiciones de la carpeta
+      for (let i = 0; i < MAX; i++) {
+        const r = await gApi('/terminos?con_definiciones=1&limit=' + PAG + '&offset=' + (i * PAG)), ts = r.terminos || [];
+        for (const t of ts) if (gNk(t.carpeta) === k) for (const d of (t.definiciones || [])) sumar(d.origen, 'glosario');
+        if (ts.length < PAG) break;
+      }
+      // 2) tematizaciones, contenidos y cuestionarios de la carpeta (si una tabla falla, se omite; si el código no sirve, se detiene)
+      for (const f of OTRAS_FUENTES) {
+        try {
+          for (let i = 0; i < MAX; i++) {
+            const r = await gApi(f.ruta + '?limit=' + PAG + '&offset=' + (i * PAG)), ts = r[f.lista] || [];
+            for (const t of ts) if (gNk(t.carpeta) === k) { sumar(t.origen, f.id); if (Array.isArray(t.origenes)) t.origenes.forEach(o => sumar(o, f.id)); }
+            if (ts.length < PAG) break;
+          }
+        } catch (e) { if (e.status === 401) throw e; }
+      }
+      const lista = ordenar([...mapa.values()]);
+      try { localStorage.setItem(KC, JSON.stringify(lista)); } catch (e) {}
+      ORIGENES_MEM.set(k, lista);
+      return lista;
+    } catch (e) { falla = e; }
+  }
+  let guardada = null;
+  try { guardada = JSON.parse(localStorage.getItem(KC) || 'null'); } catch (e) {}
+  if (Array.isArray(guardada)) return ordenar(guardada);
+  if (falla && falla.status === 401) throw falla;
+  throw new Error(gHaySesion() ? 'No se pudo consultar el servidor.' : 'Ingresa tu código en 🔑 Participante para leer los orígenes.');
+}
+let CARPETAS_CTX = [], ORIGENES_ACTUAL = [];
+async function openNewSubjectCtx() {
+  if (!currentAmbitoId) { showToast('⚠️ Abre un ámbito primero'); return; }
+  const selP = document.getElementById('selectCtxPertenece'), sel = document.getElementById('selectCtxDirecto'), hint = document.getElementById('ctxDirectoHint');
+  document.getElementById('ctxDirectoOrigenes').style.display = 'none';
+  document.getElementById('btnCrearCtx').disabled = true;
+  ORIGENES_ACTUAL = [];
+  selP.innerHTML = '<option value="">Cargando…</option>'; selP.disabled = true;
+  sel.innerHTML = '<option value="">— Elige un contexto —</option>'; sel.disabled = true;
+  hint.textContent = '';
+  openModal('modalSubjectCtx');
+  const { lista, aviso } = await cargarCarpetas();
+  CARPETAS_CTX = lista;
+  llenarPertenece(selP, lista, '— Elige a qué pertenece —', '');
+  hint.textContent = aviso || (lista.length ? 'Elige a qué pertenece, luego el contexto; el nombre de la asignatura será el del contexto y cada origen será una clase.' : 'No hay contextos disponibles.');
+}
+function onCtxPerteneceCambia() {
+  llenarContextosDe(document.getElementById('selectCtxDirecto'), CARPETAS_CTX, document.getElementById('selectCtxPertenece').value, '— Elige un contexto —', '');
+  onCtxDirectoCambia();
+}
+function ctxActualizaBoton() {
+  document.getElementById('btnCrearCtx').disabled = !document.querySelector('#ctxDirectoResumen .ctx-or:checked');
+}
+async function onCtxDirectoCambia() {
+  const ctx = document.getElementById('selectCtxDirecto').value.trim();
+  const caja = document.getElementById('ctxDirectoOrigenes'), res = document.getElementById('ctxDirectoResumen'), btn = document.getElementById('btnCrearCtx');
+  btn.disabled = true; ORIGENES_ACTUAL = [];
+  if (!ctx) { caja.style.display = 'none'; return; }
+  caja.style.display = 'block'; res.textContent = 'Buscando orígenes…';
+  try {
+    const l = await cargarOrigenesContexto(ctx);
+    if (document.getElementById('selectCtxDirecto').value.trim() !== ctx) return; // cambió mientras cargaba
+    ORIGENES_ACTUAL = l;
+    res.innerHTML = l.length
+      ? l.map((o, i) => `<label class="origen-row"><input type="checkbox" class="ctx-or" value="${i}" checked onchange="ctxActualizaBoton()"><span>${escH(o.nombre)} <small>(${o.fuentes.map(f => ETQ_FUENTE[f] || f).join(', ')})</small></span></label>`).join('')
+      : 'Este contexto aún no tiene orígenes.';
+    ctxActualizaBoton();
+  } catch (e) { res.textContent = e.status === 401 ? 'Tu código ya no es válido: vuelve a ingresarlo en 🔑 Participante.' : e.message; }
+}
+async function saveSubjectCtx() {
+  const ctx = document.getElementById('selectCtxDirecto').value.trim();
+  if (!ctx || !currentAmbitoId || guardandoCtx) return;
+  guardandoCtx = true;
+  try {
+    const marcados = [...document.querySelectorAll('#ctxDirectoResumen .ctx-or:checked')].map(i => Number(i.value));
+    const origenes = marcados.map(i => ORIGENES_ACTUAL[i]).filter(Boolean);
+    if (!origenes.length) { showToast('⚠️ Marca al menos un origen'); return; }
+    const dup = subjects.find(s => s.ambitoId === currentAmbitoId && gNk(s.contexto) === gNk(ctx));
+    if (dup && !confirm(`Ya existe la asignatura «${dup.name}» con este contexto en el ámbito. ¿Crear otra de todos modos?`)) return;
+    const base = Date.now();
+    subjects.push({
+      id: String(base), name: ctx, icon: EMOJIS[0], color: COLORS[0], ambitoId: currentAmbitoId, ...(currentCarpetaId ? { carpetaId: currentCarpetaId } : {}), contexto: ctx,
+      cohortes: [{ id: 'general', name: 'General', icon: '🗂️', color: COLORS[0] }],
+      classes: origenes.map((o, i) => ({ id: String(base + i + 1), name: o.nombre, cohorteId: 'general', origen: o.nombre, fecha: '' }))
+    });
+    save(); render(); closeModal('modalSubjectCtx');
+    showToast(`✅ «${ctx}» creada con ${origenes.length} clase${origenes.length !== 1 ? 's' : ''}`);
+  } catch (e) {
+    showToast('⚠️ ' + (e.status === 401 ? 'Tu código ya no es válido: vuelve a ingresarlo en 🔑 Participante.' : e.message));
+  } finally { guardandoCtx = false; }
+}
+
+/* ── Opción aparte: crear asignatura DESDE el SERVIDOR ──
+   En vez del contexto (carpeta) se usa una ASIGNATURA del servidor; en vez del origen, sus CLASES (con fecha).
+   Cada clase trae sus propios orígenes (puede tener varios): son los que se consultan luego para traer glosario,
+   tematizaciones, contenidos, cuestionarios y recursos relacionados. Rutas: GET /asignaturas y GET /asignaturas/:id. */
+let guardandoAsigSrv = false, ASIGS_SRV = [], CLASES_SRV = [];
+const ASIG_CACHE = 'study_asignaturas_srv_cache';
+async function cargarAsignaturasSrv() {
+  let lista = null, aviso = '';
+  if (gHaySesion()) {
+    try { lista = (await gApi('/asignaturas?limit=1000')).asignaturas || []; try { localStorage.setItem(ASIG_CACHE, JSON.stringify(lista)); } catch (e) {} }
+    catch (e) { aviso = e.status === 401 ? 'Tu código ya no es válido: vuelve a ingresarlo en 🔑 Participante.' : 'No se pudo consultar el servidor; se muestra la última lista guardada.'; }
+  } else aviso = 'Ingresa tu código en 🔑 Participante para elegir la asignatura.';
+  if (!lista) { try { lista = JSON.parse(localStorage.getItem(ASIG_CACHE) || 'null') || []; } catch (e) { lista = []; } }
+  return { lista: lista.slice().sort((a, b) => cmpEs(a.nombre || '', b.nombre || '')), aviso };
+}
+const fmtFechaSrv = f => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f || ''); return m ? `${+m[3]}/${m[2]}/${m[1]}` : (f || 'sin fecha'); };
+async function openNewSubjectSrv() {
+  if (!currentAmbitoId) { showToast('⚠️ Abre un ámbito primero'); return; }
+  const sel = document.getElementById('selectAsigSrv'), hint = document.getElementById('asigSrvHint');
+  document.getElementById('asigSrvClasesBox').style.display = 'none';
+  document.getElementById('btnCrearAsigSrv').disabled = true;
+  CLASES_SRV = [];
+  sel.innerHTML = '<option value="">Cargando…</option>'; sel.disabled = true; hint.textContent = '';
+  openModal('modalSubjectSrv');
+  const { lista, aviso } = await cargarAsignaturasSrv();
+  ASIGS_SRV = lista;
+  sel.innerHTML = '<option value="">— Elige una asignatura —</option>' + lista.map(a =>
+    `<option value="${a.id}">${escH(a.nombre)}${a.alcance_nombre ? ' · ' + escH(a.alcance_nombre) : ''} (${a.n_clases || 0} clase${a.n_clases === 1 ? '' : 's'})</option>`).join('');
+  sel.disabled = !lista.length;
+  hint.textContent = aviso || (lista.length ? 'El nombre de la asignatura será el del servidor y cada clase traerá su fecha y todos sus orígenes.' : 'No hay asignaturas disponibles para ti en el servidor.');
+}
+function asigSrvActualizaBoton() {
+  document.getElementById('btnCrearAsigSrv').disabled = !document.querySelector('#asigSrvClases .asg-cl:checked');
+}
+async function onAsigSrvCambia() {
+  const id = Number(document.getElementById('selectAsigSrv').value);
+  const caja = document.getElementById('asigSrvClasesBox'), res = document.getElementById('asigSrvClases');
+  document.getElementById('btnCrearAsigSrv').disabled = true; CLASES_SRV = [];
+  if (!id) { caja.style.display = 'none'; return; }
+  caja.style.display = 'block'; res.textContent = 'Buscando clases…';
+  try {
+    const d = await gApi('/asignaturas/' + id);
+    if (Number(document.getElementById('selectAsigSrv').value) !== id) return; // cambió mientras cargaba
+    CLASES_SRV = (d.clases || []).map(k => ({ id: k.id, nombre: k.nombre, fecha: k.fecha || '', origenes: Array.isArray(k.origenes) ? k.origenes : [] }));
+    res.innerHTML = CLASES_SRV.length
+      ? CLASES_SRV.map((k, i) => `<label class="origen-row"><input type="checkbox" class="asg-cl" value="${i}" checked onchange="asigSrvActualizaBoton()"><span>${escH(k.nombre)} <small>(📅 ${escH(fmtFechaSrv(k.fecha))} · ${k.origenes.length ? k.origenes.map(escH).join(' + ') : 'sin orígenes'})</small></span></label>`).join('')
+      : 'Esta asignatura aún no tiene clases en el servidor.';
+    asigSrvActualizaBoton();
+  } catch (e) { res.textContent = e.status === 401 ? 'Tu código ya no es válido: vuelve a ingresarlo en 🔑 Participante.' : e.message; }
+}
+async function saveSubjectSrv() {
+  const id = Number(document.getElementById('selectAsigSrv').value);
+  const a = ASIGS_SRV.find(x => x.id === id);
+  if (!a || !currentAmbitoId || guardandoAsigSrv) return;
+  guardandoAsigSrv = true;
+  try {
+    const marcadas = [...document.querySelectorAll('#asigSrvClases .asg-cl:checked')].map(i => CLASES_SRV[Number(i.value)]).filter(Boolean);
+    if (!marcadas.length) { showToast('⚠️ Marca al menos una clase'); return; }
+    const dup = subjects.find(s => s.ambitoId === currentAmbitoId && s.asignaturaId === a.id);
+    if (dup && !confirm(`Ya existe la asignatura «${dup.name}» del servidor en este ámbito. ¿Crear otra de todos modos?`)) return;
+    const base = Date.now();
+    subjects.push({
+      id: String(base), name: a.nombre, icon: EMOJIS[0], color: COLORS[0], ambitoId: currentAmbitoId, ...(currentCarpetaId ? { carpetaId: currentCarpetaId } : {}),
+      contexto: '', asignaturaId: a.id,
+      cohortes: [{ id: 'general', name: 'General', icon: '🗂️', color: COLORS[0] }],
+      // origen (texto) = primer origen, solo por compatibilidad con pantallas que aún leen un único origen
+      classes: marcadas.map((k, i) => ({ id: String(base + i + 1), name: k.nombre, cohorteId: 'general', fecha: k.fecha, origenes: [...k.origenes], origen: k.origenes[0] || '', claseId: k.id }))
+    });
+    save(); render(); closeModal('modalSubjectSrv');
+    showToast(`✅ «${a.nombre}» creada con ${marcadas.length} clase${marcadas.length !== 1 ? 's' : ''}`);
+  } catch (e) {
+    showToast('⚠️ ' + (e.status === 401 ? 'Tu código ya no es válido: vuelve a ingresarlo en 🔑 Participante.' : e.message));
+  } finally { guardandoAsigSrv = false; }
+}
+
+// ── Menú de 3 puntos (acciones de cada contenedor) ──
+let kebabEl = null, kebabBtn = null;
+function closeKebab() {
+  if (kebabEl) { kebabEl.remove(); kebabEl = null; }
+  if (kebabBtn) { kebabBtn.classList.remove('open'); kebabBtn = null; }
+}
+function openKebab(ev, tipo, id) {
+  ev.stopPropagation();
+  const btn = ev.currentTarget, mismo = kebabBtn === btn;
+  closeKebab();
+  if (mismo) return;
+  const m = document.createElement('div');
+  m.className = 'kebab-menu';
+  kebabItems(tipo, id).forEach(it => {
+    const b = document.createElement('button');
+    b.className = 'kebab-item' + (it.danger ? ' danger' : '');
+    b.textContent = it.label;
+    b.onclick = e => { e.stopPropagation(); closeKebab(); it.fn(); };
+    m.appendChild(b);
+  });
+  document.body.appendChild(m);
+  const r = btn.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+  const left = Math.min(Math.max(8, r.right - mw), window.innerWidth - mw - 8);
+  let top = r.bottom + 4;
+  if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 4);
+  m.style.left = left + 'px'; m.style.top = top + 'px';
+  btn.classList.add('open'); kebabEl = m; kebabBtn = btn;
+}
+document.addEventListener('click', closeKebab);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeKebab(); });
+window.addEventListener('scroll', closeKebab, true);
+window.addEventListener('resize', closeKebab);
+
+function kebabItems(tipo, id) {
+  if (tipo === 'carpeta') return [
+    { label: '✏️ Renombrar', fn: () => renameCarpeta(id) },
+    { label: '🗑️ Eliminar carpeta', danger: true, fn: () => deleteCarpeta(id) }
+  ];
+  if (tipo === 'ambito') {
+    const amb = ambitos.find(x => x.id === id);
+    return [
+      ...(amb && amb.conjuntoCodigo ? [{ label: '🔄 Actualizar desde conjunto', fn: () => actualizarAmbitoDesdeConjunto(id) }] : []),
+      { label: '✏️ Editar', fn: () => openEditAmbito(id) },
+      { label: '🗑️ Eliminar', danger: true, fn: () => deleteAmbito(id) }
+    ];
+  }
+  return [
+    { label: '📤 Exportar', fn: () => exportSubject(id) },
+    { label: '📁 Mover a carpeta…', fn: () => openArchivar([id]) },
+    { label: '✏️ Editar', fn: () => openEditSubject(id) },
+    { label: '🗑️ Eliminar', danger: true, fn: () => deleteSubject(id) }
+  ];
+}
+
 function openModal(id)  { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 function showToast(msg) {
@@ -1229,7 +1832,26 @@ document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('cli
 
 sessionStorage.removeItem('__navStack');
 initView();
+pintarParticipante();
 tryConsumeIncomingImport();
+(function () {
+  let hay = false;
+  try {
+    const ps = new URLSearchParams(location.search);
+    const q = ps.get('conjunto') || new URLSearchParams(location.hash.replace(/^#/, '')).get('conjunto');
+    if (q) {
+      const cod = extraerCodigoConjunto(q);
+      if (cod && !enAppCordova() && ps.get('web') !== '1' && /Android/i.test(navigator.userAgent)) {
+        mostrarPuenteApp(cod); hay = true;                                      // navegador Android: se manda a la app, no se crea en la web
+      } else {
+        hay = procesarEnlaceConjunto(q);
+        try { history.replaceState(null, '', location.pathname); } catch (e) {}   // limpia la dirección para no repetirlo al recargar
+      }
+    }
+  } catch (e) {}
+  if (!hay) abrirConjuntoPendiente();                                       // quedó uno pendiente (p. ej. faltaba ingresar el código)
+})();
 </script>
+<script src="registro.js"></script>
 </body>
 </html>

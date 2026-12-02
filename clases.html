@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Clases</title>
-<script src="vendor/qrcode.min.js"></script>
-<script src="vendor/jsQR.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f2f5; min-height: 100vh; color: #1a1a2e; }
@@ -17,6 +15,11 @@
   .header-info h1 { font-size: 0.85rem; opacity: 0.7; font-weight: 400; }
   .header-info h2 { font-size: 1.15rem; font-weight: 600; }
   .header-actions { display: flex; gap: 0.5rem; }
+  .gear-btn { background: transparent; border: none; color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 0 0.15rem; border-radius: 8px; flex-shrink: 0; }
+  .gear-btn:hover, .gear-btn.on { background: rgba(255,255,255,0.12); }
+  .hdr-opts { position: fixed; z-index: 150; min-width: 220px; max-width: calc(100vw - 16px); flex-direction: column; gap: 2px; background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.18); padding: 4px; }
+  .hdr-opts .btn { width: 100%; justify-content: flex-start; background: transparent; border: none; color: #374151; border-radius: 7px; padding: 0.6rem 0.75rem; font-size: 0.85rem; font-weight: 500; text-align: left; }
+  .hdr-opts .btn:hover { background: #f3f4f6; color: #1a1a2e; }
 
   .container { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem; }
 
@@ -40,20 +43,28 @@
 
   .classes-list { display: flex; flex-direction: column; gap: 0.75rem; }
 
-  .class-card { background: #fff; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); padding: 1rem 1.25rem; display: flex; align-items: center; gap: 1rem; transition: box-shadow 0.15s, transform 0.15s; cursor: pointer; }
+  .class-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); padding: 0.5rem 0.5rem 0.5rem 0.9rem; display: flex; align-items: center; gap: 0.75rem; transition: box-shadow 0.15s, transform 0.15s; cursor: pointer; }
   .class-card:hover { box-shadow: 0 3px 14px rgba(0,0,0,0.1); transform: translateY(-1px); }
-  .class-num { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; flex-shrink: 0; color: #fff; }
-  .cohorte-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+  .cohorte-icon { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; flex-shrink: 0; }
   .class-info { flex: 1; }
   .class-name { font-size: 0.95rem; font-weight: 600; color: #1a1a2e; }
-  .class-badges { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-top: 0.3rem; }
+  .class-badges { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-top: 0.2rem; }
   .badge { display: inline-block; font-size: 0.68rem; padding: 0.12rem 0.45rem; border-radius: 99px; font-weight: 600; }
   .badge-c { background: #e0e7ff; color: #3730a3; }
   .badge-g { background: #dcfce7; color: #166534; }
   .badge-q { background: #fef9c3; color: #854d0e; }
   .badge-t { background: #ffe4e6; color: #9f1239; }
   .class-actions { display: flex; gap: 0.4rem; align-items: center; }
-  .class-arrow { color: #9ca3af; font-size: 1.1rem; margin-left: 0.25rem; }
+  .class-arrow { color: #9ca3af; font-size: 1.1rem; margin: 0 0.25rem; }
+
+  /* ── Menú de 3 puntos ── */
+  .kebab-btn { width: 34px; height: 34px; flex-shrink: 0; border: none; background: transparent; border-radius: 8px; cursor: pointer; font-size: 1.3rem; line-height: 1; font-weight: 700; color: #6b7280; display: inline-flex; align-items: center; justify-content: center; transition: background 0.15s; }
+  .kebab-btn:hover, .kebab-btn.open { background: #f3f4f6; color: #1a1a2e; }
+  .kebab-menu { position: fixed; z-index: 150; min-width: 160px; background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.18); padding: 4px; }
+  .kebab-item { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.55rem 0.75rem; border: none; background: transparent; border-radius: 7px; font-size: 0.85rem; color: #374151; cursor: pointer; text-align: left; font-family: inherit; }
+  .kebab-item:hover { background: #f3f4f6; }
+  .kebab-item.danger { color: #dc2626; }
+  .kebab-item.danger:hover { background: #fef2f2; }
 
   .empty-state { text-align: center; padding: 3rem 1rem; color: #9ca3af; }
   .empty-state .icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
@@ -78,40 +89,57 @@
   .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: #1a1a2e; color: #fff; padding: 0.75rem 1.25rem; border-radius: 10px; font-size: 0.875rem; opacity: 0; transform: translateY(10px); transition: all 0.25s; pointer-events: none; z-index: 200; max-width: 300px; }
   .toast.show { opacity: 1; transform: translateY(0); }
 
-  /* ── Sistema de clave (función de pago) ── */
-  .unlock-bar { background:#fff; border:1.5px solid #e5e7eb; border-radius:12px; padding:1rem 1.25rem; }
-  .unlock-bar.unlocked { background:#f0fdf4; border-color:#86efac; }
-  .unlock-bar-title { font-size:0.8rem; font-weight:600; color:#374151; margin-bottom:0.6rem; display:flex; align-items:center; gap:0.4rem; }
-  .unlock-bar.unlocked .unlock-bar-title { color:#166534; }
-  .unlock-row { display:flex; gap:0.5rem; align-items:center; }
-  .unlock-input { flex:1; padding:0.45rem 0.65rem; border:1.5px solid #d1d5db; border-radius:8px; font-size:0.82rem; font-family:'Courier New',monospace; outline:none; transition:border 0.15s; letter-spacing:0.08em; text-transform:uppercase; }
-  .unlock-input:focus { border-color:#4f46e5; }
-  .unlock-input.ok  { border-color:#22c55e; background:#f0fdf4; }
-  .unlock-input.err { border-color:#ef4444; background:#fef2f2; }
-  .unlock-btn { padding:0.45rem 0.9rem; border-radius:8px; border:none; background:#4f46e5; color:#fff; font-size:0.8rem; font-weight:600; cursor:pointer; white-space:nowrap; }
-  .unlock-btn:hover { background:#4338ca; }
-  .unlock-fb { font-size:0.72rem; margin-top:0.3rem; min-height:1rem; }
-  .unlock-fb.ok  { color:#166534; }
-  .unlock-fb.err { color:#dc2626; }
 
-  /* ── QR: huella y lector de cámara ── */
-  .qr-toggle-btn, .scan-btn { width:100%; padding:0.4rem 0.6rem; margin-top:0.5rem; border-radius:8px; border:1.5px solid #c7d2fe; background:#eef2ff; color:#4338ca; font-size:0.75rem; font-weight:600; cursor:pointer; }
-  .qr-toggle-btn:hover, .scan-btn:hover { background:#e0e7ff; }
-  .qr-box { text-align:center; margin-top:0.6rem; padding:0.85rem; background:#fff; border:1.5px solid #e5e7eb; border-radius:10px; }
-  .qr-box > div { display:flex; justify-content:center; }
-  .qr-caption { font-size:0.68rem; color:#6b7280; margin-top:0.5rem; }
-  .scanner-box { margin-top:0.6rem; background:#0f172a; border-radius:10px; overflow:hidden; padding:0.6rem; }
-  .scanner-box video { width:100%; border-radius:8px; display:block; background:#000; }
-  .scanner-hint { font-size:0.72rem; color:#e2e8f0; text-align:center; margin-top:0.45rem; }
-  .scanner-cancel { width:100%; margin-top:0.5rem; padding:0.4rem; border-radius:8px; border:1px solid #475569; background:transparent; color:#cbd5e1; font-size:0.75rem; cursor:pointer; }
-  .scanner-cancel:hover { background:#1e293b; }
-  .time-hint { font-size:0.72rem; color:#6b7280; margin-bottom:0.5rem; line-height:1.4; }
-  .time-hint span { font-weight:600; color:#4f46e5; }
-  .devcode-row { display:flex; gap:0.5rem; align-items:center; margin-bottom:0.6rem; }
-  .devcode-box { flex:1; background:#f1f5f9; border:1.5px solid #cbd5e1; border-radius:8px; padding:0.4rem 0.65rem; font-family:'Courier New',monospace; font-size:0.63rem; color:#1e293b; word-break:break-all; line-height:1.5; }
-  .copy-devcode-btn { font-size:0.72rem; padding:0.25rem 0.6rem; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#475569; cursor:pointer; white-space:nowrap; }
-  .copy-devcode-btn:hover { background:#f1f5f9; }
+  /* ── Glosario cruzado (crossover de todas las clases) ── */
+  .modal.modal-gx { max-width: 760px; max-height: 90vh; display: flex; flex-direction: column; padding: 1.25rem 1.25rem 1rem; }
+  .gx-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; }
+  .gx-head h3 { margin: 0; }
+  .gx-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .6rem; }
+  .gx-tools input[type=search] { flex: 1 1 200px; }
+  .gx-tools select { flex: 1 1 160px; padding: .5rem .6rem; border: 1.5px solid #d1d5db; border-radius: 8px; font-size: .85rem; background: #fff; outline: none; }
+  .gx-scope { display: flex; gap: .4rem; margin-bottom: .6rem; }
+  .gx-chip { border: 1.5px solid #d1d5db; background: #fff; color: #374151; border-radius: 99px; padding: .25rem .8rem; font-size: .8rem; cursor: pointer; }
+  .gx-chip.on { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+  .gx-count { font-size: .78rem; color: #6b7280; margin-bottom: .5rem; }
+  .gx-list { overflow-y: auto; flex: 1 1 auto; min-height: 120px; padding-right: 2px; }
+  .gx-letter { position: sticky; top: 0; background: #f0f2f5; font-weight: 700; font-size: .8rem; color: #4f46e5; padding: .25rem .6rem; border-radius: 6px; margin: .6rem 0 .4rem; }
+  .gx-term { border: 1px solid #e5e7eb; border-radius: 10px; padding: .65rem .8rem; margin-bottom: .5rem; background: #fff; }
+  .gx-term h4 { font-size: .95rem; font-weight: 600; margin-bottom: .3rem; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+  .gx-multi { font-size: .68rem; font-weight: 600; background: #fef3c7; color: #92400e; border-radius: 99px; padding: 1px 8px; }
+  .gx-def { font-size: .85rem; line-height: 1.45; color: #1f2937; margin-top: .35rem; }
+  .gx-def + .gx-def { border-top: 1px dashed #e5e7eb; padding-top: .45rem; }
+  .gx-tags { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem; }
+  .gx-tag { font-size: .68rem; background: #eef2ff; color: #3730a3; border-radius: 6px; padding: 1px 7px; }
+  .gx-tag.g { background: #ecfdf5; color: #065f46; }
+  .gx-empty { text-align: center; color: #9ca3af; padding: 2rem 1rem; font-size: .9rem; }
+  .gx-more { display: block; margin: .5rem auto; }
+
+  /* ── Tareas de la asignatura ── */
+  .tf-tog { border: 1.5px solid #c7d2fe; background: #eef2ff; color: #4338ca; border-radius: 99px; padding: 0.2rem 0.75rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .tf-box { margin-top: 0.5rem; }
+  .tf-box img { display: block; max-width: 100%; max-height: 60vh; object-fit: contain; border-radius: 8px; border: 1px solid #e5e7eb; background: #f9fafb; }
+  .tf-msg { font-size: 0.8rem; color: #9ca3af; }
+  .tk-cnt { font-weight: 700; margin-left: .15rem; }
+  .tk-cnt.late { color: #b91c1c; }
+  .tk-summary { font-size: .85rem; color: #4b5563; margin-bottom: .6rem; display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+  .tk-row { background: #fff; border: 1px solid #e5e7eb; border-left: 4px solid var(--c, #4f46e5); border-radius: 10px; padding: .65rem .8rem; margin-bottom: .5rem; display: flex; gap: .7rem; align-items: flex-start; cursor: pointer; }
+  .tk-row:hover { box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  .tk-row.is-done { opacity: .6; }
+  .tk-row.is-done .tk-text { text-decoration: line-through; }
+  .tk-chk { flex-shrink: 0; width: 1.15rem; height: 1.15rem; margin-top: .15rem; accent-color: #16a34a; cursor: pointer; }
+  .tk-main { flex: 1; min-width: 0; }
+  .tk-text { font-size: .92rem; font-weight: 600; word-break: break-word; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .tk-path { font-size: .75rem; color: #6b7280; margin-top: .25rem; }
+  .tk-side { display: flex; flex-direction: column; align-items: flex-end; gap: .3rem; flex-shrink: 0; }
+  .tk-go { font-size: .75rem; color: #4f46e5; font-weight: 600; white-space: nowrap; }
+  .t-badge { display: inline-block; font-size: .72rem; font-weight: 700; padding: .15rem .55rem; border-radius: 999px; white-space: nowrap; }
+  .t-badge.tarea { background: #fffbeb; color: #b45309; }
+  .t-badge.late { background: #fee2e2; color: #b91c1c; }
+  .t-badge.soon { background: #ffedd5; color: #c2410c; }
+  .t-badge.done { background: #dcfce7; color: #15803d; }
+  @media (max-width: 520px) { .tk-row { flex-wrap: wrap; } .tk-side { flex-direction: row; width: 100%; justify-content: space-between; align-items: center; padding-left: 1.85rem; } }
 </style>
+  <script src="config.local.js" onerror="void 0"></script>
   <script src="_nav.js"></script>
   <script src="cordova.js" onerror="void 0"></script>
   <script src="_share.js" onerror="void 0"></script>
@@ -125,8 +153,15 @@
     <h2 id="headerSubject">Clases</h2>
   </div>
   <div class="header-actions">
-    <button class="btn btn-ghost btn-sm" id="btnExportSubject" onclick="exportSubject()" style="color:#fff; border-color:rgba(255,255,255,0.4);">📤 Exportar</button>
+    <button class="gear-btn" id="btnToggleOpts" onclick="toggleHdrOpts()" aria-label="Opciones" aria-expanded="false" aria-haspopup="menu">&#9881;&#xFE0E;</button>
   </div>
+  <div class="hdr-opts" id="hdrOpts" role="menu" style="display:none;">
+    <button class="btn btn-ghost" id="btnExportSubject" onclick="exportSubject()">📤 Exportar</button>
+    <button class="btn btn-ghost" id="btnImportClass" onclick="document.getElementById('importClassFile').click()" style="display:none;">📥 Importar</button>
+    <button class="btn btn-ghost" id="btnSyncSrv" onclick="sincronizarClasesSrv()" title="Traer del servidor las clases de esta asignatura (con su fecha y sus orígenes)" style="display:none;">🛰️ Clases del servidor</button>
+    <button class="btn btn-ghost" id="btnNewClass" onclick="openNewClass()" style="display:none;">+ Nueva Clase</button>
+  </div>
+  <input type="file" id="importClassFile" accept=".json" style="display:none" onchange="importClassFromFile(event)">
 </header>
 
 <div class="container">
@@ -136,11 +171,10 @@
       <h2 id="viewTitle">Cohortes</h2>
     </div>
     <div class="top-bar-right">
+      <button class="btn btn-ghost btn-sm" id="btnTareas" onclick="openTareas()" title="Tareas de esta asignatura (entregadas/total)">✅ Tareas <span class="tk-cnt" id="tareasCnt"></span></button>
+      <button class="btn btn-ghost btn-sm" id="btnGlosarioX" onclick="openGlosarioX()" title="Glosario cruzado de todas las clases">📖 Glosario</button>
       <button class="btn btn-practice btn-sm" onclick="openPractica()">🎯 Práctica</button>
-      <button class="btn btn-ghost btn-sm" id="btnImportClass" onclick="document.getElementById('importClassFile').click()" style="display:none;">📥 Importar</button>
-      <input type="file" id="importClassFile" accept=".json" style="display:none" onchange="importClassFromFile(event)">
       <button class="btn btn-primary btn-sm" id="btnNewCohorte" onclick="openNewCohorte()">+ Nuevo Cohorte</button>
-      <button class="btn btn-primary btn-sm" id="btnNewClass" onclick="openNewClass()" style="display:none;">+ Nueva Clase</button>
     </div>
   </div>
 
@@ -164,6 +198,16 @@
     <div class="form-group">
       <label>Nombre de la clase</label>
       <input type="text" id="inputClassName" placeholder="Ej: Límites y Continuidad">
+    </div>
+    <div class="form-group">
+      <label>Fecha de la clase <span style="font-weight:400;color:#6b7280">(opcional)</span></label>
+      <input type="date" id="inputClassFecha" style="width:100%; padding:0.55rem 0.75rem; border:1.5px solid #d1d5db; border-radius:8px; font-size:0.9rem; outline:none; background:#fff;">
+    </div>
+    <div class="form-group">
+      <label>Origen de las definiciones <span style="font-weight:400;color:#6b7280">(opcional)</span></label>
+      <select id="inputClassOrigen" style="width:100%; padding:0.55rem 0.75rem; border:1.5px solid #d1d5db; border-radius:8px; font-size:0.9rem; outline:none; background:#fff;"></select>
+      <div id="inputClassOrigenes" style="display:none;max-height:180px;overflow:auto;border:1.5px solid #d1d5db;border-radius:8px;padding:0.4rem 0.6rem;background:#fff;"></div>
+      <div id="origenHint" style="font-size:0.72rem;color:#6b7280;margin-top:4px"></div>
     </div>
     <div class="form-group" id="classCohorteGroup">
       <label>Cohorte</label>
@@ -199,48 +243,44 @@
   </div>
 </div>
 
-<!-- Modal de clave — función de pago para Exportar -->
-<div class="modal-overlay" id="modalUnlockExport">
-  <div class="modal" style="max-width:420px;">
-    <h3 id="unlockModalTitle">🔒 Función de pago</h3>
-    <p id="unlockReasonText" style="font-size:0.82rem; color:#6b7280; margin:-0.75rem 0 1rem;">Exportar asignaturas o clases requiere una clave de activación.</p>
-    <div class="unlock-bar" id="unlockBar">
-      <div class="unlock-bar-title" id="unlockBarTitle">🔒 Función de pago</div>
-      <div id="modeApp" style="display:none;">
-        <div class="time-hint">Copia tu código y envíalo al administrador para recibir tu clave, o muéstrale el QR para que lo escanee.</div>
-        <div class="devcode-row">
-          <div class="devcode-box" id="devCodeDisplay">Calculando…</div>
-          <button class="copy-devcode-btn" onclick="copyDevCode()">📋 Copiar</button>
-        </div>
-        <button type="button" class="qr-toggle-btn" onclick="qrToggleBox('fpQrBox','fpQrCanvas', _deviceFp)">🔲 Mostrar mi huella en QR</button>
-        <div class="qr-box" id="fpQrBox" style="display:none;">
-          <div id="fpQrCanvas"></div>
-          <div class="qr-caption">Muéstrale esto al administrador para que lo escanee con su cámara</div>
-        </div>
-      </div>
-      <div id="modeBrowser" style="display:none;">
-        <div class="time-hint" id="timeHint">El administrador te indicará el momento exacto.<br>Tendrás <span>5 minutos</span> para ingresar la clave.</div>
-      </div>
-      <div id="unlockInputArea">
-        <div class="unlock-row">
-          <input class="unlock-input" id="unlockKeyInput" placeholder="XXXX-XXXX" oninput="onUnlockInput()">
-          <button class="unlock-btn" onclick="tryUnlock()">🔓 Activar</button>
-        </div>
-        <div class="unlock-fb" id="unlockFb"></div>
-        <button type="button" class="scan-btn" onclick="qrToggleScanner('keyScanBox','keyScanVideo','keyScanHint','unlockKeyInput', function(){ onUnlockInput(); })">📷 Escanear clave (QR)</button>
-        <div class="scanner-box" id="keyScanBox" style="display:none;">
-          <video id="keyScanVideo" autoplay playsinline muted></video>
-          <div class="scanner-hint" id="keyScanHint">Apunta la cámara al código QR de tu clave…</div>
-          <button type="button" class="scanner-cancel" onclick="qrStopScanner('keyScanBox')">Cancelar escaneo</button>
-        </div>
-      </div>
-      <div id="unlockActive" style="display:none; align-items:center; gap:0.4rem; font-size:0.82rem; color:#166534;">
-        ✅ Funciones activas <span id="unlockActiveDetail"></span>
+<!-- Modal Glosario cruzado -->
+<div class="modal-overlay" id="modalGlosarioX">
+  <div class="modal modal-gx">
+    <div class="gx-head">
+      <h3 id="gxTitle">📖 Glosario</h3>
+      <div style="display:flex;gap:.4rem;">
+        <button class="btn btn-practice btn-sm" id="gxStudy" onclick="estudiarGlosarioX()">🧠 Estudiar</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modalGlosarioX')">✕</button>
       </div>
     </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="qrStopScanner('keyScanBox'); document.getElementById('fpQrBox').style.display='none'; closeModal('modalUnlockExport')">Cancelar</button>
+    <div class="gx-scope" id="gxScope" style="display:none;">
+      <button class="gx-chip on" id="gxScopeAll" onclick="setGxScope('all')">Toda la asignatura</button>
+      <button class="gx-chip" id="gxScopeCoh" onclick="setGxScope('cohorte')">Solo este cohorte</button>
     </div>
+    <div class="gx-tools">
+      <input type="search" id="gxSearch" placeholder="Buscar término o definición…" autocomplete="off" oninput="gxRender(true)">
+      <select id="gxClase" onchange="gxRender(true)"></select>
+      <select id="gxGrupo" onchange="gxRender(true)"></select>
+    </div>
+    <div class="gx-count" id="gxCount"></div>
+    <div class="gx-list" id="gxList"></div>
+  </div>
+</div>
+
+<!-- Modal Tareas de la asignatura -->
+<div class="modal-overlay" id="modalTareas">
+  <div class="modal modal-gx">
+    <div class="gx-head">
+      <h3 id="tkTitle">✅ Tareas</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modalTareas')">✕</button>
+    </div>
+    <div class="gx-scope" id="tkScope" style="display:none;">
+      <button class="gx-chip on" id="tkScopeAll" onclick="setTkScope('all')">Toda la asignatura</button>
+      <button class="gx-chip" id="tkScopeCoh" onclick="setTkScope('cohorte')">Solo este cohorte</button>
+    </div>
+    <div class="gx-scope" id="tkFiltros"></div>
+    <div class="tk-summary" id="tkSummary"></div>
+    <div class="gx-list" id="tkList"></div>
   </div>
 </div>
 
@@ -262,20 +302,6 @@ let viewMode = 'cohortes';         // 'cohortes' | 'classes'
 let editingCohorteId = null;
 let selectedCohorteEmoji = EMOJIS[0];
 let selectedCohorteColor = COLORS[0];
-
-// ── Límites de la versión gratuita (creación + importación cuentan igual) ──
-// Los COHORTES son ilimitados. El límite aplica al TOTAL de clases
-// sumando entre TODOS los cohortes de la asignatura.
-const MAX_CLASSES_PER_SUBJECT = 3;
-const MAX_ITEMS_PER_TYPE = 2; // contenido / glosario / cuestionario, por clase
-
-function itemCountsExceedLimit(data) {
-  if (!data) return false;
-  return ['contenido','glosario','cuestionario'].some(type => {
-    const idx = data[`${type}s_index`];
-    return idx && idx.length > MAX_ITEMS_PER_TYPE;
-  });
-}
 
 if (!subject) {
   document.getElementById('headerSubject').textContent = 'Asignatura no encontrada';
@@ -332,13 +358,15 @@ function getClassBadges(cls) {
 
 function render() {
   if (!subject) return;
+  refreshTareasBtn();
   const showClasses = viewMode === 'classes' && !!currentCohorteId;
   document.getElementById('cohortesList').style.display = showClasses ? 'none' : '';
   document.getElementById('classesList').style.display = showClasses ? '' : 'none';
   document.getElementById('btnBackCohortes').style.display = showClasses ? 'inline-flex' : 'none';
   document.getElementById('btnNewCohorte').style.display = showClasses ? 'none' : 'inline-flex';
-  document.getElementById('btnNewClass').style.display = showClasses ? 'inline-flex' : 'none';
-  document.getElementById('btnImportClass').style.display = showClasses ? 'inline-flex' : 'none';
+  document.getElementById('btnNewClass').style.display = showClasses ? 'flex' : 'none';
+  document.getElementById('btnSyncSrv').style.display = (showClasses && subject && subject.asignaturaId) ? 'flex' : 'none';
+  document.getElementById('btnImportClass').style.display = showClasses ? 'flex' : 'none';
   if (showClasses) {
     const c = subject.cohortes.find(x => x.id === currentCohorteId);
     document.getElementById('viewTitle').textContent = c ? `${c.icon} ${c.name}` : 'Clases';
@@ -368,10 +396,7 @@ function renderCohortes() {
         <div class="class-name">${escH(c.name)}</div>
         <div class="class-badges"><span style="font-size:0.78rem;color:#6b7280;">${count} clase${count !== 1 ? 's' : ''}</span></div>
       </div>
-      <div class="class-actions">
-        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); openEditCohorte('${c.id}')">✏️</button>
-        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); deleteCohorte('${c.id}')">🗑️</button>
-      </div>
+      <button class="kebab-btn" title="Más opciones" aria-label="Más opciones" onclick="openKebab(event, 'cohorte', '${c.id}')">⋮</button>
       <span class="class-arrow" onclick="openCohorte('${c.id}')">›</span>
     `;
     list.appendChild(item);
@@ -385,21 +410,17 @@ function renderClasses() {
   const classes = (subject.classes || []).filter(c => c.cohorteId === currentCohorteId);
   if (!classes.length) { empty.style.display = 'block'; return; }
   empty.style.display = 'none';
-  const color = subject.color || '#4f46e5';
-  classes.forEach((cls, i) => {
+  classes.forEach(cls => {
     const item = document.createElement('div');
     item.className = 'class-card';
     item.innerHTML = `
-      <div class="class-num" style="background:${color};">${i + 1}</div>
       <div class="class-info" onclick="openClass('${cls.id}')">
         <div class="class-name">${escH(cls.name)}</div>
+        ${cls.fecha ? `<div style="font-size:0.78rem;color:#6b7280;margin:2px 0 4px;">📅 ${escH(fmtFecha(cls.fecha))}</div>` : ''}
+        ${clsOrigenesDe(cls).length > 0 && subject.asignaturaId ? `<div style="font-size:0.74rem;color:#6b7280;margin:0 0 4px;">📚 ${clsOrigenesDe(cls).map(escH).join(' + ')}</div>` : ''}
         <div class="class-badges">${getClassBadges(cls)}</div>
       </div>
-      <div class="class-actions">
-        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); exportClass('${cls.id}')">📤</button>
-        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); openEditClass('${cls.id}')">✏️</button>
-        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); deleteClass('${cls.id}')">🗑️</button>
-      </div>
+      <button class="kebab-btn" title="Más opciones" aria-label="Más opciones" onclick="openKebab(event, 'clase', '${cls.id}')">⋮</button>
       <span class="class-arrow" onclick="openClass('${cls.id}')">›</span>
     `;
     list.appendChild(item);
@@ -450,7 +471,6 @@ function saveCohorte() {
     const c = subject.cohortes.find(x => x.id === editingCohorteId);
     c.name = name; c.icon = selectedCohorteEmoji; c.color = selectedCohorteColor;
   } else {
-    // Los cohortes son ilimitados: no hay restricción de clave aquí.
     if (!subject.cohortes) subject.cohortes = [];
     subject.cohortes.push({ id: Date.now().toString(), name, icon: selectedCohorteEmoji, color: selectedCohorteColor });
   }
@@ -511,10 +531,18 @@ function buildClassCohorteSelect(selectedId) {
   // Si solo hay un cohorte no tiene sentido mostrar el selector para elegir
   document.getElementById('classCohorteGroup').style.display = (subject.cohortes || []).length > 1 ? 'block' : 'none';
 }
+function fmtFecha(f) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f || '');
+  if (!m) return f || '';
+  const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `${parseInt(m[3], 10)} ${meses[parseInt(m[2], 10) - 1]} ${m[1]}`;
+}
 function openNewClass() {
   if (!currentCohorteId) { showToast('⚠️ Abre un cohorte primero'); return; }
   editingClassId = null;
   document.getElementById('inputClassName').value = '';
+  document.getElementById('inputClassFecha').value = '';
+  poblarOrigenes('', []);
   document.getElementById('modalClassTitle').textContent = 'Nueva Clase';
   buildClassCohorteSelect(currentCohorteId);
   openModal('modalClass');
@@ -523,6 +551,8 @@ function openEditClass(id) {
   editingClassId = id;
   const cls = subject.classes.find(c => c.id === id);
   document.getElementById('inputClassName').value = cls ? cls.name : '';
+  document.getElementById('inputClassFecha').value = cls ? (cls.fecha || '') : '';
+  poblarOrigenes(cls ? (cls.origen || '') : '', cls ? clsOrigenesDe(cls) : []);
   document.getElementById('modalClassTitle').textContent = 'Editar Clase';
   buildClassCohorteSelect(cls ? cls.cohorteId : currentCohorteId);
   openModal('modalClass');
@@ -531,11 +561,17 @@ function saveClass() {
   const name = document.getElementById('inputClassName').value.trim();
   if (!name) return alert('Escribe un nombre para la clase.');
   const selCohorteId = document.getElementById('selectClassCohorte').value || currentCohorteId;
+  const srv = !!(subject && subject.asignaturaId);
+  // asignatura del servidor: la clase puede tener VARIOS orígenes (casillas); si no, uno solo (lista desplegable)
+  const origenes = srv ? [...document.querySelectorAll('#inputClassOrigenes .cls-or:checked')].map(i => ORI_SRV[Number(i.value)]).filter(Boolean) : [];
+  const origen = srv ? (origenes[0] || '') : document.getElementById('inputClassOrigen').value.trim();
+  const fecha = document.getElementById('inputClassFecha').value || '';
   if (editingClassId) {
     const cls = subject.classes.find(c => c.id === editingClassId);
     if (cls) {
       const movedOut = cls.cohorteId !== selCohorteId;
-      cls.name = name; cls.cohorteId = selCohorteId;
+      cls.name = name; cls.cohorteId = selCohorteId; cls.origen = origen; cls.fecha = fecha;
+      if (srv) cls.origenes = origenes;
       save(); closeModal('modalClass');
       if (movedOut) {
         const destino = subject.cohortes.find(c => c.id === selCohorteId);
@@ -548,14 +584,10 @@ function saveClass() {
   if (!currentCohorteId) { showToast('⚠️ Abre un cohorte primero'); return; }
   const create = () => {
     if (!subject.classes) subject.classes = [];
-    subject.classes.push({ id: Date.now().toString(), name, cohorteId: selCohorteId });
+    subject.classes.push({ id: Date.now().toString(), name, cohorteId: selCohorteId, origen, fecha, ...(srv ? { origenes } : {}) });
     save(); render(); closeModal('modalClass');
   };
-  if ((subject.classes || []).length >= MAX_CLASSES_PER_SUBJECT) {
-    requireUnlock('import', create, `🔒 Límite gratuito: máximo ${MAX_CLASSES_PER_SUBJECT} clases en total (sumando entre todos tus cohortes). Ingresa tu clave de importación/creación para crear más.`);
-  } else {
-    create();
-  }
+  create();
 }
 function deleteClass(id) {
   if (!confirm('¿Eliminar esta clase y todos sus datos?')) return;
@@ -571,444 +603,35 @@ function deleteClass(id) {
   save(); render();
 }
 
-// ════════════════════════════════════════════════════════════════
-// SISTEMA DE CLAVE — dual: app (huella) o navegador (tiempo)
-// Dos claves INDEPENDIENTES (mismo mecanismo, distinta sal):
-//   • Clave de Importación/Creación → crear nuevas clases e importar
-//     archivos .json que superen el límite gratuito.
-//   • Clave de Exportación          → exportar asignaturas/clases.
-// El estado se comparte vía localStorage/sessionStorage entre pantallas.
-// ════════════════════════════════════════════════════════════════
-const _SALT_IMPORT = 'EST2025XZ-IMP';
-const _SALT_EXPORT = 'EST2025XZ-EXP';
-
-// ── Firma oficial (archivos firmados por la oficina central) ──────
-// MISMA clave y algoritmo que en index.html — deben mantenerse sincronizados.
-const _OFFICIAL_SIGN_KEY = 'OFIC-EST2025-SEC-7f3a9b';
-
-function _canonicalize(value) {
-  if (Array.isArray(value))
-    return '[' + value.map(_canonicalize).join(',') + ']';
-  if (value !== null && typeof value === 'object') {
-    const keys = Object.keys(value).sort();
-    return '{' + keys.map(k => JSON.stringify(k) + ':' + _canonicalize(value[k])).join(',') + '}';
-  }
-  return JSON.stringify(value);
-}
-
-async function _hmacSha256(key, message) {
-  const keyData = new TextEncoder().encode(key);
-  const msgData = new TextEncoder().encode(message);
-  if (crypto.subtle) {
-    const km = await crypto.subtle.importKey('raw', keyData,
-      { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-    const sigBuf = await crypto.subtle.sign('HMAC', km, msgData);
-    return Array.from(new Uint8Array(sigBuf))
-      .map(b => b.toString(16).padStart(2,'0')).join('').toUpperCase();
-  } else {
-    let h = 5381;
-    const raw = key + message;
-    for (let i = 0; i < raw.length; i++) h = ((h << 5) + h) ^ raw.charCodeAt(i);
-    return (h >>> 0).toString(16).padStart(8,'0').toUpperCase().padEnd(64,'0');
-  }
-}
-
-async function verifyOfficialSignature(payload) {
-  if (!payload || !payload.official_sig) return false;
-  try {
-    const { official_sig, ...rest } = payload;
-    const canonical = _canonicalize(rest);
-    const expected = await _hmacSha256(_OFFICIAL_SIGN_KEY, canonical);
-    if (crypto.subtle)
-      return official_sig.toUpperCase() === expected;
-    return official_sig.toUpperCase().startsWith(expected.substring(0, 8));
-  } catch(e) { return false; }
-}
-
-// ════════ QR: mostrar huella como QR y leer claves con la cámara ════════
-const _qrScanState = {}; // boxId -> { stream, raf }
-
-function qrRenderText(text, holderId) {
-  const holder = document.getElementById(holderId);
-  if (!holder) return;
-  holder.innerHTML = '';
-  if (typeof QRCode === 'undefined' || !text) { holder.textContent = '⚠️ QR no disponible'; return; }
-  new QRCode(holder, {
-    text: text, width: 170, height: 170,
-    colorDark: '#1a1a2e', colorLight: '#ffffff',
-    correctLevel: QRCode.CorrectLevel.M
-  });
-}
-
-function qrToggleBox(boxId, holderId, text) {
-  const box = document.getElementById(boxId);
-  if (!box) return;
-  const showing = box.style.display !== 'none';
-  box.style.display = showing ? 'none' : 'block';
-  if (!showing) qrRenderText(text, holderId);
-}
-
-async function qrToggleScanner(boxId, videoId, hintId, inputId, onFilled) {
-  const box = document.getElementById(boxId);
-  if (!box) return;
-  if (box.style.display !== 'none') { qrStopScanner(boxId); return; }
-  box.style.display = 'block';
-  const hint = document.getElementById(hintId);
-  if (typeof jsQR === 'undefined') { if (hint) hint.textContent = '⚠️ Lector de QR no disponible'; return; }
-  let stream;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-  } catch (e) {
-    if (hint) hint.textContent = '⚠️ No se pudo acceder a la cámara';
-    return;
-  }
-  const video = document.getElementById(videoId);
-  video.srcObject = stream;
-  await video.play();
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
-  _qrScanState[boxId] = { stream, raf: null };
-  const tick = () => {
-    const st = _qrScanState[boxId];
-    if (!st) return;
-    if (video.readyState === video.HAVE_ENOUGH_DATA) {
-      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const code = jsQR(imgData.data, imgData.width, imgData.height);
-      if (code && code.data) {
-        const val = code.data.trim().toUpperCase();
-        const input = document.getElementById(inputId);
-        if (input) input.value = val;
-        qrStopScanner(boxId);
-        if (typeof onFilled === 'function') onFilled(val);
-        return;
-      }
-    }
-    st.raf = requestAnimationFrame(tick);
-  };
-  _qrScanState[boxId].raf = requestAnimationFrame(tick);
-}
-
-function qrStopScanner(boxId) {
-  const st = _qrScanState[boxId];
-  if (st) {
-    if (st.raf) cancelAnimationFrame(st.raf);
-    if (st.stream) st.stream.getTracks().forEach(t => t.stop());
-    delete _qrScanState[boxId];
-  }
-  const box = document.getElementById(boxId);
-  if (box) box.style.display = 'none';
-}
-
-function isApp() {
-  return !!(window.cordova || window.PhoneGap || window.phonegap ||
-            (typeof window.device !== 'undefined') ||
-            /^file:\/\//.test(location.protocol) === false && window.cordova);
-}
-function isBrowser() { return !isApp(); }
-
-let _deviceFp = null;
-let _unlockedImport = false;
-let _unlockedExport = false;
-let _unlockMode = 'browser';
-let _unlockPurpose = 'export'; // qué clave está pidiendo el modal abierto ahora: 'import' | 'export'
-let _pendingUnlockAction = null;
-
-function isUnlocked(purpose) { return purpose === 'import' ? _unlockedImport : _unlockedExport; }
-
-const PURPOSE_LABEL = {
-  import: { title: '🔒 Clave de importación', locked: '🔒 Clave de importación', default: 'Esta acción requiere una clave de importación/creación.' },
-  export: { title: '🔒 Clave de exportación',  locked: '🔒 Clave de exportación',  default: 'Exportar asignaturas o clases requiere una clave de activación.' }
-};
-
-async function getDeviceFingerprint() {
-  const parts = [
-    navigator.userAgent, navigator.language,
-    screen.width + 'x' + screen.height, screen.colorDepth,
-    Intl.DateTimeFormat().resolvedOptions().timeZone,
-    (navigator.hardwareConcurrency || ''), (navigator.platform || '')
-  ];
-  const raw = parts.join('||');
-  if (crypto.subtle) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
-    const hex = Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
-    return hex.substring(0,48).toUpperCase().match(/.{1,8}/g).join('-');
-  } else {
-    let h = 0;
-    for (let i = 0; i < raw.length; i++) { h = (Math.imul(31, h) + raw.charCodeAt(i)) | 0; }
-    const hex = (h >>> 0).toString(16).padStart(8,'0').toUpperCase();
-    return hex.match(/.{1,2}/g).join('').padEnd(48,'0').match(/.{1,8}/g).join('-');
-  }
-}
-
-async function computeDeviceKey(fp, salt) {
-  const base = fp.replace(/-/g,'').substring(0,16) + salt;
-  if (crypto.subtle) {
-    const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(salt),
-      {name:'HMAC',hash:'SHA-256'}, false, ['sign']);
-    const sig = await crypto.subtle.sign('HMAC', km, new TextEncoder().encode(fp.replace(/-/g,'').substring(0,16)));
-    const hex = Array.from(new Uint8Array(sig)).map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
-    return hex.substring(0,4)+'-'+hex.substring(4,8);
-  } else {
-    let h = 0;
-    for (let i=0; i<base.length; i++) { h = (Math.imul(31,h)+base.charCodeAt(i))|0; }
-    const hex = (h>>>0).toString(16).padStart(8,'0').toUpperCase();
-    return hex.substring(0,4)+'-'+hex.substring(4,8);
-  }
-}
-
-function currentTimeBlock() {
-  const n = new Date();
-  const Y = n.getFullYear();
-  const M = String(n.getMonth()+1).padStart(2,'0');
-  const D = String(n.getDate()).padStart(2,'0');
-  const H = String(n.getHours()).padStart(2,'0');
-  const B = String(Math.floor(n.getMinutes()/5)).padStart(2,'0');
-  return `${Y}${M}${D}${H}${B}`;
-}
-
-function simpleHash(str) {
-  let h = 5381;
-  for (let i=0; i<str.length; i++) h = ((h<<5)+h) ^ str.charCodeAt(i);
-  return (h>>>0).toString(16).padStart(8,'0').toUpperCase();
-}
-
-function computeTimeKey(block, salt) {
-  const raw = salt + block;
-  const hex = simpleHash(raw);
-  return hex.substring(0,4)+'-'+hex.substring(4,8);
-}
-
-function validTimeKeys(salt) {
-  const now = currentTimeBlock();
-  const prev = (() => {
-    const n = new Date(Date.now() - 5*60*1000);
-    const Y=n.getFullYear(), M=String(n.getMonth()+1).padStart(2,'0'),
-          D=String(n.getDate()).padStart(2,'0'), H=String(n.getHours()).padStart(2,'0'),
-          B=String(Math.floor(n.getMinutes()/5)).padStart(2,'0');
-    return `${Y}${M}${D}${H}${B}`;
-  })();
-  return [computeTimeKey(now, salt), computeTimeKey(prev, salt)];
-}
-
-function applyUnlockState() {
-  const bar = document.getElementById('unlockBar');
-  if (!bar) return;
-  const unlocked = isUnlocked(_unlockPurpose);
-  const titleEl = document.getElementById('unlockModalTitle');
-  if (titleEl) titleEl.textContent = PURPOSE_LABEL[_unlockPurpose].title;
-  if (unlocked) {
-    bar.classList.add('unlocked');
-    document.getElementById('unlockBarTitle').textContent = '✅ Funciones activas';
-    document.getElementById('unlockInputArea').style.display = 'none';
-    document.getElementById('modeApp').style.display = 'none';
-    document.getElementById('modeBrowser').style.display = 'none';
-    const act = document.getElementById('unlockActive');
-    act.style.display = 'flex';
-    document.getElementById('unlockActiveDetail').textContent =
-      'en este navegador/dispositivo';
-  } else {
-    bar.classList.remove('unlocked');
-    document.getElementById('unlockBarTitle').textContent = PURPOSE_LABEL[_unlockPurpose].locked;
-    document.getElementById('unlockInputArea').style.display = 'block';
-    document.getElementById('unlockActive').style.display = 'none';
-    if (_unlockMode === 'app') {
-      document.getElementById('modeApp').style.display = 'block';
-      document.getElementById('modeBrowser').style.display = 'none';
-    } else {
-      document.getElementById('modeApp').style.display = 'none';
-      document.getElementById('modeBrowser').style.display = 'block';
-    }
-  }
-}
-
-async function initDevUnlock() {
-  _unlockMode = isApp() ? 'app' : 'browser';
-  if (_unlockMode === 'app') {
-    _deviceFp = await getDeviceFingerprint();
-    const el = document.getElementById('devCodeDisplay');
-    if (el) el.textContent = _deviceFp;
-    const fpBox = document.getElementById('fpQrBox');
-    if (fpBox && fpBox.style.display !== 'none') qrRenderText(_deviceFp, 'fpQrCanvas');
-  }
-  // Bóveda de claves: campo vacío hasta que se ingresa la clave correcta;
-  // una vez correcta, queda "ocupado" con 'true' y ya no se vuelve a pedir,
-  // igual en modo app o navegador, y sin depender de la huella del
-  // dispositivo (que puede variar) — así sobrevive a actualizaciones de la app.
-  if (localStorage.getItem('study_devkey_unlock_import') === 'true') _unlockedImport = true;
-  if (localStorage.getItem('study_devkey_unlock_export') === 'true') _unlockedExport = true;
-  // Compatibilidad hacia atras con el formato antiguo (sessionStorage).
-  if (!_unlockedImport && sessionStorage.getItem('study_session_unlock_import') === 'true') {
-    _unlockedImport = true;
-    localStorage.setItem('study_devkey_unlock_import', 'true');
-    sessionStorage.removeItem('study_session_unlock_import');
-  }
-  if (!_unlockedExport && sessionStorage.getItem('study_session_unlock_export') === 'true') {
-    _unlockedExport = true;
-    localStorage.setItem('study_devkey_unlock_export', 'true');
-    sessionStorage.removeItem('study_session_unlock_export');
-  }
-  applyUnlockState();
-}
-
-function copyDevCode() {
-  if (!_deviceFp) { showToast('⚠️ Código aún calculando'); return; }
-  const fallback = () => {
-    const ta = document.createElement('textarea');
-    ta.value = _deviceFp; ta.style.cssText='position:fixed;opacity:0';
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); showToast('📋 Código copiado'); } catch {}
-    document.body.removeChild(ta);
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText)
-    navigator.clipboard.writeText(_deviceFp).then(()=>showToast('📋 Código copiado')).catch(fallback);
-  else fallback();
-}
-
-function onUnlockInput() {
-  const inp = document.getElementById('unlockKeyInput');
-  const fb  = document.getElementById('unlockFb');
-  const val = inp.value.trim().toUpperCase();
-  if (!val) { inp.className='unlock-input'; fb.textContent=''; return; }
-  const fmt = /^[A-F0-9]{4}-[A-F0-9]{4}$/;
-  if (fmt.test(val)) {
-    inp.className='unlock-input ok'; fb.textContent=''; fb.className='unlock-fb';
-  } else {
-    inp.className='unlock-input err';
-    fb.textContent='Formato: XXXX-XXXX'; fb.className='unlock-fb err';
-  }
-}
-
-async function tryUnlock() {
-  const entered = (document.getElementById('unlockKeyInput').value||'').trim().toUpperCase();
-  if (!entered) { showToast('⚠️ Ingresa la clave'); return; }
-
-  const salt = _unlockPurpose === 'import' ? _SALT_IMPORT : _SALT_EXPORT;
-  let valid = false;
-  if (_unlockMode === 'app') {
-    if (!_deviceFp) { showToast('⚠️ Código de dispositivo no listo'); return; }
-    const expected = await computeDeviceKey(_deviceFp, salt);
-    valid = (entered === expected);
-    if (valid) localStorage.setItem(_unlockPurpose === 'import' ? 'study_devkey_unlock_import' : 'study_devkey_unlock_export', 'true');
-  } else {
-    const keys = validTimeKeys(salt);
-    valid = keys.includes(entered);
-    if (valid) localStorage.setItem(_unlockPurpose === 'import' ? 'study_devkey_unlock_import' : 'study_devkey_unlock_export', 'true');
-  }
-
-  if (valid) {
-    if (_unlockPurpose === 'import') _unlockedImport = true; else _unlockedExport = true;
-    applyUnlockState();
-    showToast('✅ Funciones desbloqueadas');
-    closeModal('modalUnlockExport');
-    if (_pendingUnlockAction) { const fn = _pendingUnlockAction; _pendingUnlockAction = null; fn(); }
-  } else {
-    const inp = document.getElementById('unlockKeyInput');
-    const fb  = document.getElementById('unlockFb');
-    inp.className='unlock-input err';
-    fb.textContent='❌ Clave incorrecta'; fb.className='unlock-fb err';
-    showToast('❌ Clave incorrecta');
-  }
-}
-
-// Punto de entrada: exige clave activa del tipo `purpose` ('import' | 'export') antes de ejecutar `action`.
-async function requireUnlock(purpose, action, reason) {
-  _unlockPurpose = purpose === 'import' ? 'import' : 'export';
-  await initDevUnlock(); // refresca estado (puede haberse desbloqueado en otra pantalla)
-  if (isUnlocked(_unlockPurpose)) { action(); return; }
-  _pendingUnlockAction = action;
-  const reasonEl = document.getElementById('unlockReasonText');
-  if (reasonEl) reasonEl.textContent = reason || PURPOSE_LABEL[_unlockPurpose].default;
-  const inp = document.getElementById('unlockKeyInput');
-  inp.value = ''; inp.className = 'unlock-input';
-  document.getElementById('unlockFb').textContent = '';
-  openModal('modalUnlockExport');
-}
-// ════════════════════════════════════════════════════════════════
 
 // ── Export ────────────────────────────────────────────────────────
-function exportSubject() {
-  requireUnlock('export', () => {
-    if (!subject) return;
-    const payload = buildExportPayload([subject], 'subject');
+async function exportSubject() {
+  if (!subject) return;
+  showToast('⏳ Preparando exportación completa…');
+  try {
+    const payload = await STUDY.buildExport(subject, 'subject');
     const filename = `asignatura_${slugify(subject.name)}.json`;
     STUDY.shareFile(payload, filename, {
       message: `📚 Asignatura "${subject.name}" — Sistema de Estudio`,
       subject: filename,
       onFallback: () => showToast(`📤 "${subject.name}" exportada completa`)
     });
-  });
+  } catch (err) { console.warn('exportSubject', err); showToast('❌ No se pudo exportar la asignatura'); }
 }
 
-function exportClass(classId) {
-  requireUnlock('export', () => {
-    const cls = subject.classes.find(c => c.id === classId);
-    if (!cls) return;
-    const sExp = { id: subject.id, name: subject.name, icon: subject.icon, color: subject.color, classes: [] };
-    const prefix = `study_${subjectId}_${classId}`;
-    const clsExp = { id: cls.id, name: cls.name, data: {} };
-    ['glosario','cuestionario','tematizacion'].forEach(t => {
-      const raw = localStorage.getItem(`${prefix}_${t}`);
-      if (raw) { try { clsExp.data[t] = JSON.parse(raw); } catch {} }
-    });
-    // Multi-item: Contenido (mismo formato que tematizacion.html)
-    ['contenido','glosario','cuestionario'].forEach(type => {
-      const idxRaw = localStorage.getItem(`${prefix}_${type}s_index`);
-      if (!idxRaw) return;
-      try {
-        const idx = JSON.parse(idxRaw);
-        if (!idx.length) return;
-        clsExp.data[`${type}s_index`] = idx;
-        clsExp.data[`${type}_items`] = {};
-        idx.forEach(item => {
-          const d = localStorage.getItem(`${prefix}_${type}_${item.id}`);
-          if (d) { try { clsExp.data[`${type}_items`][item.id] = JSON.parse(d); } catch {} }
-        });
-      } catch {}
-    });
-    sExp.classes.push(clsExp);
-    const payload = { version: 1, type: 'study_export', scope: 'class', exportedAt: new Date().toISOString(), subjects: [sExp] };
+async function exportClass(classId) {
+  const cls = subject.classes.find(c => c.id === classId);
+  if (!cls) return;
+  showToast('⏳ Preparando exportación completa…');
+  try {
+    const payload = await STUDY.buildExport(subject, 'class', classId);
     const filename = `clase_${slugify(cls.name)}.json`;
     STUDY.shareFile(payload, filename, {
       message: `🗂️ Clase "${cls.name}" (${subject.name}) — Sistema de Estudio`,
       subject: filename,
       onFallback: () => showToast(`📤 "${cls.name}" exportada`)
     });
-  });
-}
-
-function buildExportPayload(subjectList, scope) {
-  const payload = { version: 1, type: 'study_export', scope: scope || 'subject', exportedAt: new Date().toISOString(), subjects: [] };
-  subjectList.forEach(s => {
-    const sExp = { id: s.id, name: s.name, icon: s.icon, color: s.color, classes: [] };
-    (s.classes || []).forEach(cls => {
-      const prefix = `study_${s.id}_${cls.id}`;
-      const clsExp = { id: cls.id, name: cls.name, data: {} };
-      ['glosario','cuestionario','tematizacion'].forEach(t => {
-        const raw = localStorage.getItem(`${prefix}_${t}`);
-        if (raw) { try { clsExp.data[t] = JSON.parse(raw); } catch {} }
-      });
-      // Multi-item: Contenido, Glosario, Cuestionario (mismo formato que tematizacion.html)
-      ['contenido','glosario','cuestionario'].forEach(type => {
-        const idxRaw = localStorage.getItem(`${prefix}_${type}s_index`);
-        if (!idxRaw) return;
-        try {
-          const idx = JSON.parse(idxRaw);
-          if (!idx.length) return;
-          clsExp.data[`${type}s_index`] = idx;
-          clsExp.data[`${type}_items`] = {};
-          idx.forEach(item => {
-            const d = localStorage.getItem(`${prefix}_${type}_${item.id}`);
-            if (d) { try { clsExp.data[`${type}_items`][item.id] = JSON.parse(d); } catch {} }
-          });
-        } catch {}
-      });
-      sExp.classes.push(clsExp);
-    });
-    payload.subjects.push(sExp);
-  });
-  return payload;
+  } catch (err) { console.warn('exportClass', err); showToast('❌ No se pudo exportar la clase'); }
 }
 
 // ── Import ────────────────────────────────────────────────────────
@@ -1024,25 +647,7 @@ function importClassFromFile(event) {
         return alert('Archivo inválido: no es un export de estudio.');
       }
 
-      // ── Verificar firma oficial ──────────────────────────────────
-      const isOfficial = await verifyOfficialSignature(payload);
-      if (isOfficial) {
-        // Con firma oficial válida → sin restricciones, importar directo
-        doImportClasses(payload);
-        event.target.value = '';
-        return;
-      }
-
-      await initDevUnlock();
-      const incomingClasses = payload.subjects.flatMap(s => s.classes || []);
-      const wouldExceedClasses = (subject.classes || []).length + incomingClasses.length > MAX_CLASSES_PER_SUBJECT;
-      const itemsTooMany = incomingClasses.some(cls => itemCountsExceedLimit(cls.data));
-      if (!_unlockedImport && (wouldExceedClasses || itemsTooMany)) {
-        requireUnlock('import', () => doImportClasses(payload),
-          `🔒 Esta importación supera el límite gratuito (máx. ${MAX_CLASSES_PER_SUBJECT} clases en total y ${MAX_ITEMS_PER_TYPE} ítems por sección). Ingresa tu clave de importación/creación para continuar.`);
-      } else {
-        doImportClasses(payload);
-      }
+      doImportClasses(payload);
     } catch (err) {
       alert('Error al leer el archivo: ' + err.message);
     }
@@ -1051,38 +656,23 @@ function importClassFromFile(event) {
   reader.readAsText(file);
 }
 
-function doImportClasses(payload) {
+async function doImportClasses(payload) {
   if (!currentCohorteId) { showToast('⚠️ Abre un cohorte primero para importar'); return; }
-  let imported = 0;
-  payload.subjects.forEach(s => {
-    (s.classes || []).forEach(cls => {
-      // Generar nuevo id para evitar colisiones
+  let imported = 0, failed = 0, pdfs = 0;
+  for (const s of payload.subjects) {
+    for (const cls of (s.classes || [])) {
+      // Nuevo id para evitar colisiones; los datos se restauran bajo el nuevo prefijo
       const newId = Date.now().toString() + Math.random().toString(36).slice(2,6);
-      const newCls = { id: newId, name: cls.name, cohorteId: currentCohorteId };
       if (!subject.classes) subject.classes = [];
-      subject.classes.push(newCls);
-
-      // Restaurar datos en localStorage con nuevo prefijo
-      const prefix = `study_${subjectId}_${newId}`;
-      const data = cls.data || {};
-      ['glosario','cuestionario','tematizacion'].forEach(t => {
-        if (data[t] !== undefined) localStorage.setItem(`${prefix}_${t}`, JSON.stringify(data[t]));
-      });
-      // Multi-item: Contenido, Glosario, Cuestionario
-      ['contenido','glosario','cuestionario'].forEach(type => {
-        const idxKey = `${type}s_index`, itemsKey = `${type}_items`;
-        if (data[idxKey]) {
-          localStorage.setItem(`${prefix}_${idxKey}`, JSON.stringify(data[idxKey]));
-          Object.entries(data[itemsKey] || {}).forEach(([itemId, val]) => {
-            localStorage.setItem(`${prefix}_${type}_${itemId}`, JSON.stringify(val));
-          });
-        }
-      });
+      subject.classes.push({ id: newId, name: cls.name, cohorteId: currentCohorteId, origen: cls.origen || '', fecha: cls.fecha || '',
+        ...(Array.isArray(cls.origenes) && cls.origenes.length ? { origenes: [...cls.origenes] } : {}), ...(cls.claseId ? { claseId: cls.claseId } : {}) });
+      const r = await STUDY.restoreClassData(subjectId, newId, cls);
+      failed += r.failed; pdfs += r.pdfs;
       imported++;
-    });
-  });
+    }
+  }
   save(); render();
-  showToast(`📥 ${imported} clase${imported !== 1 ? 's' : ''} importada${imported !== 1 ? 's' : ''} correctamente`);
+  showToast(`📥 ${imported} clase${imported !== 1 ? 's' : ''} importada${imported !== 1 ? 's' : ''} correctamente` + (pdfs ? ` · ${pdfs} PDF` : '') + (failed ? ` · ⚠️ ${failed} dato(s) no cupieron` : ''));
 }
 
 function downloadJSON(data, filename) {
@@ -1096,7 +686,224 @@ function downloadJSON(data, filename) {
 function slugify(str) { return str.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,''); }
 
 // ── Helpers ───────────────────────────────────────────────────────
+
+/* ── Participante (solo REFERENCIA): el código permite LEER el glosario (contextos, orígenes y definiciones). No modifica nada. ── */
+const GAPI = 'https://glosario-api.daniel-albarracin300.workers.dev';
+let G_TOKEN = '', G_USER = null, G_COD = '';
+try { G_COD = localStorage.getItem('glosario_codigo') || ''; G_TOKEN = localStorage.getItem('glosario_token') || ''; G_USER = JSON.parse(localStorage.getItem('glosario_user') || 'null'); } catch (e) {}
+function gGuardar() {
+  try {
+    G_COD ? localStorage.setItem('glosario_codigo', G_COD) : localStorage.removeItem('glosario_codigo');
+    if (G_TOKEN) { localStorage.setItem('glosario_token', G_TOKEN); localStorage.setItem('glosario_user', JSON.stringify(G_USER)); }
+    else { localStorage.removeItem('glosario_token'); localStorage.removeItem('glosario_user'); }
+  } catch (e) {}
+}
+const gNk = x => String(x == null ? '' : x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const gHaySesion = () => !!(G_TOKEN || G_COD);
+/* Clave de la API: viene de config.local.js (solo en tu computador, NO se sube a GitHub). Si el Worker usa otro nombre de cabecera, cambia solo GKEY_HEADER. */
+const GKEY_HEADER = 'X-API-Key';
+const gKey = () => { const k = window.APP_CONFIG && window.APP_CONFIG.API_KEY; return (k && k !== 'PEGA_AQUI_TU_CLAVE') ? String(k) : ''; };
+function gHeaders(extra) { const h = Object.assign({}, extra || {}), k = gKey(); if (k) h[GKEY_HEADER] = k; return h; }
+const gSinClave = () => new Error('Falta la clave de la API: revisa que config.local.js esté junto a esta página y tenga tu clave.');
+async function gLoginPost(codigo) {
+  let r, j;
+  if (!gKey()) throw gSinClave();
+  try { r = await fetch(GAPI + '/auth/login', { method: 'POST', headers: gHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ codigo }) }); j = await r.json().catch(() => ({})); }
+  catch (e) { throw new Error('No se pudo conectar con el servidor.'); }
+  if (r.ok) { G_TOKEN = j.token; G_USER = j.usuario; G_COD = codigo; gGuardar(); return true; }
+  if (r.status === 401) return false;
+  throw new Error(j.error || 'Error ' + r.status);
+}
+async function gApi(path, reintento = true) {
+  if (!gKey()) throw gSinClave();
+  const tok = G_TOKEN, h = gHeaders(); if (tok) h.Authorization = 'Bearer ' + tok;
+  let r; try { r = await fetch(GAPI + path, { headers: h }); } catch (e) { throw new Error('No se pudo conectar con el servidor.'); }
+  const d = await r.json().catch(() => null);
+  if (r.status === 401) {
+    if (tok === G_TOKEN) { G_TOKEN = ''; G_USER = null; gGuardar(); }
+    if (reintento && G_COD && await gLoginPost(G_COD).catch(() => false)) return gApi(path, false);
+    throw Object.assign(new Error('auth'), { status: 401 });
+  }
+  if (!r.ok) throw new Error((d && d.error) || 'Error ' + r.status);
+  return d;
+}
+
+/* Origen de la clase = uno de los orígenes de las definiciones de la carpeta (contexto) de la asignatura. No se inventa. */
+/* Orígenes de una clase: la lista `origenes` (varios) o, si no existe, el único `origen` de antes. */
+function clsOrigenesDe(c) {
+  const l = (c && Array.isArray(c.origenes) ? c.origenes : []).map(o => String(o == null ? '' : o).trim()).filter(Boolean);
+  if (!l.length && c && c.origen) l.push(String(c.origen).trim());
+  return [...new Map(l.map(o => [gNk(o), o])).values()];
+}
+
+/* Asignatura DEL SERVIDOR: la clase puede tener varios orígenes. Se ofrecen (con casillas) los orígenes de las clases
+   de esa asignatura en el servidor, más los que la clase ya tenga. */
+let ORI_SRV = [];
+async function poblarOrigenesSrv(marcados) {
+  const box = document.getElementById('inputClassOrigenes'), hint = document.getElementById('origenHint');
+  const KC = 'study_origenes_asig_' + subject.asignaturaId;
+  let lista = null, aviso = '';
+  box.innerHTML = 'Cargando orígenes…';
+  if (gHaySesion()) {
+    try {
+      const d = await gApi('/asignaturas/' + subject.asignaturaId), set = new Map();
+      (d.clases || []).forEach(k => (k.origenes || []).forEach(o => { o = String(o || '').trim(); if (o && !set.has(gNk(o))) set.set(gNk(o), o); }));
+      lista = [...set.values()];
+      try { localStorage.setItem(KC, JSON.stringify(lista)); } catch (e) {}
+    } catch (e) { aviso = e.status === 401 ? 'Tu código ya no es válido: vuelve a ingresarlo en la pantalla de asignaturas (🔑 Participante).' : 'No se pudo consultar el servidor; se muestra la última lista guardada.'; }
+  } else aviso = 'Ingresa tu código en la pantalla de asignaturas (🔑 Participante) para ver los orígenes.';
+  if (!lista) { try { lista = JSON.parse(localStorage.getItem(KC) || 'null'); } catch (e) {} }
+  lista = (lista || []).slice();
+  (marcados || []).forEach(o => { if (!lista.some(n => gNk(n) === gNk(o))) lista.push(o); });
+  lista.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+  ORI_SRV = lista;
+  const sel = new Set((marcados || []).map(gNk));
+  box.innerHTML = lista.length
+    ? lista.map((o, i) => `<label style="display:flex;align-items:center;gap:0.5rem;padding:0.25rem 0;font-size:0.85rem;cursor:pointer;"><input type="checkbox" class="cls-or" value="${i}" style="width:auto" ${sel.has(gNk(o)) ? 'checked' : ''}><span>${escH(o)}</span></label>`).join('')
+    : '<span style="font-size:0.82rem;color:#9ca3af">Esta asignatura aún no tiene orígenes en el servidor.</span>';
+  hint.textContent = aviso || 'Marca todos los orígenes de esta clase (puede tener varios). Al leer el contenido se mostrará lo relacionado con cualquiera de ellos.';
+}
+
+/* Trae del servidor las clases de la asignatura (nombre, fecha y todos sus orígenes): agrega las nuevas y actualiza las ya traídas. */
+async function sincronizarClasesSrv() {
+  if (!subject || !subject.asignaturaId) return;
+  if (!currentCohorteId) { showToast('⚠️ Abre un cohorte primero'); return; }
+  if (!gHaySesion()) { showToast('⚠️ Ingresa tu código en la pantalla de asignaturas (🔑 Participante)'); return; }
+  showToast('⏳ Consultando el servidor…');
+  try {
+    const d = await gApi('/asignaturas/' + subject.asignaturaId);
+    if (!subject.classes) subject.classes = [];
+    let nuevas = 0, actualizadas = 0;
+    const base = Date.now();
+    (d.clases || []).forEach((k, i) => {
+      const ori = Array.isArray(k.origenes) ? k.origenes : [], fecha = k.fecha || '';
+      const ex = subject.classes.find(c => c.claseId === k.id);
+      if (ex) {
+        const cambio = ex.name !== k.nombre || (ex.fecha || '') !== fecha || JSON.stringify(ex.origenes || []) !== JSON.stringify(ori);
+        ex.name = k.nombre; ex.fecha = fecha; ex.origenes = [...ori]; ex.origen = ori[0] || '';
+        if (cambio) actualizadas++;
+      } else {
+        subject.classes.push({ id: String(base + i), name: k.nombre, cohorteId: currentCohorteId, fecha, origenes: [...ori], origen: ori[0] || '', claseId: k.id });
+        nuevas++;
+      }
+    });
+    if (nuevas || actualizadas) { save(); render(); }
+    showToast(nuevas || actualizadas ? `✅ ${nuevas} clase${nuevas === 1 ? '' : 's'} nueva${nuevas === 1 ? '' : 's'} · ${actualizadas} actualizada${actualizadas === 1 ? '' : 's'}` : 'Ya estás al día con el servidor');
+  } catch (e) {
+    showToast(e.status === 401 ? '⚠️ Tu código ya no es válido: vuelve a ingresarlo (🔑 Participante)' : '⚠️ ' + e.message);
+  }
+}
+
+async function poblarOrigenes(actual, marcados) {
+  const sel = document.getElementById('inputClassOrigen'), hint = document.getElementById('origenHint');
+  const srv = !!(subject && subject.asignaturaId);
+  sel.style.display = srv ? 'none' : '';
+  document.getElementById('inputClassOrigenes').style.display = srv ? 'block' : 'none';
+  if (srv) { document.getElementById('inputClassOrigen').parentNode.querySelector('label').firstChild.textContent = 'Orígenes de la clase '; return poblarOrigenesSrv(marcados || []); }
+  document.getElementById('inputClassOrigen').parentNode.querySelector('label').firstChild.textContent = 'Origen de las definiciones ';
+  const ctx = subject && subject.contexto ? String(subject.contexto) : '';
+  const KC = 'study_origenes_' + gNk(ctx);
+  if (!ctx) {
+    sel.innerHTML = '<option value="">(Sin origen)</option>' + (actual ? `<option value="${escH(actual)}">${escH(actual)}</option>` : '');
+    sel.value = actual || ''; sel.disabled = true;
+    hint.textContent = 'Primero define el contexto de la asignatura (en la pantalla de asignaturas) para ver sus orígenes.';
+    return;
+  }
+  let lista = null, aviso = '';
+  if (gHaySesion()) {
+    sel.innerHTML = '<option value="">Cargando orígenes…</option>'; sel.disabled = true;
+    try {
+      const set = new Map(), PAG = 300;
+      for (let off = 0; ; off += PAG) {
+        const r = await gApi('/terminos?con_definiciones=1&limit=' + PAG + '&offset=' + off), ts = r.terminos || [];
+        for (const t of ts) if (gNk(t.carpeta) === gNk(ctx)) for (const d of (t.definiciones || [])) { const o = String(d.origen || '').trim(); if (o && !set.has(gNk(o))) set.set(gNk(o), o); }
+        if (ts.length < PAG) break;
+      }
+      lista = [...set.values()];
+      try { localStorage.setItem(KC, JSON.stringify(lista)); } catch (e) {}
+    } catch (e) { aviso = e.status === 401 ? 'Tu código ya no es válido: vuelve a ingresarlo en la pantalla de asignaturas (🔑 Participante).' : 'No se pudo consultar el glosario; se muestra la última lista guardada.'; }
+  } else aviso = 'Ingresa tu código en la pantalla de asignaturas (🔑 Participante) para ver los orígenes.';
+  if (!lista) { try { lista = JSON.parse(localStorage.getItem(KC) || 'null'); } catch (e) {} }
+  lista = (lista || []).slice().sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+  if (actual && !lista.some(n => gNk(n) === gNk(actual))) lista.unshift(actual);
+  sel.innerHTML = '<option value="">(Sin origen)</option>' + lista.map(n => `<option value="${escH(n)}">${escH(n)}</option>`).join('');
+  sel.value = actual && lista.find(n => gNk(n) === gNk(actual)) || '';
+  sel.disabled = false;
+  hint.textContent = aviso || (lista.length ? `Orígenes de las definiciones del contexto «${ctx}». Al leer el contenido se mostrarán las de este origen.` : `El contexto «${ctx}» aún no tiene definiciones con origen.`);
+}
+
+// ── Menú de 3 puntos (acciones de cada contenedor) ──
+let kebabEl = null, kebabBtn = null;
+function closeKebab() {
+  if (kebabEl) { kebabEl.remove(); kebabEl = null; }
+  if (kebabBtn) { kebabBtn.classList.remove('open'); kebabBtn = null; }
+}
+function openKebab(ev, tipo, id) {
+  ev.stopPropagation();
+  const btn = ev.currentTarget, mismo = kebabBtn === btn;
+  closeKebab();
+  if (mismo) return;
+  const m = document.createElement('div');
+  m.className = 'kebab-menu';
+  kebabItems(tipo, id).forEach(it => {
+    const b = document.createElement('button');
+    b.className = 'kebab-item' + (it.danger ? ' danger' : '');
+    b.textContent = it.label;
+    b.onclick = e => { e.stopPropagation(); closeKebab(); it.fn(); };
+    m.appendChild(b);
+  });
+  document.body.appendChild(m);
+  const r = btn.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+  const left = Math.min(Math.max(8, r.right - mw), window.innerWidth - mw - 8);
+  let top = r.bottom + 4;
+  if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 4);
+  m.style.left = left + 'px'; m.style.top = top + 'px';
+  btn.classList.add('open'); kebabEl = m; kebabBtn = btn;
+}
+document.addEventListener('click', closeKebab);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeKebab(); });
+window.addEventListener('scroll', closeKebab, true);
+window.addEventListener('resize', closeKebab);
+
+function kebabItems(tipo, id) {
+  if (tipo === 'cohorte') return [
+    { label: '✏️ Editar', fn: () => openEditCohorte(id) },
+    { label: '🗑️ Eliminar', danger: true, fn: () => deleteCohorte(id) }
+  ];
+  return [
+    { label: '📤 Exportar', fn: () => exportClass(id) },
+    { label: '✏️ Editar', fn: () => openEditClass(id) },
+    { label: '🗑️ Eliminar', danger: true, fn: () => deleteClass(id) }
+  ];
+}
+
 function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function toggleHdrOpts() {
+  const m = document.getElementById('hdrOpts'), b = document.getElementById('btnToggleOpts');
+  const abrir = m.style.display === 'none';
+  m.style.display = abrir ? 'flex' : 'none';
+  b.classList.toggle('on', abrir);
+  b.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+  if (abrir) {
+    const r = b.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+    const left = Math.min(Math.max(8, r.right - mw), window.innerWidth - mw - 8);
+    let top = r.bottom + 4;
+    if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 4);
+    m.style.left = left + 'px'; m.style.top = top + 'px';
+  }
+}
+function closeHdrOpts() {
+  const m = document.getElementById('hdrOpts'); if (!m || m.style.display === 'none') return;
+  m.style.display = 'none';
+  const b = document.getElementById('btnToggleOpts'); b.classList.remove('on'); b.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', e => {
+  const b = document.getElementById('btnToggleOpts');
+  if (b && b.contains(e.target)) return;   // lo maneja toggleHdrOpts
+  closeHdrOpts();                           // clic fuera o en una opción
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHdrOpts(); });
+window.addEventListener('resize', closeHdrOpts);
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 function showToast(msg) {
   const t = document.getElementById('toast');
@@ -1105,6 +912,265 @@ function showToast(msg) {
 }
 function escH(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+
+// ── Tareas de la asignatura ──────────────────────────────────────────
+// Viven en las «Notas» de cada clase (tematizacion.html):
+//   study_{s}_{c}_notas_index → [{id,name}]   ·   study_{s}_{c}_nota_{id} → { notas:[{ kind:'tarea', limite, hecha, texto|foto }] }
+let tkFiltro = 'pendientes', tkScope = 'all';
+function tareaDias(limite) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(limite || ''); if (!m) return null;
+  const d = new Date(+m[1], +m[2] - 1, +m[3]), t = new Date(); t.setHours(0, 0, 0, 0);
+  return Math.round((d - t) / 86400000);
+}
+function tareaFecha(limite) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(limite || ''); if (!m) return '';
+  return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+function tareaBadge(e) {
+  const n = tareaDias(e.limite), f = tareaFecha(e.limite);
+  if (e.hecha) return `<span class="t-badge done">✅ Entregada${f ? ' · ' + f : ''}</span>`;
+  let cls = 'tarea', txt = f ? `Entrega: ${f}` : 'Sin fecha';
+  if (n !== null) {
+    if (n < 0) { cls = 'late'; txt = `Vencida hace ${-n} día${n === -1 ? '' : 's'} · ${f}`; }
+    else if (n === 0) { cls = 'soon'; txt = `Entrega hoy · ${f}`; }
+    else if (n === 1) { cls = 'soon'; txt = `Entrega mañana · ${f}`; }
+  }
+  return `<span class="t-badge ${cls}">📅 ${txt}</span>`;
+}
+function tareasRecolectar() {
+  const out = [];
+  ((subject && subject.classes) || []).forEach(c => {
+    const prefix = `study_${subjectId}_${c.id}`;
+    let idx = []; try { idx = JSON.parse(localStorage.getItem(`${prefix}_notas_index`) || '[]'); } catch (e) {}
+    (idx || []).forEach(g => {
+      let d = null; try { d = JSON.parse(localStorage.getItem(`${prefix}_nota_${g.id}`) || 'null'); } catch (e) {}
+      ((d && d.notas) || []).forEach((e, i) => { if (e && e.kind === 'tarea') out.push({ c, gid: g.id, i, e }); });
+    });
+  });
+  return out;
+}
+// Fotos de tareas: las guarda la clase en IndexedDB ('study_notas_fotos' / 'fotos', clave «study_{s}_{c}|{grupo}|{foto}»)
+const tfUrls = {};
+function tfLeer(key) {
+  return new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error('sin IndexedDB'));
+    const r = indexedDB.open('study_notas_fotos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('fotos');
+    r.onerror = () => rej(r.error);
+    r.onsuccess = () => {
+      const db = r.result;
+      try {
+        const rq = db.transaction('fotos', 'readonly').objectStore('fotos').get(key);
+        rq.onsuccess = () => { db.close(); res(rq.result); };
+        rq.onerror = () => { db.close(); rej(rq.error); };
+      } catch (e) { db.close(); rej(e); }
+    };
+  });
+}
+// Despliega / pliega la foto dentro de la fila; se carga solo la primera vez que se abre
+async function tfAlternar(row, btn, key) {
+  const box = row.querySelector('.tf-box'); if (!box) return;
+  const abrir = box.hidden;
+  box.hidden = !abrir;
+  btn.textContent = abrir ? '📷 Foto ▾' : '📷 Foto ▸';
+  if (!abrir || box.dataset.ok) return;
+  box.innerHTML = '<span class="tf-msg">Cargando foto…</span>';
+  try {
+    const b = await tfLeer(key);
+    if (!tfUrls[key] && b) tfUrls[key] = URL.createObjectURL(b);
+    if (tfUrls[key]) {
+      box.innerHTML = '';
+      const im = new Image(); im.alt = 'Foto de la tarea'; im.src = tfUrls[key];
+      box.appendChild(im); box.dataset.ok = '1';
+    } else box.innerHTML = '<span class="tf-msg">⚠️ La foto ya no está en este dispositivo</span>';
+  } catch (e) { box.innerHTML = '<span class="tf-msg">⚠️ No se pudo cargar la foto</span>'; }
+}
+function tareaVencida(t) { if (t.e.hecha) return false; const n = tareaDias(t.e.limite); return n !== null && n < 0; }
+// Botón de la barra: «✅ Tareas 3/8 · ⚠️ 2» (entregadas/total · vencidas)
+function refreshTareasBtn() {
+  const el = document.getElementById('tareasCnt'); if (!el || !subject) return;
+  const all = tareasRecolectar(), late = all.filter(tareaVencida).length;
+  el.textContent = `${all.filter(t => t.e.hecha).length}/${all.length}` + (late ? ` · ⚠️ ${late}` : '');
+  el.classList.toggle('late', late > 0);
+}
+function openTareas() {
+  if (!subject) return;
+  const enClases = viewMode === 'classes' && !!currentCohorteId;
+  document.getElementById('tkScope').style.display = enClases ? 'flex' : 'none';
+  tkScope = 'all'; tkFiltro = 'pendientes';
+  document.getElementById('tkTitle').textContent = `✅ Tareas · ${subject.name}`;
+  renderTareasModal();
+  openModal('modalTareas');
+}
+function setTkScope(sc) { tkScope = sc; renderTareasModal(); }
+function setTkFiltro(f) { tkFiltro = f; renderTareasModal(); }
+function renderTareasModal() {
+  document.getElementById('tkScopeAll').classList.toggle('on', tkScope === 'all');
+  document.getElementById('tkScopeCoh').classList.toggle('on', tkScope === 'cohorte');
+  let all = tareasRecolectar();
+  if (tkScope === 'cohorte') all = all.filter(t => t.c.cohorteId === currentCohorteId);
+  const key = t => t.e.limite || '9999-99-99';
+  const pend = all.filter(t => !t.e.hecha).sort((a, b) => key(a).localeCompare(key(b)));
+  const done = all.filter(t => t.e.hecha).sort((a, b) => key(b).localeCompare(key(a)));
+  const late = pend.filter(tareaVencida).length;
+  const list = tkFiltro === 'entregadas' ? done : tkFiltro === 'todas' ? pend.concat(done) : pend;
+  const chip = (id, label, n) => `<button class="gx-chip${tkFiltro === id ? ' on' : ''}" onclick="setTkFiltro('${id}')">${label} (${n})</button>`;
+  document.getElementById('tkFiltros').innerHTML = chip('pendientes', 'Pendientes', pend.length) + chip('entregadas', 'Entregadas', done.length) + chip('todas', 'Todas', all.length);
+  document.getElementById('tkSummary').innerHTML = all.length
+    ? `<span><b>${done.length}/${all.length}</b> entregadas</span>` + (late ? `<span class="t-badge late">⚠️ ${late} vencida${late !== 1 ? 's' : ''}</span>` : '')
+    : '';
+  const coh = id => (subject.cohortes || []).find(c => c.id === id);
+  document.getElementById('tkList').innerHTML = list.length ? list.map(t => {
+    const txt = t.e.foto ? `<button type="button" class="tf-tog" data-foto="${escH(t.e.foto)}">📷 Foto ▸</button>` : escH(t.e.texto || '');
+    const ch = coh(t.c.cohorteId);
+    const path = [ch ? `${ch.icon} ${escH(ch.name)}` : '', `🗂️ ${escH(t.c.name)}`].filter(Boolean).join(' › ');
+    return `<div class="tk-row${t.e.hecha ? ' is-done' : ''}" style="--c:${(ch && ch.color) || '#4f46e5'}" data-c="${t.c.id}" data-g="${t.gid}" data-i="${t.i}">
+      <input type="checkbox" class="tk-chk" aria-label="Marcar como entregada" ${t.e.hecha ? 'checked' : ''}>
+      <div class="tk-main"><div class="tk-text">${txt}</div><div class="tk-path">${path}</div>${t.e.foto ? '<div class="tf-box" hidden></div>' : ''}</div>
+      <div class="tk-side">${tareaBadge(t.e)}<span class="tk-go">Ir a la clase ›</span></div>
+    </div>`;
+  }).join('') : `<div class="gx-empty">${!all.length ? 'Aún no hay tareas.<br>Crea una desde <b>Notas</b> dentro de una clase (elige «✅ Tarea» y su fecha de entrega).' : tkFiltro === 'entregadas' ? 'Aún no has entregado ninguna tarea.' : '🎉 No hay tareas pendientes.'}</div>`;
+}
+// Casilla = marcar entregada; resto de la fila = ir a esa tarea dentro de la clase
+document.getElementById('tkList').addEventListener('click', ev => {
+  const row = ev.target.closest('.tk-row'); if (!row) return;
+  const { c, g, i } = row.dataset;
+  if (ev.target.closest('.tf-box')) return;
+  const tg = ev.target.closest('.tf-tog');
+  if (tg) { tfAlternar(row, tg, `study_${subjectId}_${c}|${g}|${tg.dataset.foto}`); return; }
+  if (ev.target.classList.contains('tk-chk')) {
+    const k = `study_${subjectId}_${c}_nota_${g}`;
+    try {
+      const d = JSON.parse(localStorage.getItem(k) || 'null');
+      if (!d || !d.notas || !d.notas[i]) return;
+      d.notas[i].hecha = ev.target.checked;
+      localStorage.setItem(k, JSON.stringify(d));
+    } catch (e) { showToast('❌ No se pudo actualizar la tarea'); return; }
+    renderTareasModal(); refreshTareasBtn();
+    return;
+  }
+  navTo(`tematizacion.html?s=${subjectId}&c=${c}&ver=notas&g=${g}&n=${i}`);
+});
+
+// ── Glosario cruzado: une los glosarios de TODAS las clases de la asignatura ──
+// Lee lo guardado en cada clase: study_{s}_{c}_glosarios_index + study_{s}_{c}_glosario_{id}
+// (incluye los 🌐 ya sincronizados desde el servidor y el glosario antiguo de una sola pieza).
+let gxScope = 'all', gxTerms = [], gxShown = 0;
+const GX_PAGE = 80;
+
+function gxLeerLista(raw) {
+  try {
+    const d = JSON.parse(raw);
+    const l = Array.isArray(d) ? d : (d && (d.glosario || d.terminos)) || [];
+    return Array.isArray(l) ? l : [];
+  } catch (e) { return []; }
+}
+function gxRecolectar() {
+  const porClave = new Map();
+  const clases = (subject.classes || []).filter(c => gxScope === 'all' || c.cohorteId === currentCohorteId);
+  clases.forEach(cls => {
+    const prefix = `study_${subjectId}_${cls.id}`;
+    const coh = (subject.cohortes || []).find(h => h.id === cls.cohorteId);
+    let idx = [];
+    try { idx = JSON.parse(localStorage.getItem(`${prefix}_glosarios_index`) || '[]'); } catch (e) {}
+    const fuentes = [];
+    (idx || []).forEach(it => { const raw = localStorage.getItem(`${prefix}_glosario_${it.id}`); if (raw) fuentes.push(raw); });
+    if (!fuentes.length) { const legacy = localStorage.getItem(`${prefix}_glosario`); if (legacy) fuentes.push(legacy); }
+    fuentes.forEach(raw => gxLeerLista(raw).forEach(t => {
+      const nombre = String((t && t.termino) || '').trim();
+      if (!nombre) return;
+      const k = gNk(nombre);
+      let e = porClave.get(k);
+      if (!e) { e = { termino: nombre, k, defs: [], clasesSet: new Map(), grupos: new Set() }; porClave.set(k, e); }
+      const grupo = String(t.grupo || '').trim();
+      if (grupo) e.grupos.add(grupo);
+      e.clasesSet.set(cls.id, cls.name);
+      const def = String(t.definicion || '').trim();
+      if (!def) return;
+      const dk = gNk(def);
+      let d = e.defs.find(x => x.dk === dk);
+      if (!d) { d = { dk, texto: def, donde: new Map() }; e.defs.push(d); }
+      d.donde.set(cls.id, { clase: cls.name, cohorte: coh ? coh.name : '' });
+    }));
+  });
+  return [...porClave.values()].sort((a, b) => a.termino.localeCompare(b.termino, 'es', { sensitivity: 'base' }));
+}
+
+function openGlosarioX() {
+  if (!subject) return;
+  const enClases = viewMode === 'classes' && !!currentCohorteId;
+  document.getElementById('gxScope').style.display = enClases ? 'flex' : 'none';
+  gxScope = 'all';
+  document.getElementById('gxScopeAll').classList.add('on');
+  document.getElementById('gxScopeCoh').classList.remove('on');
+  document.getElementById('gxSearch').value = '';
+  document.getElementById('gxTitle').textContent = `📖 Glosario · ${subject.name}`;
+  gxCargar();
+  openModal('modalGlosarioX');
+}
+function setGxScope(sc) {
+  gxScope = sc;
+  document.getElementById('gxScopeAll').classList.toggle('on', sc === 'all');
+  document.getElementById('gxScopeCoh').classList.toggle('on', sc === 'cohorte');
+  gxCargar();
+}
+function gxCargar() {
+  gxTerms = gxRecolectar();
+  // filtros de clase y grupo según lo que realmente hay
+  const clases = new Map(), grupos = new Set();
+  gxTerms.forEach(t => { t.clasesSet.forEach((n, id) => clases.set(id, n)); t.grupos.forEach(g => grupos.add(g)); });
+  const sc = document.getElementById('gxClase'), sg = document.getElementById('gxGrupo');
+  sc.innerHTML = '<option value="">Todas las clases</option>' + [...clases].map(([id, n]) => `<option value="${escH(id)}">${escH(n)}</option>`).join('');
+  sg.innerHTML = '<option value="">Todos los grupos</option>' + [...grupos].sort((a, b) => a.localeCompare(b, 'es')).map(g => `<option value="${escH(g)}">${escH(g)}</option>`).join('');
+  sg.style.display = grupos.size ? '' : 'none';
+  gxRender(true);
+}
+// Estudiar: abre estudio.html con el glosario cruzado (toda la asignatura, o solo el cohorte abierto)
+function estudiarGlosarioX() {
+  if (!gxTerms.length) { showToast('⚠️ No hay términos para estudiar'); return; }
+  const cross = gxScope === 'cohorte' && currentCohorteId ? currentCohorteId : 'all';
+  closeModal('modalGlosarioX');
+  navTo(`estudio.html?s=${subjectId}&cross=${encodeURIComponent(cross)}`);
+}
+function gxFiltrados() {
+  const q = gNk(document.getElementById('gxSearch').value);
+  const cid = document.getElementById('gxClase').value, grp = document.getElementById('gxGrupo').value;
+  return gxTerms.filter(t => {
+    if (cid && !t.clasesSet.has(cid)) return false;
+    if (grp && !t.grupos.has(grp)) return false;
+    if (q && !(t.k.includes(q) || t.defs.some(d => d.dk.includes(q)))) return false;
+    return true;
+  });
+}
+function gxRender(reset) {
+  if (reset) gxShown = GX_PAGE;
+  const list = gxFiltrados(), box = document.getElementById('gxList'), cnt = document.getElementById('gxCount');
+  const total = gxTerms.length, cruzados = gxTerms.filter(t => t.clasesSet.size > 1).length;
+  cnt.textContent = total
+    ? `${list.length} de ${total} término${total !== 1 ? 's' : ''}` + (cruzados ? ` · ${cruzados} aparecen en más de una clase` : '')
+    : '';
+  if (!total) {
+    box.innerHTML = '<div class="gx-empty">📭 Aún no hay glosarios en las clases de esta asignatura.<br>Carga un glosario dentro de una clase (o abre «Glosario online» en ella) y aparecerá aquí.</div>';
+    return;
+  }
+  if (!list.length) { box.innerHTML = '<div class="gx-empty">Sin resultados para ese filtro.</div>'; return; }
+  const visibles = list.slice(0, gxShown);
+  let letra = '', html = '';
+  visibles.forEach(t => {
+    const l = (gNk(t.termino).charAt(0) || '#').toUpperCase();
+    const L = /[A-Z]/.test(l) ? l : '#';
+    if (L !== letra) { letra = L; html += `<div class="gx-letter">${L}</div>`; }
+    const multi = t.clasesSet.size > 1 ? `<span class="gx-multi">en ${t.clasesSet.size} clases</span>` : '';
+    const defs = t.defs.length ? t.defs.map(d => {
+      const tags = [...d.donde.values()].map(w => `<span class="gx-tag">${w.cohorte ? escH(w.cohorte) + ' · ' : ''}${escH(w.clase)}</span>`).join('');
+      return `<div class="gx-def">${escH(d.texto)}<div class="gx-tags">${tags}</div></div>`;
+    }).join('') : `<div class="gx-def" style="color:#9ca3af">Sin definición</div><div class="gx-tags">${[...t.clasesSet.values()].map(n => `<span class="gx-tag">${escH(n)}</span>`).join('')}</div>`;
+    const gr = t.grupos.size ? `<div class="gx-tags">${[...t.grupos].map(g => `<span class="gx-tag g">${escH(g)}</span>`).join('')}</div>` : '';
+    html += `<div class="gx-term"><h4>${escH(t.termino)}${multi}</h4>${gr}${defs}</div>`;
+  });
+  if (list.length > gxShown) html += `<button class="btn btn-ghost btn-sm gx-more" onclick="gxShown+=GX_PAGE;gxRender(false)">Mostrar más (${list.length - gxShown})</button>`;
+  box.innerHTML = html;
+}
 
 initView();
 </script>

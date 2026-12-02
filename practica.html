@@ -376,6 +376,15 @@ function shuffleWith(correct, wrongs) {
   const pool = wrongs.filter(w => w !== correct).sort(() => Math.random() - 0.5).slice(0, 3);
   return [correct, ...pool].sort(() => Math.random() - 0.5);
 }
+// Como shuffleWith, pero SIN relleno genérico: si no hay al menos 3 valores reales
+// distintos (tomados de otros contenidos del mismo tipo ya cargados) devuelve null,
+// y la pregunta correspondiente simplemente no se genera.
+function shuffleWithPool(correct, pool) {
+  if (!hasVal(correct) || !pool) return null;
+  const wrongPool = [...new Set(pool)].filter(w => hasVal(w) && w !== correct).sort(() => Math.random() - 0.5).slice(0, 3);
+  if (wrongPool.length < 3) return null;
+  return [correct, ...wrongPool].sort(() => Math.random() - 0.5);
+}
 
 /* =================================
    DETECCIÓN DE TIPO
@@ -405,7 +414,7 @@ function detectType(data) {
    ===============================═ */
 
 /* -- LECCIÓN -- */
-function genQuestionsLeccion(d) {
+function genQuestionsLeccion(d, pools) {
   const lec = d.formato_rompecabezas_leccion || {};
   const piezas = lec.piezas_diarias || {};
   const diasNums = Object.keys(piezas).filter(k => k.startsWith('dia_')).sort();
@@ -454,20 +463,23 @@ function genQuestionsLeccion(d) {
   }
   const preg = lec.pregunta_inicial || {};
   if (hasVal(preg.texto) && qs.length === 0) {
-    qs.push({ type:'choice', question:'¿Cuál es la pregunta central que guía esta lección?', options:shuffleWith(preg.texto,['No hay pregunta definida','Es una declaración, no pregunta','Es el cierre de la lección']), correct:preg.texto, explanation:'La pregunta inicial es el hilo conductor de toda la lección rompecabezas.', timeSec:20 });
+    const opts = shuffleWithPool(preg.texto, pools?.leccion_pregunta_inicial);
+    if (opts) qs.push({ type:'choice', question:'¿Cuál es la pregunta central que guía esta lección?', options:opts, correct:preg.texto, explanation:'La pregunta inicial es el hilo conductor de toda la lección rompecabezas.', timeSec:20 });
   }
   return qs;
 }
 
 /* -- MATUTINA -- */
-function genQuestionsMatutina(d) {
+function genQuestionsMatutina(d, pools) {
   const qs = [];
   const v = d.versiculo || {};
   if (hasVal(v.referencia) && hasVal(v.texto)) {
-    qs.push({ type:'choice', question:`📖 ¿A qué pasaje bíblico corresponde este texto?\n\n"${v.texto.length > 120 ? v.texto.slice(0,120)+'…' : v.texto}"`, options:shuffleWith(v.referencia,['Génesis 1:1','Salmos 23:1','Juan 3:16','Romanos 8:28']), correct:v.referencia, explanation:`Este texto pertenece a ${v.referencia}.`, timeSec:20 });
+    const opts = shuffleWithPool(v.referencia, pools?.matutina_referencia);
+    if (opts) qs.push({ type:'choice', question:`📖 ¿A qué pasaje bíblico corresponde este texto?\n\n"${v.texto.length > 120 ? v.texto.slice(0,120)+'…' : v.texto}"`, options:opts, correct:v.referencia, explanation:`Este texto pertenece a ${v.referencia}.`, timeSec:20 });
   }
   if (hasVal(d.problema_planteado)) {
-    qs.push({ type:'choice', question:'⚠️ ¿Cuál es el problema planteado en esta matutina?', options:shuffleWith(d.problema_planteado,['No se menciona ningún problema','Es una celebración, sin problema','El problema es implícito']), correct:d.problema_planteado, explanation:`El problema planteado es: "${d.problema_planteado}".`, timeSec:25 });
+    const opts = shuffleWithPool(d.problema_planteado, pools?.matutina_problema);
+    if (opts) qs.push({ type:'choice', question:'⚠️ ¿Cuál es el problema planteado en esta matutina?', options:opts, correct:d.problema_planteado, explanation:`El problema planteado es: "${d.problema_planteado}".`, timeSec:25 });
   }
   const inv = (d.invitaciones || []).filter(i => (typeof i === 'string' ? i : i.accion));
   if (inv.length >= 3) {
@@ -483,7 +495,8 @@ function genQuestionsMatutina(d) {
     qs.push({ type:'group', question:'⚖️ Clasifica cada elemento: ¿es una virtud promovida o una conducta a evitar?', chips:allItems.map(i=>i.label).sort(()=>Math.random()-0.5), buckets:[{label:'Virtudes promovidas',chips:[],correct:virt.slice(0,3)},{label:'Conductas a evitar',chips:[],correct:cond.slice(0,3)}], correctMap, explanation:`Virtudes: ${virt.slice(0,3).join(', ')}. Conductas a evitar: ${cond.slice(0,3).join(', ')}.`, timeSec:40 });
   }
   if (hasVal(d.leccion_central)) {
-    qs.push({ type:'choice', question:'✦ ¿Cuál es la lección central de esta matutina?', options:shuffleWith(d.leccion_central,['No hay lección central definida','Es solo una reflexión devocional','La lección es el versículo']), correct:d.leccion_central, explanation:`La lección central es: "${d.leccion_central}".`, timeSec:25 });
+    const opts = shuffleWithPool(d.leccion_central, pools?.matutina_leccion_central);
+    if (opts) qs.push({ type:'choice', question:'✦ ¿Cuál es la lección central de esta matutina?', options:opts, correct:d.leccion_central, explanation:`La lección central es: "${d.leccion_central}".`, timeSec:25 });
   }
   return qs;
 }
@@ -516,12 +529,18 @@ function genQuestionsEnsenanzas(d) {
 }
 
 /* -- ACADÉMICO -- */
-function genQuestionsAcademico(d) {
+function genQuestionsAcademico(d, pools) {
   const qs = [];
   const m = d.metadatos || {};
-  if (hasVal(m.titulo)) qs.push({ type:'choice', question:'📋 ¿Cuál es el título de este documento?', options:shuffleWith(m.titulo,['Sin título definido','Es un documento anónimo','El título no está disponible']), correct:m.titulo, explanation:`El título del documento es "${m.titulo}".`, timeSec:20 });
+  if (hasVal(m.titulo)) {
+    const opts = shuffleWithPool(m.titulo, pools?.academico_titulo);
+    if (opts) qs.push({ type:'choice', question:'📋 ¿Cuál es el título de este documento?', options:opts, correct:m.titulo, explanation:`El título del documento es "${m.titulo}".`, timeSec:20 });
+  }
   const prob = d.definicion_del_problema || {};
-  if (hasVal(prob.pregunta_central)) qs.push({ type:'choice', question:'❓ ¿Cuál es la pregunta central que aborda este documento?', options:shuffleWith(prob.pregunta_central,['No define pregunta central','La pregunta es implícita','No es un documento académico']), correct:prob.pregunta_central, explanation:`La pregunta central es: "${prob.pregunta_central}".`, timeSec:25 });
+  if (hasVal(prob.pregunta_central)) {
+    const opts = shuffleWithPool(prob.pregunta_central, pools?.academico_pregunta_central);
+    if (opts) qs.push({ type:'choice', question:'❓ ¿Cuál es la pregunta central que aborda este documento?', options:opts, correct:prob.pregunta_central, explanation:`La pregunta central es: "${prob.pregunta_central}".`, timeSec:25 });
+  }
   const et = d.estructura_tesis || {};
   const tesis = (et.tesis || {}).afirmaciones || [];
   const anti  = (et.antitesis || {}).posiciones_opuestas || [];
@@ -654,9 +673,43 @@ function genQuestionsPrescriptivo(d) {
 }
 
 /* -- DISPATCHER -- */
-function genQuestions(data, tipo) {
+function genQuestions(data, tipo, pools) {
   const generators = { leccion:genQuestionsLeccion, matutina:genQuestionsMatutina, ensenanzas:genQuestionsEnsenanzas, academico:genQuestionsAcademico, narrativa_historica:genQuestionsNarrativa, procedimental:genQuestionsProcedimental, prescriptivo:genQuestionsPrescriptivo };
-  return (generators[tipo] || genQuestionsAcademico)(data).filter(Boolean);
+  return (generators[tipo] || genQuestionsAcademico)(data, pools).filter(Boolean);
+}
+
+// Recolecta, por tipo de contenido, los valores reales de los campos que antes usaban
+// distractores genéricos — así las opciones incorrectas son datos legítimos de OTROS
+// contenidos ya cargados del mismo tipo (mismo "tipo de dato", clase distinta).
+function buildFieldPools(srcs) {
+  const pools = {
+    leccion_pregunta_inicial: [],
+    matutina_referencia: [],
+    matutina_problema: [],
+    matutina_leccion_central: [],
+    academico_titulo: [],
+    academico_pregunta_central: [],
+  };
+  srcs.forEach(src => {
+    const d = src.data || {};
+    if (src.tipo === 'leccion') {
+      const texto = ((d.formato_rompecabezas_leccion || {}).pregunta_inicial || {}).texto;
+      if (hasVal(texto)) pools.leccion_pregunta_inicial.push(texto);
+    }
+    if (src.tipo === 'matutina') {
+      const v = d.versiculo || {};
+      if (hasVal(v.referencia)) pools.matutina_referencia.push(v.referencia);
+      if (hasVal(d.problema_planteado)) pools.matutina_problema.push(d.problema_planteado);
+      if (hasVal(d.leccion_central)) pools.matutina_leccion_central.push(d.leccion_central);
+    }
+    if (src.tipo === 'academico') {
+      const m = d.metadatos || {};
+      if (hasVal(m.titulo)) pools.academico_titulo.push(m.titulo);
+      const prob = d.definicion_del_problema || {};
+      if (hasVal(prob.pregunta_central)) pools.academico_pregunta_central.push(prob.pregunta_central);
+    }
+  });
+  return pools;
 }
 
 /* =================================
@@ -789,8 +842,9 @@ function activeSources() {
 function buildMixQuestions() {
   const allQs = [];
   const srcs = activeSources();
+  const pools = buildFieldPools(srcs);
   srcs.forEach((src, si) => {
-    const qs = genQuestions(src.data, src.tipo);
+    const qs = genQuestions(src.data, src.tipo, pools);
     qs.forEach(q => allQs.push({
       ...q,
       _sourceIdx: si,

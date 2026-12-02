@@ -20,6 +20,13 @@
     --green: #059669;
     --green-light: #d1fae5;
     --radius: 12px;
+    /* variables del panel de definiciones (iguales que en Contenido) */
+    --white: #ffffff;
+    --violet: #4f46e5;
+    --violet-lt: #e0e7ff;
+    --ink-soft: #4b5563;
+    --ink-faint: #9ca3af;
+    --rose: #e11d48;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -468,6 +475,51 @@
     .subtemas-grid { grid-template-columns: 1fr; }
     .titulo-name { font-size: 1.3rem; }
   }
+  /* ── Definir palabras (3 fuentes: Diccionario, Wikcionario, Wikipedia) ── */
+  .header-back.dic-on { background: rgba(255,255,255,.2); }
+  body.dic-mode #root { cursor: help; }
+  body.dic-open { padding-bottom: 52vh; }
+  .dic-panel { position: fixed; left: 0; right: 0; bottom: 0; height: 52vh; z-index: 600; display: flex; flex-direction: column; background: var(--white); border-top: 2px solid var(--violet); box-shadow: 0 -6px 20px rgba(0,0,0,.22); }
+  .dic-panel[hidden] { display: none; }
+  .dic-cab { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; border-bottom: 1px solid var(--rule); }
+  .dic-cab strong { flex: 1; min-width: 0; font-family: 'Lora', Georgia, serif; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dic-cab button, .dic-tabs button, .dic-reint { background: var(--white); border: 1px solid var(--rule); border-radius: 7px; padding: .35rem .7rem; font: inherit; font-size: .8rem; cursor: pointer; color: var(--ink); }
+  .dic-cab button:disabled { opacity: .4; cursor: default; }
+  .dic-tabs { display: flex; gap: .4rem; margin-bottom: .6rem; flex-wrap: wrap; }
+  .dic-tabs button.on { background: var(--violet); border-color: var(--violet); color: #fff; font-weight: 600; }
+  .dic-cuerpo { flex: 1; overflow: auto; padding: .8rem 1rem 1.2rem; max-width: 760px; width: 100%; margin: 0 auto; }
+  .dic-meta { font-size: .72rem; color: var(--ink-faint); margin-bottom: .6rem; }
+  .dic-def { padding: .5rem 0; border-bottom: 1px solid var(--rule); }
+  .dic-def p { margin: 0; }
+  .dic-pie { font-size: .76rem; color: var(--ink-soft); margin-top: .2rem; }
+  .dic-vacio { color: var(--ink-soft); padding: .8rem 0; }
+  .dic-w { cursor: pointer; border-radius: 3px; }
+  .dic-w:hover { background: var(--violet-lt); }
+  .dic-t { text-decoration: underline; text-decoration-color: var(--violet); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .dic-comp { display: flex; gap: .4rem; padding: .4rem .75rem; border-bottom: 1px solid var(--rule); }
+  .dic-comp input { flex: 1; min-width: 0; padding: .35rem .6rem; border: 1px solid var(--rule); border-radius: 7px; font: inherit; font-size: .85rem; }
+  .dic-comp input.comp { border-color: var(--violet); background: var(--violet-lt); }
+  .dic-comp button { background: var(--white); border: 1px solid var(--rule); border-radius: 7px; padding: .35rem .6rem; font: inherit; font-size: .8rem; cursor: pointer; color: var(--ink); white-space: nowrap; }
+  .dic-comp button.on { background: var(--violet); border-color: var(--violet); color: #fff; font-weight: 600; }
+  .dic-g { padding-bottom: .7rem; margin-bottom: .8rem; border-bottom: 2px solid var(--violet-lt); }
+  .dic-g h4 { font-size: .86rem; margin: .5rem 0 .1rem; }
+  .dic-login { display: flex; gap: .4rem; margin-top: .4rem; }
+  .dic-login input { flex: 1; min-width: 0; padding: .4rem .6rem; border: 1px solid var(--rule); border-radius: 7px; font: inherit; }
+  .dic-err { color: var(--rose); font-size: .78rem; margin-top: .3rem; }
+  .dic-g details { margin-top: .5rem; }
+  .dic-g summary { cursor: pointer; font-size: .8rem; color: var(--violet); }
+  .dic-sim { margin-top: .8rem; padding-top: .6rem; border-top: 1px dashed var(--rule); }
+  .dic-sim h5 { font-size: .8rem; margin: 0 0 .4rem; color: var(--ink-soft); font-weight: 600; }
+  .dic-sim-lista { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .dic-sim .dic-w { background: var(--violet-lt); padding: .2rem .6rem; border-radius: 999px; font-size: .8rem; }
+  .dic-sim .dic-w:hover { background: var(--violet); color: #fff; }
+  .gl-t, .gl-w .pw-t { text-decoration: underline; text-decoration-color: var(--violet); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .gl-t { cursor: pointer; }
+  .gl-t:hover { background: var(--violet-lt); }
+  /* Término del glosario LOCAL o con definición del MISMO ORIGEN de la clase → subrayado verde */
+  .gl-t.gl-ok, .dic-t.dic-ok { text-decoration-color: var(--emerald); }
+  .gl-t.gl-ok:hover, .dic-w.dic-ok:hover { background: var(--emerald-lt); }
+  .dic-link { background: none; border: none; color: var(--violet); cursor: pointer; font: inherit; font-size: .72rem; padding: 0; text-decoration: underline; }
 </style>
   <script src="_nav.js"></script>
   <script src="cordova.js" onerror="void 0"></script>
@@ -481,7 +533,14 @@
     <div class="sub" id="headerSub">Tematización</div>
     <div class="title" id="headerTitle">Temas y Subtemas</div>
   </div>
+  <button class="header-back" id="dicBtn" title="Definir palabras: tocar una palabra muestra su definición en 3 fuentes">📖</button>
 </header>
+
+<div class="dic-panel" id="dicPanel" hidden>
+  <div class="dic-cab"><button id="dicVolver" disabled>← Volver</button><strong id="dicTit"></strong><button id="dicCerrar" aria-label="Cerrar">✕</button></div>
+  <div class="dic-comp"><input id="dicIn" type="text" placeholder="Escribe o compón un término (ej.: médula espinal)" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="dicBuscar">Buscar</button><button id="dicComp" title="Componer: toca varias palabras, en orden, para unirlas en un término compuesto">＋ Componer</button></div>
+  <div class="dic-cuerpo" id="dicCuerpo"></div>
+</div>
 
 <div class="layout">
   <aside class="sidebar">
@@ -715,6 +774,576 @@ function escH(s) {
     .replace(/>/g,'&gt;')
     .replace(/"/g,'&quot;');
 }
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   DEFINIR PALABRAS — mismas 3 fuentes que el diccionario del glosario:
+   Free Dictionary API + Wikcionario + Wikipedia (en español), consultadas a la vez.
+   (Misma función que en Contenido.html.)
+   Botón 📖 de la cabecera: activado, tocar una palabra del contenido abre su definición.
+   ═══════════════════════════════════════════════════════════════ */
+(function () {
+  // En esta página los datos de la asignatura/clase se llaman subject y cls
+  const subj = subject, clsObj = cls;
+  // Textos que no se subrayan como términos del glosario (etiquetas, numeración, navegación)
+  const PW_EXCLUIR = '.error-box, script, style, .block-eyebrow, .section-heading, .frag-label, .tsb-eyebrow, .tsb-frag-label, .sa-label, .sf-label, .subtitulo-idx, .subtema-num, .subtemas-badge';
+  const DIC_MODE_KEY = 'study_definir_modo', DIC_FU_KEY = 'study_dic_fuente', DIC_CACHE = 'study_dic_';
+  const POSES = { noun:'sustantivo', verb:'verbo', adjective:'adjetivo', adverb:'adverbio', preposition:'preposición', conjunction:'conjunción', pronoun:'pronombre', interjection:'interjección', article:'artículo', determiner:'determinante' };
+  const str = v => (v === null || v === undefined) ? '' : String(v).trim();
+  const dEsc = x => String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+  async function ftchDic(u, ms) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 6000);
+    try {
+      const r = await fetch(u, { signal: c.signal });
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error('Error ' + r.status);
+      return await r.json();
+    } finally { clearTimeout(t); }
+  }
+
+  /* Fuente 1: Free Dictionary API */
+  async function dicApi(q) {
+    if (/\s/.test(q)) return null;   // la API no tiene términos compuestos
+    const d = await ftchDic('https://api.dictionaryapi.dev/api/v2/entries/es/' + encodeURIComponent(q));
+    if (!Array.isArray(d)) return null;
+    const grupos = []; let fon = '';
+    for (const e of d) {
+      if (!fon) fon = str(e.phonetic);
+      for (const m of (e.meanings || [])) {
+        const defs = (m.definitions || []).map(x => ({ t: str(x.definition), ej: str(x.example) })).filter(x => x.t);
+        if (defs.length) grupos.push({ pos: str(POSES[m.partOfSpeech] || m.partOfSpeech), defs });
+      }
+    }
+    return grupos.length ? { fuente: 'Free Dictionary API', fon, grupos } : null;
+  }
+
+  /* Fuente 2: Wikcionario en español */
+  async function dicWiki(q) {
+    const d = await ftchDic('https://es.wiktionary.org/w/api.php?action=parse&format=json&prop=text&redirects=1&disabletoc=1&disableeditsection=1&disablelimitreport=1&origin=*&page=' + encodeURIComponent(q), 8000);
+    const html = d && d.parse && d.parse.text && d.parse.text['*']; if (!html) return null;
+    const doc = new DOMParser().parseFromString(html, 'text/html'), anc = doc.getElementById('Español'); if (!anc) return null;
+    let h = anc.closest('h2') || anc;
+    if (h.parentElement && /mw-heading/.test(h.parentElement.className)) h = h.parentElement;
+    const grupos = [], SKIP = /etimolog|pronunci|traduc|locuciones|v[eé]ase|referenc|conjug|informaci|anagram|f[oó]nic|silab|descend|derivad|relacion/i;
+    let pos = '', salta = false;
+    for (let el = h.nextElementSibling; el; el = el.nextElementSibling) {
+      const esH = /^H[1-6]$/.test(el.tagName) || /mw-heading/.test(el.className);
+      if (esH) {
+        const hh = /^H[1-6]$/.test(el.tagName) ? el : el.querySelector('h1,h2,h3,h4,h5,h6');
+        if (hh && hh.tagName === 'H2') break;
+        pos = (el.textContent || '').replace(/\[[^\]]*\]/g, '').trim(); salta = SKIP.test(pos); continue;
+      }
+      if (salta || el.tagName !== 'DL') continue;
+      const defs = [];
+      for (const dd of el.querySelectorAll(':scope>dd')) {
+        const c = dd.cloneNode(true); c.querySelectorAll('dl,ul,ol,sup,style').forEach(x => x.remove());
+        const t = (c.textContent || '').replace(/\s+/g, ' ').trim(); if (t) defs.push({ t, ej: '' });
+      }
+      if (defs.length) grupos.push({ pos, defs });
+    }
+    return grupos.length ? { fuente: 'Wikcionario', fon: '', grupos } : null;
+  }
+
+  /* Fuente 3: Wikipedia en español (resumen del artículo) */
+  async function dicWikipedia(q) {
+    const resumen = t => ftchDic('https://es.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(t.replace(/ /g, '_')) + '?redirect=true');
+    let d = await resumen(q), cerca = '';
+    // término compuesto sin artículo con ese nombre exacto: se ofrece el artículo más cercano (solo desde la variante en minúscula, para no repetir)
+    if (!(d && str(d.extract)) && /\s/.test(q) && q === q.toLowerCase()) {
+      const s = await ftchDic('https://es.wikipedia.org/w/api.php?action=opensearch&format=json&origin=*&limit=1&search=' + encodeURIComponent(q), 8000);
+      const tt = s && s[1] && s[1][0];
+      if (tt) { d = await resumen(tt); cerca = tt; }
+    }
+    const t = d && str(d.extract); if (!t) return null;
+    const pos = cerca ? 'Artículo más cercano a «' + q + '»: ' + str(d.title || cerca) : (str(d.description) || str(d.title) || 'Wikipedia');
+    return { fuente: 'Wikipedia', fon: '', grupos: [{ pos, defs: [{ t, ej: '' }] }] };
+  }
+
+  /* Consulta las 3 fuentes A LA VEZ, con caché local.
+     Devuelve {fuentes:[…]} · null = no existe en ninguna · lanza error = sin conexión */
+  async function buscarDic(w, onParcial) {
+    const orig = w.replace(/\s+/g, ' ').trim(), qs = [...new Set([orig.toLowerCase(), orig])], k = DIC_CACHE + orig.toLowerCase();
+    let fallo = null;
+    try { const c = JSON.parse(localStorage.getItem(k) || 'null'); if (c && c.fuentes) return c; } catch (e) {}
+    const fns = [dicApi, dicWiki, dicWikipedia], res = [null, null, null];
+    await Promise.all(fns.map(async (f, i) => {
+      // las variantes (minúscula / tal cual) se piden a la vez, no una tras otra
+      const rs = await Promise.all(qs.map(q => f(q).catch(e => { fallo = e; return null; })));
+      res[i] = rs.find(Boolean) || null;
+      if (res[i] && onParcial) onParcial(res.filter(Boolean));   // se muestra en cuanto llega
+    }));
+    const fuentes = res.filter(Boolean);
+    if (!fuentes.length) { if (fallo) throw fallo; return null; }
+    const r = { palabra: orig, fuentes };
+    if (!fallo) { try { localStorage.setItem(k, JSON.stringify(r)); } catch (e) {} }
+    return r;
+  }
+
+  const etiqueta = f => /Wikipedia/.test(f.fuente) ? 'Wikipedia' : /Wikcionario/.test(f.fuente) ? 'Wikcionario' : 'Diccionario';
+  let FU_PREF = ''; try { FU_PREF = localStorage.getItem(DIC_FU_KEY) || ''; } catch (e) {}
+
+  /* Cada palabra de las definiciones se puede tocar para ver la suya */
+  function palabrasClic(h) {
+    return h.split(/(<a\b[\s\S]*?<\/a>|<[^>]+>|&[#\w]+;)/).map(x => x && x[0] !== '<' && x[0] !== '&'
+      ? x.replace(/\p{L}[\p{L}\p{M}'’-]*\p{L}|\p{L}/gu, m => m.length > 2 ? `<span class="dic-w" data-w="${dEsc(m)}">${m}</span>` : m)
+      : x).join('');
+  }
+
+  /* ── Panel ── */
+  const panel = document.getElementById('dicPanel'), cuerpo = document.getElementById('dicCuerpo'),
+        tit = document.getElementById('dicTit'), bVolver = document.getElementById('dicVolver');
+  let hist = [], actual = '', reg = null, tk = 0;
+
+  /* ── Componer / buscar términos compuestos (p. ej. «médula espinal», «práctica pedagógica») ──
+     Se puede escribir el término en la barra, o pulsar «＋ Componer» y tocar las palabras en orden. */
+  const inp = document.getElementById('dicIn'), bBus = document.getElementById('dicBuscar'), bComp = document.getElementById('dicComp');
+  let compo = false;
+  const PH = 'Escribe o compón un término (ej.: médula espinal)';
+  function setCompo(v) { compo = !!v; bComp.classList.toggle('on', compo); inp.classList.toggle('comp', compo); inp.placeholder = compo ? 'Toca las palabras en orden y pulsa Buscar…' : PH; }
+  function anadir(w) { const v = inp.value.replace(/\s+/g, ' ').trim(); inp.value = v ? v + ' ' + w : w; }
+  function buscarEscrito() { const t = inp.value.replace(/\s+/g, ' ').trim(); if (!t) { inp.focus(); return; } setCompo(false); abrir(t, true); }
+  bBus.onclick = buscarEscrito;
+  bComp.onclick = () => setCompo(!compo);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); buscarEscrito(); } });
+  const textoSel = () => { const s = window.getSelection(); return (s && !s.isCollapsed) ? s.toString().replace(/\s+/g, ' ').trim() : ''; };
+
+  function htmlDic(r, i) {
+    const f = r.fuentes[i]; let n = 0;
+    const pend = r.pend ? ['Diccionario', 'Wikcionario', 'Wikipedia'].filter(n => !r.fuentes.some(x => etiqueta(x) === n)) : [];
+    const tabs = (r.fuentes.length > 1 || pend.length)
+      ? `<div class="dic-tabs">${r.fuentes.map((x, j) => `<button data-fu="${j}"${j === i ? ' class="on"' : ''}>${etiqueta(x)}</button>`).join('')}${pend.map(n => `<button disabled style="opacity:.5">${n}…</button>`).join('')}</div>` : '';
+    return tabs + `<div class="dic-meta">Diccionario de español · ${dEsc(f.fuente)}${f.fon ? ' · ' + dEsc(f.fon) : ''}</div>` +
+      f.grupos.map(g => g.defs.slice(0, 12).map(x =>
+        `<div class="dic-def"><p><b>${++n}.</b> ${defConTerminos(x.t)}</p>` +
+        (x.ej ? `<div class="dic-pie">Ejemplo: ${defConTerminos(x.ej)}</div>` : '') +
+        (g.pos ? `<div class="dic-pie">— ${dEsc(g.pos)}</div>` : '') + `</div>`).join('')).join('') +
+      `<div class="dic-pie" style="margin-top:.6rem">Toca cualquier palabra de las definiciones para ver la suya.</div>`;
+  }
+  let mostrada = '', clicUsuario = false;
+  function pintar(i, parcial) {
+    if (!reg) return;
+    if (!(i >= 0 && i < reg.fuentes.length)) {
+      const ix = n => reg.fuentes.findIndex(f => etiqueta(f) === n);
+      // en cargas parciales no se salta de pestaña, salvo para ir a la preferida si el usuario no ha elegido
+      i = (parcial && mostrada && ix(mostrada) >= 0 && (clicUsuario || ix(FU_PREF) < 0)) ? ix(mostrada) : Math.max(0, ix(FU_PREF));
+    }
+    mostrada = etiqueta(reg.fuentes[i]);
+    if (!dE) return; const y = cuerpo.scrollTop; dE.innerHTML = htmlDic(reg, i); cuerpo.scrollTop = parcial ? y : 0;
+  }
+  /* ── Glosario del participante (servidor del glosario): requiere el código de participante ── */
+  const GAPI = 'https://glosario-api.daniel-albarracin300.workers.dev';
+  let G_TOKEN = '', G_USER = null, G_COD = '';
+  try { G_COD = localStorage.getItem('glosario_codigo') || ''; G_TOKEN = localStorage.getItem('glosario_token') || ''; G_USER = JSON.parse(localStorage.getItem('glosario_user') || 'null'); } catch (e) {}
+  function gGuardar() {
+    try {
+      G_COD ? localStorage.setItem('glosario_codigo', G_COD) : localStorage.removeItem('glosario_codigo');
+      if (G_TOKEN) { localStorage.setItem('glosario_token', G_TOKEN); localStorage.setItem('glosario_user', JSON.stringify(G_USER)); }
+      else { localStorage.removeItem('glosario_token'); localStorage.removeItem('glosario_user'); }
+    } catch (e) {}
+  }
+  const nk = x => String(x == null ? '' : x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  async function gLoginPost(codigo) {
+    let r, j;
+    try { r = await fetch(GAPI + '/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo }) }); j = await r.json().catch(() => ({})); }
+    catch (e) { throw new Error('No se pudo conectar con el servidor.'); }
+    if (r.ok) { G_TOKEN = j.token; G_USER = j.usuario; G_COD = codigo; gGuardar(); return true; }
+    if (r.status === 401) return false;
+    throw new Error(j.error || 'Error ' + r.status);
+  }
+  async function gApi(path, reintento = true) {
+    const tok = G_TOKEN, h = {}; if (tok) h.Authorization = 'Bearer ' + tok;
+    let r; try { r = await fetch(GAPI + path, { headers: h }); } catch (e) { throw new Error('No se pudo conectar con el servidor.'); }
+    const d = await r.json().catch(() => null);
+    if (r.status === 401) {
+      if (tok === G_TOKEN) { G_TOKEN = ''; G_USER = null; gGuardar(); }
+      if (reintento && G_COD && await gLoginPost(G_COD).catch(() => false)) return gApi(path, false);
+      throw Object.assign(new Error('auth'), { status: 401 });
+    }
+    if (!r.ok) throw new Error((d && d.error) || 'Error ' + r.status);
+    return d;
+  }
+  const gHaySesion = () => !!(G_TOKEN || G_COD);
+  const gCache = new Map();
+  /* Busca la palabra como término del glosario. Contexto = carpeta de la asignatura (si la tiene). */
+  async function gBuscar(w) {
+    const ctx = nk(subj && subj.contexto), key = nk(w) + '|' + ctx;
+    if (gCache.has(key)) return gCache.get(key);
+    const r = await gApi('/terminos?con_definiciones=1&limit=50&q=' + encodeURIComponent(w));
+    let lista = (r.terminos || []).filter(t => nk(t.termino) === nk(w));
+    if (ctx) lista = lista.filter(t => nk(t.carpeta) === ctx);
+    const out = [];
+    for (const t of lista) {
+      let defs = t.definiciones;
+      if (!Array.isArray(defs)) { try { defs = (await gApi('/terminos/' + t.id)).definiciones || []; } catch (e) { if (e.status === 401) throw e; defs = []; } }
+      out.push({ id: t.id, termino: t.termino, carpeta: str(t.carpeta), defs: defs.map(d => ({ texto: str(d.texto), central: d.central === 1 ? 1 : 2, origen: str(d.origen), por: str(d.creado_por_nombre) })) });
+    }
+    gCache.set(key, out);
+    return out;
+  }
+  /* ── Glosario LOCAL (los JSON de glosario cargados en las clases de esta asignatura) ──
+     Sus términos y definiciones se ofrecen JUNTO con los del servidor, en la MISMA lista numerada
+     (no aparte). Como no tienen autor, van arriba del todo; después el resto en su orden. */
+  let L_SIG = '', L_MAP = new Map(), L_T = 0;
+  /* El glosario local abarca los glosarios de TODAS las clases de la misma asignatura (no solo los de la clase abierta).
+     Los de la clase actual van primero; el resto, en el orden de las clases. */
+  function lFuentes() {
+    const fuentes = [], sid = subjectId, actual = classId;
+    const clases = (((subj && subj.classes) || [])).slice();
+    if (!clases.some(c => c.id === actual)) clases.unshift({ id: actual, name: '' });
+    clases.sort((a, b) => (a.id === actual ? 0 : 1) - (b.id === actual ? 0 : 1));
+    for (const c of clases) {
+      const pre = `study_${sid}_${c.id}`, clase = c.id === actual ? '' : str(c.name);
+      let idx = []; try { idx = JSON.parse(localStorage.getItem(`${pre}_glosarios_index`) || '[]'); } catch (e) {}
+      if (Array.isArray(idx) && idx.length) idx.forEach(it => { const raw = localStorage.getItem(`${pre}_glosario_${it.id}`); if (raw) fuentes.push([str(it.name), raw, clase]); });
+      else { const raw = localStorage.getItem(`${pre}_glosario`); if (raw) fuentes.push(['', raw, clase]); }
+    }
+    return fuentes;
+  }
+  function lIndice() {
+    if (L_T && Date.now() - L_T < 1500) return L_MAP;      // evita releer todo el almacenamiento en cada palabra
+    const fuentes = lFuentes();
+    const sig = fuentes.map(f => f[0] + '\u0001' + f[2] + '\u0001' + f[1]).join('\u0002');
+    L_T = Date.now();
+    if (sig === L_SIG) return L_MAP;
+    L_SIG = sig; L_MAP = new Map();
+    for (const [nombre, raw, clase] of fuentes) {
+      let d; try { d = JSON.parse(raw); } catch (e) { continue; }
+      const l = Array.isArray(d) ? d : ((d && (d.glosario || d.terminos)) || []);
+      if (!Array.isArray(l)) continue;
+      for (const t of l) {
+        if (!t || !str(t.termino)) continue;
+        const defs = (Array.isArray(t.definiciones) ? t.definiciones.map(x => str(x && typeof x === 'object' ? (x.texto || x.definicion) : x)) : [str(t.definicion)]).filter(Boolean);
+        if (!defs.length) continue;
+        const k = nk(t.termino);
+        if (!L_MAP.has(k)) L_MAP.set(k, []);
+        L_MAP.get(k).push({ termino: str(t.termino), nombre, clase, grupo: str(t.grupo), defs });
+      }
+    }
+    return L_MAP;
+  }
+  const lVar = k => { const r = [k]; if (k.endsWith('es') && k.length > 4) r.push(k.slice(0, -2)); if (k.endsWith('s') && k.length > 3) r.push(k.slice(0, -1)); return r; };
+  /* Busca la palabra (o el término compuesto) en el glosario local → términos con sus definiciones */
+  function lBuscar(w) {
+    const m = lIndice(), k = nk(w); let l = null;
+    for (const v of lVar(k)) if (m.has(v)) { l = m.get(v); break; }
+    return (l || []).map(e => ({ id: 'local', termino: e.termino, carpeta: '', local: true,
+      defs: e.defs.map(texto => ({ texto, central: 2, origen: '', por: '', local: true, glos: e.nombre, clase: e.clase, grupo: e.grupo })) }));
+  }
+  const lNombres = () => [...lIndice().values()].flat().map(e => e.termino);
+  /* Verde = el término está en el glosario LOCAL o tiene una definición del MISMO ORIGEN de la clase.
+     Azul (violeta) = el resto de términos, como antes. */
+  let ORI_SET = new Set();
+  const oriClase = () => nk(clsObj && clsObj.origen);
+  const esVerde = nombre => {
+    const k = nk(nombre), loc = lIndice();
+    return variantes(k).some(v => loc.has(v) || ORI_SET.has(v));
+  };
+  const unirTerm = l => [...new Map([...lNombres(), ...(l || [])].map(n => [nk(n), n])).values()];
+
+  const pieG = d => d.local
+    ? '<b>Glosario local</b>' + (d.glos ? ' · ' + dEsc(d.glos) : '') + (d.clase ? ' · Clase: ' + dEsc(d.clase) : '') + (d.grupo ? ' · ' + dEsc(d.grupo) : '') + ' · sin autor'
+    : (d.central === 1 ? '<b>Central</b> · ' : '') + (d.origen ? 'Origen: ' + dEsc(d.origen) + ' · ' : '') + (d.por ? 'Ingresada por ' + dEsc(d.por) : 'Participante no identificado');
+  /* Los términos del glosario (compuestos o de una palabra) que aparecen DENTRO de las definiciones también se subrayan
+     y se pueden tocar para abrir su definición. El resto de palabras sigue siendo tocable como antes. */
+  function defConTerminos(txt) {
+    txt = str(txt);
+    if (!TERM.size) return palabrasClic(dEsc(txt));
+    const toks = [...txt.matchAll(TOK)].map(m => ({ ini: m.index, fin: m.index + m[0].length }));
+    const a0 = nk(actual), mismo = t => { const b = nk(t); return variantes(a0).includes(b) || variantes(b).includes(a0); };
+    let out = '', last = 0, i = 0;
+    while (i < toks.length) {
+      const m = hallarTermino(txt, toks, i);
+      if (!m) { i++; continue; }
+      const a = toks[i].ini, b = toks[i + m.n - 1].fin; i += m.n;
+      if (mismo(m.termino)) continue;                       // el propio término que se está consultando no se subraya
+      out += palabrasClic(dEsc(txt.slice(last, a)));
+      out += `<span class="dic-w dic-t${esVerde(m.termino) ? ' dic-ok' : ''}" data-w="${dEsc(m.termino)}" title="Término del glosario: ${dEsc(m.termino)}">${dEsc(txt.slice(a, b))}</span>`;
+      last = b;
+    }
+    return out + palabrasClic(dEsc(txt.slice(last)));
+  }
+  function listaG(defs) {
+    let n = 0;
+    return defs.map(d => `<div class="dic-def"><p><b>${++n}.</b> ${defConTerminos(d.texto)}</p><div class="dic-pie">— ${pieG(d)}</div></div>`).join('');
+  }
+  function cabG(loc) {
+    const ctx = str(subj && subj.contexto), ori = str(clsObj && clsObj.origen);
+    return `<div class="dic-meta">Glosario${ctx ? ' · Contexto: ' + dEsc(ctx) : ' · todos los contextos'}${ori ? ' · Origen de la clase (va primero): ' + dEsc(ori) : ''}${loc ? ' · Glosario local (sin autor, va primero)' : ''}` +
+      (G_USER ? ` · ${dEsc(G_USER.nombre_usuario || G_USER.nombre || G_USER.codigo || '')} <button class="dic-link" data-gsalir="1">cambiar código</button>` : '') + `</div>`;
+  }
+  const loginG = (msg) => `<div class="dic-g"><div class="dic-meta">Glosario de la asignatura · para ver las definiciones que te corresponden ingresa tu código de participante</div>
+    <div class="dic-login"><input id="dicCod" type="password" autocomplete="off" autocapitalize="off" placeholder="Código de participante"><button class="dic-reint" data-gent="1">Entrar</button></div>
+    <div class="dic-err" id="dicErr">${msg ? dEsc(msg) : ''}</div></div>`;
+  /* ── Términos similares ──
+     Busca, entre los términos del glosario (local + servidor), los que se parecen al término abierto:
+     1) lo contienen o están contenidos en él (médula ↔ médula espinal) · 2) comparten una palabra significativa
+     (misma raíz: aprendizaje ↔ aprendizajes) · 3) se escriben casi igual (diferencia de 1–2 letras). */
+  function distLev(a, b) {
+    if (a === b) return 0;
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  const STOP = new Set(['de','del','la','las','el','los','un','una','y','o','en','a','por','para','con','al','se','que','su','sus']);
+  const raiz = x => { const k = nk(x); return k.length > 5 ? k.slice(0, Math.max(5, k.length - 2)) : k; };
+  const escRx = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function similares(w, max) {
+    const k = nk(w); if (!k || !TERM.size) return [];
+    const mia = new Set(lVar(k)), pals = x => nk(x).split(/[^\p{L}\p{N}]+/u).filter(p => p.length >= 4 && !STOP.has(p));
+    const kr = new Set(pals(k).map(raiz)), out = [];
+    const rx = x => new RegExp('(^|[^\\p{L}\\p{N}])' + escRx(x) + '([^\\p{L}\\p{N}]|$)', 'u'), re = rx(k);
+    for (const [c, nombre] of TERM) {
+      if (mia.has(c) || lVar(c).some(v => mia.has(v))) continue;      // el mismo término (o su plural)
+      let pt = 0;
+      if (re.test(c) || rx(c).test(k)) pt = 100;                         // uno contiene al otro como palabra(s) completa(s)
+      else {
+        const comunes = pals(c).map(raiz).filter(r => kr.has(r)).length;
+        if (comunes) pt = 60 + 10 * comunes;                             // comparten palabra o raíz
+        else if (k.length >= 5 && c.length >= 5 && distLev(k, c) <= (k.length >= 9 ? 2 : 1)) pt = 40;   // casi iguales
+      }
+      if (pt) out.push({ n: nombre, pt });
+    }
+    out.sort((a, b) => (b.pt - a.pt) || a.n.localeCompare(b.n, 'es'));
+    return out.slice(0, max || 12).map(x => x.n);
+  }
+  /* Bloque al final de la lista de definiciones: cada término se toca para abrir su definición */
+  function bloqueSim(w) {
+    const l = similares(w); if (!l.length) return '';
+    return `<div class="dic-sim"><h5>Términos similares</h5><div class="dic-sim-lista">${l.map(n => `<span class="dic-w dic-t${esVerde(n) ? ' dic-ok' : ''}" data-w="${dEsc(n)}" title="Término del glosario: ${dEsc(n)}">${dEsc(n)}</span>`).join('')}</div></div>`;
+  }
+  /* Arma el bloque con UNA sola lista: glosario local (sin autor) + glosario del servidor. */
+  function bloqueG(w, ts, aviso) {
+    const ori = nk(clsObj && clsObj.origen), todas = ts.flatMap(t => t.defs.map(d => Object.assign({ t }, d)));
+    if (!todas.length) return { hay: false, html: `<div class="dic-g">${cabG()}<div class="dic-pie">«${dEsc(w)}» no tiene definiciones en este glosario.</div>${bloqueSim(w)}${aviso || ''}</div>` };
+    /* Orden:
+       0) glosario LOCAL (no tiene autor: va arriba del todo)
+       1) sin autor y del origen de la clase · 2) sin autor del contexto y carpeta · 3) con autor, por año de más reciente a más antiguo
+       (las que no traen año van al final de ese grupo, en su orden original). «Sin autor» = el texto no termina en « — Autor, año». */
+    const colaAutor = d => { const m = str(d.texto).match(/\s[—–]\s[^—–]{1,120}$/); return m ? m[0] : ''; };
+    const conAutor = d => !!colaAutor(d);
+    const anioDe = d => { const y = colaAutor(d).match(/\b(1[5-9]\d{2}|20\d{2})\b/g); return y ? +y[y.length - 1] : 0; };
+    const rango = d => d.local ? -1 : conAutor(d) ? 2 : (ori && nk(d.origen) === ori) ? 0 : 1;
+    const ordenadas = todas.map((d, i) => [rango(d), i, d]).sort((x, y) => {
+      if (x[0] !== y[0]) return x[0] - y[0];
+      if (x[0] === 2) return (anioDe(y[2]) - anioDe(x[2])) || (x[1] - y[1]);
+      return ((x[2].central === 1 ? 0 : 1) - (y[2].central === 1 ? 0 : 1)) || (x[1] - y[1]);
+    }).map(x => x[2]);
+    const nombres = [...new Set(ts.map(t => t.termino + (t.carpeta ? ' — ' + t.carpeta : '')))];
+    const tit = (ts.filter(t => !t.local).length > 1 || ts.some(t => nk(t.termino) !== nk(w))) ? `<h4>${nombres.map(dEsc).join(' · ')}</h4>` : '';
+    return { hay: true, html: `<div class="dic-g">${cabG(ts.some(t => t.local))}${tit}${listaG(ordenadas)}${bloqueSim(w)}${aviso || ''}</div>` };
+  }
+  /* Pinta el bloque del glosario. Devuelve true si la palabra tiene definiciones (locales o del servidor). */
+  async function cargarGlosario(w, me) {
+    const loc = lBuscar(w);                                  // glosario local: se muestra aunque no haya código de participante
+    const pintaLoc = () => { const b = bloqueG(w, loc); dG.innerHTML = b.html; return b.hay; };
+    if (!(G_TOKEN || G_COD)) {
+      if (!loc.length) { dG.innerHTML = loginG(''); return false; }
+      pintaLoc(); dG.insertAdjacentHTML('beforeend', loginG('')); return true;
+    }
+    if (loc.length) pintaLoc();                              // lo local aparece ya, mientras llega el servidor
+    else dG.innerHTML = `<div class="dic-g"><div class="dic-vacio">Buscando «${dEsc(w)}» en el glosario…</div></div>`;
+    let ts;
+    try { ts = await gBuscar(w); }
+    catch (e) {
+      if (me !== tk) return false;
+      const msg = e.status === 401 ? 'Tu código ya no es válido. Ingresa el código de participante.' : 'Glosario: ' + (e.message || e);
+      const aviso = e.status === 401 ? loginG(msg) : `<div class="dic-g"><div class="dic-err">${dEsc(msg)}</div></div>`;
+      if (loc.length) { pintaLoc(); dG.insertAdjacentHTML('beforeend', aviso); return true; }
+      dG.innerHTML = aviso; return false;
+    }
+    if (me !== tk) return false;
+    const b = bloqueG(w, loc.concat(ts));
+    dG.innerHTML = b.html; return b.hay;
+  }
+  /* Diccionario de español (3 fuentes a la vez) */
+  async function cargarExterno(w, me) {
+    if (!dE) return;
+    reg = null; mostrada = ''; clicUsuario = false;
+    dE.innerHTML = `<div class="dic-vacio">Buscando «${dEsc(w)}» en el diccionario…</div>`;
+    let r;
+    try { r = await buscarDic(w, parc => { if (me === tk) { reg = { palabra: w, fuentes: parc, pend: true }; pintar(-1, true); } }); }
+    catch (e) { if (me === tk) dE.innerHTML = `<div class="dic-vacio">No se pudo consultar el diccionario (¿sin conexión?).<br><br><button class="dic-reint" data-reint="1">Reintentar</button></div>`; return; }
+    if (me !== tk) return;
+    if (!r) { dE.innerHTML = `<div class="dic-vacio">No se encontró «${dEsc(w)}» en el diccionario.</div>`; return; }
+    reg = r; pintar(-1, true);
+  }
+  let dG = null, dE = null;
+  async function cargar(w) {
+    const me = ++tk; actual = w; reg = null; mostrada = ''; clicUsuario = false; tit.textContent = w; inp.value = w; setCompo(false); bVolver.disabled = !hist.length;
+    cuerpo.innerHTML = '<div id="dicG"></div><div id="dicE"></div>';
+    dG = cuerpo.querySelector('#dicG'); dE = cuerpo.querySelector('#dicE');
+    const hay = await cargarGlosario(w, me);      // con definiciones del glosario: van primero y el diccionario queda como botón
+    if (me !== tk) return;
+    if (hay) dE.innerHTML = '<button class="dic-reint" data-extver="1">📖 Ver en el diccionario de español</button>';
+    else cargarExterno(w, me);
+  }
+  async function entrarG() {
+    const inp = document.getElementById('dicCod'), err = document.getElementById('dicErr'), c = inp && inp.value.trim();
+    if (!c) { if (err) err.textContent = 'Escribe tu código.'; return; }
+    if (err) err.textContent = 'Entrando…';
+    try { if (await gLoginPost(c)) { gCache.clear(); cargar(actual); cargarTerminos(); } else if (err) err.textContent = 'Código no reconocido.'; }
+    catch (e) { if (err) err.textContent = e.message; }
+  }
+  function abrir(w, push) {
+    if (push && actual) hist.push(actual);
+    if (!push) hist = [];
+    panel.hidden = false; document.body.classList.add('dic-open');
+    cargar(w);
+  }
+  function cerrar() { panel.hidden = true; document.body.classList.remove('dic-open'); hist = []; actual = ''; tk++; setCompo(false); }
+
+  cuerpo.addEventListener('click', e => {
+    const bf = e.target.closest('button[data-fu]');
+    if (bf && reg) { clicUsuario = true; FU_PREF = etiqueta(reg.fuentes[+bf.dataset.fu]); try { localStorage.setItem(DIC_FU_KEY, FU_PREF); } catch (x) {} pintar(+bf.dataset.fu); return; }
+    if (e.target.closest('[data-reint]')) { cargarExterno(actual, tk); return; }
+    if (e.target.closest('[data-extver]')) { cargarExterno(actual, tk); return; }
+    if (e.target.closest('[data-gent]')) { entrarG(); return; }
+    if (e.target.closest('[data-gsalir]')) { G_TOKEN = ''; G_USER = null; G_COD = ''; gGuardar(); gCache.clear(); setTerminos(unirTerm([])); resaltar(); cargar(actual); return; }
+    const w = e.target.closest('.dic-w'); if (w) { if (compo) anadir(w.dataset.w); else abrir(w.dataset.w, true); }
+  });
+  cuerpo.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'dicCod') entrarG(); });
+  bVolver.onclick = () => { if (hist.length) cargar(hist.pop()); };
+  document.getElementById('dicCerrar').onclick = cerrar;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) cerrar(); });
+
+  /* ── Modo "definir": tocar una palabra del contenido ── */
+  let modo = false; try { modo = localStorage.getItem(DIC_MODE_KEY) === '1'; } catch (e) {}
+  const btn = document.getElementById('dicBtn');
+  function aplicarModo() { btn.classList.toggle('dic-on', modo); document.body.classList.toggle('dic-mode', modo); }
+  btn.onclick = ev => {
+    ev.stopPropagation(); modo = !modo; aplicarModo();
+    try { modo ? localStorage.setItem(DIC_MODE_KEY, '1') : localStorage.removeItem(DIC_MODE_KEY); } catch (e) {}
+    if (!modo) cerrar();
+  };
+  aplicarModo();
+
+  const LETRA = /[\p{L}\p{M}]/u, UNION = /['’-]/;
+  function palabraEn(x, y) {
+    let r = null;
+    if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(x, y);
+    else if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); if (p) { r = document.createRange(); r.setStart(p.offsetNode, p.offset); } }
+    if (!r || r.startContainer.nodeType !== 3) return '';
+    const t = r.startContainer.nodeValue; let a = r.startOffset, b = a;
+    while (a > 0 && (LETRA.test(t[a - 1]) || (UNION.test(t[a - 1]) && a > 1 && LETRA.test(t[a - 2])))) a--;
+    while (b < t.length && (LETRA.test(t[b]) || (UNION.test(t[b]) && b + 1 < t.length && LETRA.test(t[b + 1])))) b++;
+    const w = t.slice(a, b); if (w.length < 2) return '';
+    const rg = document.createRange(); rg.setStart(r.startContainer, a); rg.setEnd(r.startContainer, b);
+    const tol = 4; // el toque debe caer sobre la palabra, no en el espacio en blanco
+    for (const c of rg.getClientRects()) if (x >= c.left - tol && x <= c.right + tol && y >= c.top - tol && y <= c.bottom + tol) return w;
+    return '';
+  }
+
+  /* ── Subrayar en el contenido los términos del glosario (de una palabra o compuestos) ──
+     Lista de términos = carpeta (contexto) de la asignatura. Se busca primero el término más largo. */
+  let TERM = new Map(), TERM_MAXN = 1;
+  function setTerminos(nombres) {
+    TERM = new Map(); TERM_MAXN = 1;
+    for (const n of nombres) { const k = nk(n); if (!k) continue; TERM.set(k, n); const c = k.split(' ').length; if (c > TERM_MAXN) TERM_MAXN = c; }
+  }
+  const TOK = /[\p{L}\p{M}\p{N}]+(?:['’-][\p{L}\p{M}\p{N}]+)*/gu;
+  // tolera plural simple (célula / células, hormona / hormonas, nervio / nervios)
+  const variantes = k => { const r = [k]; if (k.endsWith('es') && k.length > 4) r.push(k.slice(0, -2)); if (k.endsWith('s') && k.length > 3) r.push(k.slice(0, -1)); return r; };
+  function hallarTermino(txt, toks, i) {
+    for (let n = Math.min(TERM_MAXN, toks.length - i); n >= 1; n--) {
+      let ok = true;
+      for (let j = i; j < i + n - 1; j++) if (!/^\s+$/.test(txt.slice(toks[j].fin, toks[j + 1].ini))) { ok = false; break; }
+      if (!ok) continue;
+      const k = nk(txt.slice(toks[i].ini, toks[i + n - 1].fin));
+      for (const v of variantes(k)) if (TERM.has(v)) return { n, termino: TERM.get(v) };
+    }
+    return null;
+  }
+  function resaltarNodo(nodo) {
+    const txt = nodo.nodeValue, toks = [...txt.matchAll(TOK)].map(m => ({ ini: m.index, fin: m.index + m[0].length }));
+    if (!toks.length) return;
+    const frag = document.createDocumentFragment(); let last = 0, i = 0, hubo = false;
+    while (i < toks.length) {
+      const m = hallarTermino(txt, toks, i);
+      if (m) {
+        const a = toks[i].ini, b = toks[i + m.n - 1].fin;
+        if (a > last) frag.appendChild(document.createTextNode(txt.slice(last, a)));
+        const sp = document.createElement('span'); sp.className = 'gl-t' + (esVerde(m.termino) ? ' gl-ok' : ''); sp.dataset.t = m.termino; sp.title = 'Término del glosario: ' + m.termino;
+        sp.textContent = txt.slice(a, b); frag.appendChild(sp);
+        last = b; i += m.n; hubo = true;
+      } else i++;
+    }
+    if (!hubo) return;
+    if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+    nodo.replaceWith(frag);
+  }
+  function resaltar() {
+    const rootEl = document.getElementById('root'); if (!rootEl) return;
+    rootEl.querySelectorAll('.gl-t').forEach(e => e.replaceWith(...e.childNodes));
+    rootEl.querySelectorAll('.gl-w').forEach(e => { e.classList.remove('gl-w', 'gl-ok'); delete e.dataset.t; });
+    rootEl.normalize();
+    if (!TERM.size) return;
+    const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) { const p = n.parentElement; return (n.nodeValue && n.nodeValue.trim() && p && !p.closest(PW_EXCLUIR)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; }
+    });
+    const nodos = []; while (walker.nextNode()) nodos.push(walker.currentNode);
+    nodos.forEach(resaltarNodo);
+  }
+  async function cargarTerminos() {
+    setTerminos(unirTerm([])); resaltar();   // los términos del glosario local siempre se subrayan
+    if (!gHaySesion()) return;
+    const ctx = nk(subj && subj.contexto), KC = 'study_terminos_' + (ctx || '*');
+    const KO = 'study_terminos_ori_' + (ctx || '*') + '|' + oriClase();
+    try { const o = JSON.parse(localStorage.getItem(KO) || 'null'); if (Array.isArray(o)) ORI_SET = new Set(o); } catch (e) {}
+    try { const c = JSON.parse(localStorage.getItem(KC) || 'null'); if (Array.isArray(c)) { setTerminos(unirTerm(c)); resaltar(); } } catch (e) {}
+    try {
+      const set = new Map(), conOri = new Set(), ori = oriClase(), PAG = 300;
+      for (let off = 0; ; off += PAG) {
+        const r = await gApi('/terminos?con_definiciones=1&limit=' + PAG + '&offset=' + off), ts = r.terminos || [];
+        for (const t of ts) if (!ctx || nk(t.carpeta) === ctx) {
+          set.set(nk(t.termino), str(t.termino));
+          if (ori && Array.isArray(t.definiciones) && t.definiciones.some(d => nk(d && d.origen) === ori)) conOri.add(nk(t.termino));
+        }
+        if (ts.length < PAG) break;
+      }
+      const l = [...set.values()];
+      try { localStorage.setItem(KC, JSON.stringify(l)); localStorage.setItem(KO, JSON.stringify([...conOri])); } catch (e) {}
+      ORI_SET = conOri;
+      setTerminos(unirTerm(l)); resaltar();
+    } catch (e) {}
+  }
+  cargarTerminos();
+
+  /* Captura: antes que la lógica de "palabras" (.pw) y los plegables de las secciones.
+     Un término subrayado abre su definición siempre; el resto de palabras, solo con el modo 📖 activo. */
+  document.addEventListener('click', ev => {
+    if (/\S\s\S/.test(textoSel())) return;   // selección de varias palabras: la atiende selMulti()
+    const rootEl = document.getElementById('root');
+    if (!rootEl || !rootEl.contains(ev.target)) return;
+    if (ev.target.closest('button, a, input, textarea, select, label, .subtitulo-chevron, .subtema-chevron, .subtemas-badge, .subtema-num, .subtitulo-idx, .error-box')) return;
+    const gt = ev.target.closest('.gl-t');
+    if (!gt && !modo) return;
+    const w = gt ? gt.dataset.t : palabraEn(ev.clientX, ev.clientY);
+    if (!w) return;
+    ev.preventDefault(); ev.stopPropagation();
+    if (compo) anadir(w); else abrir(w, false);
+  }, true);
+
+  /* Seleccionar de 2 a 6 palabras seguidas del contenido (con el modo 📖 activo) abre ese término compuesto */
+  const dentroSel = n => (n => { const r = document.getElementById('root'); return !!r && r.contains(n); })(n);
+  function selMulti() {
+    if (!modo) return;
+    const s = window.getSelection(); if (!s || s.isCollapsed || !s.rangeCount) return;
+    const nodo = s.anchorNode && (s.anchorNode.nodeType === 3 ? s.anchorNode.parentElement : s.anchorNode);
+    if (!nodo || !dentroSel(nodo) || nodo.closest('input, textarea, #dicPanel')) return;
+    const t = s.toString().replace(/\s+/g, ' ').trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+    const n = t ? t.split(' ').length : 0;
+    if (n < 2 || n > 6 || t.length > 80 || !/^[\p{L}\p{M}\p{N}]+(?:[ '’-][\p{L}\p{M}\p{N}]+)*$/u.test(t)) return;
+    s.removeAllRanges();
+    if (compo) anadir(t); else abrir(t, false);
+  }
+  document.addEventListener('mouseup', () => setTimeout(selMulti, 30));
+  document.addEventListener('touchend', () => setTimeout(selMulti, 350));
+})();
 </script>
 </body>
 </html>

@@ -6,6 +6,7 @@
   // para que no importe cómo esté escrito el nombre real del archivo (Contenido.html, etc).
   var PARENT_MAP = {
     'clases.html':             'index.html',
+    'usuarios.html':           'index.html',
     'tematizacion.html':       'clases.html',
     // páginas de materiales de una clase → SIEMPRE vuelven a tematizacion.html (materiales de esa clase)
     'contenido.html':          'tematizacion.html',
@@ -32,6 +33,10 @@
       if (parent === 'clases.html' && sId)       dest = 'clases.html?s=' + sId;
       if (parent === 'tematizacion.html' && sId && cId) dest = 'tematizacion.html?s=' + sId + '&c=' + cId;
       if (parent === 'index.html')                dest = 'index.html';
+
+      // Páginas de materiales SIN clase (p. ej. estudio del glosario cruzado: estudio.html?s=…&cross=…)
+      // → no hay tematizacion de la que colgar: vuelven a la pantalla de la asignatura.
+      if (parent === 'tematizacion.html' && sId && !cId) dest = 'clases.html?s=' + sId;
 
       window.location.replace(dest);
     } else {

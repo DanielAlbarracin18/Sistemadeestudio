@@ -519,7 +519,165 @@
   .plantilla-table { width: 100%; border-collapse: collapse; background: var(--white); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
   .plantilla-table td { border-bottom: 1px solid var(--rule); padding: .55rem .8rem; font-size: .84rem; }
   .plantilla-table td:first-child { width: 38%; font-weight: 600; color: var(--ink-soft); background: #faf9f6; }
+
+  /* ── Palabras (4+ letras): flecha para elegir cómo verlas ── */
+  .pw-t { cursor: pointer; }
+  .pw-t:not(.m-completa):not(.m-letrasColor) { display: inline-block; min-width: 1.9em; text-align: center; background: #eceff4; color: var(--ink); border: 1px solid var(--rule); border-radius: 5px; padding: 0 .35em; font-weight: 700; line-height: 1.5; cursor: pointer; white-space: nowrap; }
+  .pw-t.m-simbolos, .pw-t.m-simbolosNum { white-space: normal; max-width: 100%; letter-spacing: .02em; }
+  .pw-s { display: inline-block; margin: 0 .1em; }
+  /* Modos de signos: la fuente SIEMPRE es Aptos Narrow (se fuerza con !important) */
+  .pw-t.m-simbolos, .pw-t.m-simbolosNum, .pw-t.m-signoInicial, .pw-t.m-signoInicialNum,
+  .pw-t.m-simbolos .pw-s, .pw-t.m-simbolosNum .pw-s {
+    font-family: 'Aptos Narrow', 'Aptos Narrow Display', 'Arial Narrow', sans-serif-condensed, sans-serif !important;
+    font-stretch: condensed;
+  }
+  /* Flechas de los signos: fuente propia, más anchas y marcadas, sin negrilla.
+     Para probar otra fuente basta cambiar --font-flechas */
+  :root { --font-flechas: ui-sans-serif, system-ui, sans-serif; }
+  .pw-ar { display: inline-block; font-family: var(--font-flechas) !important; font-weight: 400 !important; font-stretch: normal !important; font-size: 1.2em; line-height: 1; vertical-align: -0.04em; }
+  /* En signos el color es el de la primera letra de la palabra; el contorno negro mantiene legibles los colores claros */
+  .pw-t.m-simbolos, .pw-t.m-simbolosNum, .pw-t.m-signoInicial, .pw-t.m-signoInicialNum {
+    text-shadow: .5px .5px 1px #000, -.5px -.5px 1px #000, .5px -.5px 1px #000, -.5px .5px 1px #000;
+  }
+  .pw-t.m-conteoColor { border-radius: 99px; border-color: rgba(0,0,0,.25); }
+  .pw-a { position: relative; border: none; background: none; color: var(--ink-faint); cursor: pointer; font-size: .8em; padding: 0 .2em; margin: 0 .1em; opacity: .7; font-family: inherit; line-height: 1; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .pw-a::after { content: ''; position: absolute; left: -.55em; right: -.55em; top: -.7em; bottom: -.7em; } /* área táctil ≈ 24×24 px */
+  .pw-l { font-weight: 700; text-shadow: .5px .5px 1px #000, -.5px -.5px 1px #000, .5px -.5px 1px #000, -.5px .5px 1px #000; }
+  .pw-a:hover, .pw-a:focus-visible { opacity: 1; color: var(--violet); }
+  .pw-menu { position: fixed; z-index: 700; display: none; min-width: 11.5rem; background: var(--white); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: .3rem; }
+  .pw-menu.open { display: block; }
+  .pw-menu .pw-title { font-size: .62rem; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--ink-faint); padding: .3rem .6rem .15rem; }
+  .pw-menu button { display: flex; align-items: center; gap: .5rem; width: 100%; text-align: left; background: none; border: none; padding: .45rem .6rem; border-radius: 7px; font: inherit; font-size: .82rem; cursor: pointer; color: var(--ink); }
+  .pw-menu button:hover { background: var(--violet-lt); }
+  .pw-menu button .dot { width: .9em; color: var(--violet); font-weight: 700; }
+  .pw-menu button.on { font-weight: 700; }
+  .gen-pre { background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 10px; font-size: .75rem; line-height: 1.5; overflow: auto; white-space: pre; max-height: 60vh; }
+  .gen-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 12px; background: var(--white); }
+  .gen-card-title { font-weight: 700; font-size: .95rem; margin-bottom: .6rem; color: var(--ink); }
+  .gen-gap { margin-top: .75rem; }
+  /* Imágenes (base64 dentro del JSON) */
+  .img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+  .img-grid.one { grid-template-columns: minmax(0, 1fr); }
+  .img-fig { margin: 0; background: var(--white); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .img-fig img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; background: #f8fafc; cursor: zoom-in; }
+  .img-fig figcaption { padding: .55rem .75rem; font-size: .78rem; color: var(--ink-soft); border-top: 1px solid var(--rule); }
+  .img-fig figcaption small { display: block; color: var(--ink-faint); font-size: .7rem; margin-top: .15rem; }
+  .img-lb { position: fixed; inset: 0; z-index: 1000; background: rgba(15,15,26,.95); display: flex; flex-direction: row; }
+  .img-lb-stage { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; }
+  .img-lb-main { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: auto; padding: 3.4rem 3.6rem 1rem; }
+  .img-lb-main img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; }
+  .img-lb.full .img-lb-main { align-items: flex-start; justify-content: flex-start; }
+  .img-lb.full .img-lb-main img { max-width: none; max-height: none; cursor: zoom-out; }
+  .img-lb-info { flex: 0 0 340px; max-width: 38vw; overflow-y: auto; background: #fff; color: var(--ink); padding: 3.6rem 1.1rem 1.2rem; font-size: .85rem; line-height: 1.5; }
+  .img-lb.noinfo .img-lb-info { display: none; }
+  .img-lb-info h3 { font-size: 1rem; line-height: 1.3; margin-bottom: .5rem; }
+  .inf-k { font-size: .66rem; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--ink-faint); margin-top: .75rem; }
+  .inf-v { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .inf-sub { margin: .2rem 0 0 .4rem; padding-left: .6rem; border-left: 2px solid var(--rule); }
+  .img-lb-info ul { margin: .2rem 0 0 1.1rem; }
+  .img-lb-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 64px; border: none; border-radius: 12px; background: rgba(15,15,26,.7); color: #fff; font-size: 2rem; line-height: 1; cursor: pointer; }
+  .img-lb-nav.prev { left: .5rem; } .img-lb-nav.next { right: .5rem; }
+  .img-lb-nav:hover { background: rgba(79,70,229,.85); }
+  .img-lb-n { position: absolute; top: .8rem; left: 50%; transform: translateX(-50%); z-index: 2; max-width: 55%; padding: .3rem .8rem; border-radius: 99px; background: rgba(0,0,0,.55); color: #fff; font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+  .img-lb-n:empty { display: none; }
+  .img-lb-x { position: fixed; top: .6rem; right: .8rem; z-index: 1001; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(15,15,26,.75); color: #fff; font-size: 1.1rem; cursor: pointer; }
+  .img-lb-it { position: fixed; top: .6rem; left: .8rem; z-index: 1001; height: 40px; padding: 0 .9rem; border-radius: 99px; border: none; background: rgba(15,15,26,.75); color: #fff; font-size: .8rem; cursor: pointer; }
+  @media (max-width: 700px) {
+    .img-lb { flex-direction: column; }
+    .img-lb-stage { flex: 1 1 0; }
+    .img-lb-main { padding: 3.4rem .5rem .5rem; }
+    .img-lb-info { flex: 0 0 auto; max-width: none; max-height: 42vh; padding: 1rem; border-top: 3px solid var(--violet); }
+    .img-lb-nav { width: 38px; height: 54px; }
+    .img-lb-n { max-width: 40%; }
+  }
+  .header-back.pw-on { background: rgba(255,255,255,.2); }
+  /* ── Definir palabras (3 fuentes: Diccionario, Wikcionario, Wikipedia) ── */
+  .header-back.dic-on { background: rgba(255,255,255,.2); }
+  body.dic-mode #root { cursor: help; }
+  body.dic-open { padding-bottom: 52vh; }
+  .dic-panel { position: fixed; left: 0; right: 0; bottom: 0; height: 52vh; z-index: 600; display: flex; flex-direction: column; background: var(--white); border-top: 2px solid var(--violet); box-shadow: 0 -6px 20px rgba(0,0,0,.22); }
+  .dic-panel[hidden] { display: none; }
+  .dic-cab { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; border-bottom: 1px solid var(--rule); }
+  .dic-cab strong { flex: 1; min-width: 0; font-family: 'Lora', Georgia, serif; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dic-cab button, .dic-tabs button, .dic-reint { background: var(--white); border: 1px solid var(--rule); border-radius: 7px; padding: .35rem .7rem; font: inherit; font-size: .8rem; cursor: pointer; color: var(--ink); }
+  .dic-cab button:disabled { opacity: .4; cursor: default; }
+  .dic-tabs { display: flex; gap: .4rem; margin-bottom: .6rem; flex-wrap: wrap; }
+  .dic-tabs button.on { background: var(--violet); border-color: var(--violet); color: #fff; font-weight: 600; }
+  .dic-cuerpo { flex: 1; overflow: auto; padding: .8rem 1rem 1.2rem; max-width: 760px; width: 100%; margin: 0 auto; }
+  .dic-meta { font-size: .72rem; color: var(--ink-faint); margin-bottom: .6rem; }
+  .dic-def { padding: .5rem 0; border-bottom: 1px solid var(--rule); }
+  .dic-def p { margin: 0; }
+  .dic-pie { font-size: .76rem; color: var(--ink-soft); margin-top: .2rem; }
+  .dic-vacio { color: var(--ink-soft); padding: .8rem 0; }
+  .dic-w { cursor: pointer; border-radius: 3px; }
+  .dic-w:hover { background: var(--violet-lt); }
+  .dic-t { text-decoration: underline; text-decoration-color: var(--violet); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .dic-comp { display: flex; gap: .4rem; padding: .4rem .75rem; border-bottom: 1px solid var(--rule); }
+  .dic-comp input { flex: 1; min-width: 0; padding: .35rem .6rem; border: 1px solid var(--rule); border-radius: 7px; font: inherit; font-size: .85rem; }
+  .dic-comp input.comp { border-color: var(--violet); background: var(--violet-lt); }
+  .dic-comp button { background: var(--white); border: 1px solid var(--rule); border-radius: 7px; padding: .35rem .6rem; font: inherit; font-size: .8rem; cursor: pointer; color: var(--ink); white-space: nowrap; }
+  .dic-comp button.on { background: var(--violet); border-color: var(--violet); color: #fff; font-weight: 600; }
+  .dic-g { padding-bottom: .7rem; margin-bottom: .8rem; border-bottom: 2px solid var(--violet-lt); }
+  .dic-g h4 { font-size: .86rem; margin: .5rem 0 .1rem; }
+  .dic-login { display: flex; gap: .4rem; margin-top: .4rem; }
+  .dic-login input { flex: 1; min-width: 0; padding: .4rem .6rem; border: 1px solid var(--rule); border-radius: 7px; font: inherit; }
+  .dic-err { color: var(--rose); font-size: .78rem; margin-top: .3rem; }
+  .dic-g details { margin-top: .5rem; }
+  .dic-g summary { cursor: pointer; font-size: .8rem; color: var(--violet); }
+  .dic-sim { margin-top: .8rem; padding-top: .6rem; border-top: 1px dashed var(--rule); }
+  .dic-sim h5 { font-size: .8rem; margin: 0 0 .4rem; color: var(--ink-soft); font-weight: 600; }
+  .dic-sim-lista { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .dic-sim .dic-w { background: var(--violet-lt); padding: .2rem .6rem; border-radius: 999px; font-size: .8rem; }
+  .dic-sim .dic-w:hover { background: var(--violet); color: #fff; }
+  .gl-t, .gl-w .pw-t { text-decoration: underline; text-decoration-color: var(--violet); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .gl-t { cursor: pointer; }
+  .gl-t:hover { background: var(--violet-lt); }
+  /* Término del glosario LOCAL o con definición del MISMO ORIGEN de la clase → subrayado verde */
+  .gl-t.gl-ok, .gl-w.gl-ok .pw-t, .dic-t.dic-ok { text-decoration-color: var(--emerald); }
+  .gl-t.gl-ok:hover, .dic-w.dic-ok:hover { background: var(--emerald-lt); }
+  .dic-link { background: none; border: none; color: var(--violet); cursor: pointer; font: inherit; font-size: .72rem; padding: 0; text-decoration: underline; }
+
+  /* ── Dictado por sección ── */
+  .dict-btn { background: transparent; border: 1px solid var(--rule); border-radius: 7px; padding: .12rem .45rem; font-size: .85rem; line-height: 1.3; cursor: pointer; color: var(--ink-soft); flex-shrink: 0; font-family: inherit; }
+  .dict-btn:hover { background: var(--violet-lt); }
+  .dict-btn.on { background: var(--violet); border-color: var(--violet); color: #fff; }
+  .dict-btn:focus-visible, .dict-panel button:focus-visible, .dict-panel select:focus-visible, .dict-panel input:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+  .dict-target { outline: 3px solid var(--violet); outline-offset: 6px; border-radius: 10px; scroll-margin-top: 80px; }
+  body.dict-open { padding-bottom: 46vh; }
+  body.dict-open .quiz-fab { display: none !important; }
+  .dict-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 650; max-height: 48vh; overflow: auto; background: var(--white); color: var(--ink); border-top: 2px solid var(--violet); box-shadow: 0 -6px 20px rgba(0,0,0,.22); padding: .7rem 1rem calc(.9rem + env(safe-area-inset-bottom, 0px)); }
+  .dict-panel[hidden] { display: none; }
+  .dict-in { max-width: 760px; margin: 0 auto; }
+  .dict-cab { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; }
+  .dict-cab strong { flex: 1; min-width: 0; font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dict-panel button, .dict-panel select { font: inherit; font-size: .85rem; padding: .4rem .8rem; border-radius: 8px; border: 1px solid var(--rule); background: var(--white); color: var(--ink); cursor: pointer; }
+  .dict-panel button.main { background: var(--violet); border-color: var(--violet); color: #fff; font-weight: 700; }
+  .dict-bar { height: 6px; background: var(--rule); border-radius: 3px; overflow: hidden; margin-bottom: .5rem; }
+  .dict-bar i { display: block; height: 100%; width: 0; background: var(--violet); }
+  @media (prefers-reduced-motion: no-preference) { .dict-bar i { transition: width .2s; } }
+  #dictStatus { font-size: .78rem; color: var(--ink-soft); margin-bottom: .35rem; }
+  #dictCur { white-space: pre-line; font-family: 'Lora', Georgia, serif; font-size: 1.15rem; line-height: 1.5; min-height: 3em; padding: .6rem .75rem; border-radius: 8px; background: var(--violet-lt); color: var(--ink); }
+  #dictCur.hide { color: transparent; text-shadow: none; user-select: none; }
+  .dict-hint { margin-top: .5rem; font-size: .75rem; color: var(--ink-soft); }
+  .dict-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .6rem; }
+  .dict-set { margin-top: .6rem; font-size: .8rem; }
+  .dict-set summary { cursor: pointer; color: var(--violet); }
+  .dict-set label { display: inline-flex; align-items: center; gap: .35rem; margin: .4rem .9rem 0 0; color: var(--ink-soft); }
+  #dictCur.hide, #dictCur.hide * { color: transparent !important; background: transparent !important; border-color: transparent !important; text-shadow: none; }
+  .sg { color: #b91c1c; font-weight: 700; background: rgba(185,28,28,.10); border-radius: 4px; padding: 0 .08em; }
+  .sg-n { display: inline-block; font: 600 .56em/1.2 Inter, system-ui, sans-serif; color: #fff; background: #b91c1c; border-radius: 4px; padding: .05em .35em; margin: 0 .2em 0 .1em; vertical-align: .55em; white-space: nowrap; }
+  .sg-chip { display: inline-block; font: 700 .62em/1.3 Inter, system-ui, sans-serif; color: #b91c1c; border: 1px dashed #b91c1c; border-radius: 99px; padding: 0 .5em; margin-left: .3em; vertical-align: .15em; white-space: nowrap; }
+  .tl { text-decoration: underline wavy #0891b2; text-underline-offset: 3px; }
+  .has-dict-c { position: relative; }
+  .dict-btn.dict-c { position: absolute; top: .3rem; right: .3rem; z-index: 3; padding: .05rem .35rem; font-size: .72rem; opacity: .65; background: var(--white); }
+  .dict-btn.dict-c:hover, .dict-btn.dict-c.on, .dict-btn.dict-c:focus-visible { opacity: 1; }
+  .dict-keys label { display: flex; align-items: center; gap: .4rem; margin: .3rem 0 0; }
+  .dict-keys-act { display: flex; gap: .4rem; margin-top: .45rem; }
+  .dict-keys-act button { padding: .2rem .6rem !important; font-size: .75rem !important; }
+  #dictKeys { max-height: 9.5rem; overflow: auto; margin-top: .2rem; }
 </style>
+  <script src="cordova.js" onerror="void 0"></script>
+  <script src="_tts.js" onerror="void 0"></script>
 </head>
 <body>
 
@@ -530,6 +688,8 @@
     <h2 id="headerClass">Contenido</h2>
   </div>
   <span class="header-badge" id="headerBadge" style="display:none;"></span>
+  <button class="header-back" id="pwBtn" onclick="pwGlobalMenu(event)" title="Palabras de 4+ letras: elegir cómo verlas">🔤</button>
+  <button class="header-back" id="dicBtn" title="Definir palabras: tocar una palabra muestra su definición en 3 fuentes">📖</button>
   <button class="quiz-fab" id="quizFab" onclick="openQuiz()" style="display:none;">
     <span>🧠</span><span class="fab-label">Practicar</span>
   </button>
@@ -552,6 +712,44 @@
         <span>Generando preguntas desde el contenido…</span>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="dic-panel" id="dicPanel" hidden>
+  <div class="dic-cab"><button id="dicVolver" disabled>← Volver</button><strong id="dicTit"></strong><button id="dicCerrar" aria-label="Cerrar">✕</button></div>
+  <div class="dic-comp"><input id="dicIn" type="text" placeholder="Escribe o compón un término (ej.: médula espinal)" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="dicBuscar">Buscar</button><button id="dicComp" title="Componer: toca varias palabras, en orden, para unirlas en un término compuesto">＋ Componer</button></div>
+  <div class="dic-cuerpo" id="dicCuerpo"></div>
+</div>
+
+<div class="dict-panel" id="dictPanel" hidden role="region" aria-label="Dictado de la sección">
+  <div class="dict-in">
+    <div class="dict-cab"><span aria-hidden="true">🔊</span><strong id="dictTit"></strong><button id="dictClose" type="button" aria-label="Cerrar dictado">✕</button></div>
+    <div class="dict-bar"><i id="dictBar"></i></div>
+    <div id="dictStatus" aria-live="polite"></div>
+    <div id="dictCur"></div>
+    <div class="dict-row">
+      <button id="dictPrev" type="button">Anterior</button>
+      <button id="dictRep" type="button">Repetir</button>
+      <button id="dictNext" type="button" class="main">Siguiente (Enter)</button>
+    </div>
+    <div class="dict-hint">Enter: siguiente bloque · R o Espacio: repetir · Retroceso: anterior · Esc: cerrar</div>
+    <details class="dict-set dict-keys" open>
+      <summary id="dictKeysSum">Campos a dictar</summary>
+      <div class="dict-keys-act"><button id="dictKAll" type="button">Todos</button><button id="dictKNone" type="button">Ninguno</button></div>
+      <div id="dictKeys"></div>
+    </details>
+    <details class="dict-set">
+      <summary>Ajustes de voz</summary>
+      <label>Voz <select id="dictVoice"></select></label>
+      <label>Bloque de <select id="dictWords"><option value="5">5 palabras</option><option value="10">10 palabras</option><option value="15">15 palabras</option><option value="20">20 palabras</option></select></label>
+      <label>Velocidad <input id="dictRate" type="range" min="0.5" max="1.3" step="0.05" value="0.85"></label>
+      <label><input id="dictShow" type="checkbox"> Mostrar texto</label>
+      <label><input id="dictSigns" type="checkbox"> Mostrar signos de puntuación</label>
+      <label><input id="dictNames" type="checkbox"> Mostrar el nombre de cada signo</label>
+      <label><input id="dictLoop" type="checkbox"> Repetir en bucle</label>
+      <label><input id="dictTilde" type="checkbox"> Decir las tildes</label>
+      <label>Pausa <select id="dictGap"><option value="1">1 s</option><option value="2">2 s</option><option value="4">4 s</option><option value="6">6 s</option></select></label>
+    </details>
   </div>
 </div>
 
@@ -653,7 +851,7 @@ const TYPE_MAP = {
   academico:           { label: 'Académico/Esquema',     icon: '🎓', color: '#4f46e5', bg: '#e0e7ff', keys: ['metadatos','estructura_tesis'] },
 };
 function detectType(data) {
-  const rootKeys = Object.keys(data || {});
+  const rootKeys = Object.keys(data && typeof data === 'object' ? data : {});
   if (rootKeys.includes('formato_rompecabezas_leccion')) return 'leccion';
   if (rootKeys.includes('arcos')) return 'narrativa_historica';
   if (rootKeys.includes('ensenanzas')) return 'ensenanzas';
@@ -678,6 +876,7 @@ function isDoc(o) {
    Acepta: (a) documento plano, (b) objeto contenedor con uno o varios
    documentos anidados, (c) arreglo de documentos. */
 function unwrapDocs(data) {
+  if (data === null || typeof data !== 'object') return [{ key: null, data }];
   if (Array.isArray(data)) {
     const arr = data.filter(isDoc).map(d => ({ key: null, data: d }));
     if (arr.length) return arr;
@@ -730,9 +929,11 @@ function renderAcademico(d) {
     html += mkSection('🌐','Contexto y Campo','si-b', b, true);
   }
   const prob = d.definicion_del_problema || {};
-  if (hasVal(prob.pregunta_central)||hasVal(prob.formulacion_del_problema)) {
+  const probJust = prob.justificacion_de_la_pregunta || prob.justificacion || prob.relevancia;
+  if (hasVal(prob.pregunta_central)||hasVal(prob.formulacion_del_problema)||hasVal(probJust)) {
     let b = '';
     if (hasVal(prob.pregunta_central)) b += `<div class="tile aa" style="margin-bottom:1rem;"><div class="t-label">Pregunta central</div><div class="t-val big">${esc(prob.pregunta_central)}</div></div>`;
+    if (hasVal(probJust)) b += `<div style="margin-bottom:1rem;">${mkTile('Por qué es relevante esta pregunta', probJust,'ae')}</div>`;
     b += `<div class="g3">`;
     b += mkTile('Formulación', prob.formulacion_del_problema,'aa');
     b += mkTile('Alcance', prob.alcance,'as');
@@ -1349,6 +1550,542 @@ function renderMatutina(d) {
   return html || `<div class="error-box">No se encontró contenido de matutina en el JSON.</div>`;
 }
 
+
+/* ── 8. GENÉRICO: cualquier JSON que no encaje en los otros formatos ── */
+const GENERIC_CFG = { label: 'Contenido genérico', icon: '🗂️', color: '#475569', bg: '#e2e8f0' };
+const GEN_ICONS = ['📄','🗂️','📌','🧭','🔖','📎','🧩','📊','🌿','💠'];
+const GEN_SI    = ['si-v','si-b','si-a','si-p','si-e','si-r','si-t','si-s','si-g','si-d'];
+const GEN_AC    = ['av','aa','ae','at','as','ar'];
+const GEN_TITLE_KEYS = ['titulo','título','nombre','title','name','tema','pregunta','concepto','termino','término','id'];
+const KNOWN_ROOT_KEYS = DOC_KEYS.concat(['contexto_y_campo','definicion_del_problema','marco_conceptual','diagnostico',
+  'propuesta','implicaciones','limitaciones_y_futuras_investigaciones']);
+
+function esReconocible(d) {
+  return !!d && typeof d === 'object' && !Array.isArray(d) && Object.keys(d).some(k => KNOWN_ROOT_KEYS.includes(k));
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   IMÁGENES EN BASE64
+   Acepta: "data:image/png;base64,...", base64 crudo (JPG, PNG, GIF, WebP,
+   SVG, BMP) y objetos {nombre/titulo, base64/imagen/src/data, mime}.
+   ═══════════════════════════════════════════════════════════════ */
+const IMG_CFG = { label: 'Imágenes', icon: '🖼️', color: '#0891b2', bg: '#e0f2fe' };
+const IMG_MAGIC = [['/9j/','image/jpeg'],['iVBOR','image/png'],['R0lGOD','image/gif'],['UklGR','image/webp'],['PHN2Zy','image/svg+xml'],['PD94bW','image/svg+xml'],['Qk','image/bmp']];
+const IMG_MIME_KEYS = ['mime','mimetype','mime_type','tipo','type','formato','format','extension','ext'];
+const IMG_CAP_KEYS  = ['titulo','título','nombre','title','name','caption','leyenda','descripcion','descripción','alt','pie','texto'];
+const IMG_EXT_MIME  = { png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', gif:'image/gif', webp:'image/webp', svg:'image/svg+xml', bmp:'image/bmp' };
+function escA(s) { return esc(s).replace(/"/g, '&quot;'); }
+
+function imgMime(v) {
+  if (typeof v !== 'string') return '';
+  const t = v.trim().toLowerCase().replace(/^\./, '');
+  if (/^image\/[a-z0-9.+-]+$/.test(t)) return t;
+  return IMG_EXT_MIME[t] || '';
+}
+/* Devuelve un data URL válido si el texto es una imagen en base64; si no, '' */
+function imgSrc(v, mime) {
+  if (typeof v !== 'string' || v.length < 40) return '';
+  const s = v.trim();
+  const B64 = /^[A-Za-z0-9+/_-]+={0,2}$/;
+  const fin = (m, b) => {
+    b = b.replace(/-/g, '+').replace(/_/g, '/');
+    while (b.length % 4) b += '=';
+    return 'data:' + m + ';base64,' + b;
+  };
+  const dm = /^data:(image\/[a-z0-9.+-]+);base64,/i.exec(s.slice(0, 80));
+  if (dm) {
+    const b = s.slice(dm[0].length).replace(/\s+/g, '');
+    return (b.length >= 20 && B64.test(b)) ? fin(dm[1].toLowerCase(), b) : '';
+  }
+  const mg = IMG_MAGIC.find(x => s.startsWith(x[0]));
+  const mm = imgMime(mime);
+  if (!mg && !mm) return '';
+  const b = s.replace(/\s+/g, '');
+  if (s.length - b.length > s.length * 0.05) return '';        // texto normal, no base64
+  if (b.length < (mg ? 40 : 100) || !B64.test(b)) return '';
+  return fin(mm || mg[1], b);
+}
+/* Filas de información de una imagen (todos los demás campos del objeto) */
+function infoRows(o, depth) {
+  if (depth > 4 || !o || typeof o !== 'object') return '';
+  const lst = Array.isArray(o) ? o.map((v, i) => [String(i + 1), v]) : Object.entries(o);
+  return lst.filter(([k, v]) => hasVal(v) && !imgItem(v)).map(([k, v]) => {
+    const lab = Array.isArray(o) ? '' : `<div class="inf-k">${esc(genKey(k))}</div>`;
+    if (Array.isArray(v)) {
+      const sc = v.filter(hasVal);
+      if (sc.every(x => x === null || typeof x !== 'object')) return lab + `<ul>${sc.map(x => `<li>${esc(scalarText(x))}</li>`).join('')}</ul>`;
+      return lab + `<div class="inf-sub">${infoRows(v, depth + 1)}</div>`;
+    }
+    if (v && typeof v === 'object') return lab + `<div class="inf-sub">${infoRows(v, depth + 1)}</div>`;
+    return `<div class="inf-row">${lab}<div class="inf-v">${esc(scalarText(v))}</div></div>`;
+  }).join('');
+}
+/* Objeto con una imagen y su información: {nombre, base64, mime, descripcion, ...} */
+function imgObj(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const keys = Object.keys(o);
+  let mime = '';
+  for (const k of keys) if (!mime && IMG_MIME_KEYS.includes(k.toLowerCase())) mime = imgMime(o[k]);
+  const hits = keys.filter(k => imgSrc(o[k], mime));
+  if (hits.length !== 1) return null;
+  const sc = k => o[k] === null || typeof o[k] !== 'object';
+  const ck = IMG_CAP_KEYS.map(c => keys.find(k => k.toLowerCase() === c))
+    .find(k => k && k !== hits[0] && sc(k) && hasVal(o[k]) && String(o[k]).length <= 120);
+  const esMime = k => IMG_MIME_KEYS.includes(k.toLowerCase()) && imgMime(o[k]);
+  const rest = {};
+  keys.forEach(k => { if (k !== hits[0] && k !== ck && !esMime(k)) rest[k] = o[k]; });
+  const meta = Object.keys(rest).filter(k => (rest[k] === null || typeof rest[k] !== 'object') && hasVal(rest[k]) && String(rest[k]).length <= 60)
+    .map(k => genKey(k) + ': ' + String(rest[k])).join(' · ');
+  return { src: imgSrc(o[hits[0]], mime), cap: ck ? String(o[ck]) : '', meta, info: infoRows(rest, 0) };
+}
+/* Cualquier valor que sea una imagen (texto base64 u objeto) → {src, cap, meta} */
+function imgItem(v) {
+  if (typeof v === 'string') { const src = imgSrc(v); return src ? { src, cap: '', meta: '' } : null; }
+  return imgObj(v);
+}
+function figHTML(it, i, n) {
+  const cap = it.cap || (n > 1 ? 'Imagen ' + (i + 1) : '');
+  const fc = (cap || it.meta) ? `<figcaption>${esc(cap)}${it.meta ? `<small>${esc(it.meta)}</small>` : ''}</figcaption>` : '';
+  const inf = it.info ? `<div class="img-info" hidden>${it.info}</div>` : '';
+  return `<figure class="img-fig"><img loading="lazy" decoding="async" alt="${escA(cap || 'Imagen')}" src="${it.src}">${fc}${inf}</figure>`;
+}
+function imgGrid(list) {
+  return `<div class="img-grid${list.length === 1 ? ' one' : ''}">${list.map((it, i) => figHTML(it, i, list.length)).join('')}</div>`;
+}
+/* JSON legible sin volcar los base64 */
+function safeJSON(v) {
+  return JSON.stringify(v, (k, x) => {
+    if (typeof x === 'string' && x.length > 2000 && /^[A-Za-z0-9+/_=:;,.\-]{200}/.test(x))
+      return '[imagen base64 · ' + Math.round(x.length * 0.75 / 1024) + ' KB]';
+    return x;
+  }, 2);
+}
+/* ¿El JSON es solo imágenes (con, a lo sumo, títulos o leyendas cortas)? */
+function escanearImgs(v, st, depth) {
+  if (depth > 8) return;
+  if (typeof v === 'string') {
+    if (imgSrc(v)) st.imgs++; else if (v.length > 160) st.largo = true;
+    return;
+  }
+  if (!v || typeof v !== 'object') return;
+  const io = imgObj(v);
+  if (io) { st.imgs++; return; }
+  (Array.isArray(v) ? v : Object.values(v)).forEach(x => escanearImgs(x, st, depth + 1));
+}
+function soloImagenes(d) {
+  const st = { imgs: 0, largo: false };
+  escanearImgs(d, st, 0);
+  return st.imgs > 0 && !st.largo;
+}
+/* Ampliar una imagen al tocarla: se ve junto a su información; flechas, botones o deslizar
+   para pasar a otra (la información cambia con la imagen) */
+let lbList = [], lbIdx = 0, lbInfoOn = true;
+function cerrarImg() { const lb = document.getElementById('imgLb'); if (lb) lb.remove(); }
+function lbInfoEstado(lb) {
+  const it = lbList[lbIdx], btn = lb.querySelector('.img-lb-it');
+  lb.classList.toggle('noinfo', !it.info || !lbInfoOn);
+  btn.style.display = it.info ? '' : 'none';
+  btn.textContent = lbInfoOn ? 'ℹ️ Ocultar info' : 'ℹ️ Ver info';
+}
+function lbShow(i) {
+  const lb = document.getElementById('imgLb'); if (!lb || !lbList.length) return;
+  lbIdx = (i + lbList.length) % lbList.length;
+  const it = lbList[lbIdx], big = lb.querySelector('img.img-lb-big');
+  big.src = it.src; big.alt = it.alt;
+  lb.classList.remove('full');
+  const main = lb.querySelector('.img-lb-main'); main.scrollTop = 0; main.scrollLeft = 0;
+  const panel = lb.querySelector('.img-lb-info');
+  panel.innerHTML = it.info ? '<h3>' + esc(it.alt) + '</h3>' + it.info : '';
+  panel.scrollTop = 0;
+  lbInfoEstado(lb);
+  lb.querySelector('.img-lb-n').textContent = lbList.length > 1 ? (lbIdx + 1) + ' / ' + lbList.length + (it.alt ? ' · ' + it.alt : '') : (it.alt || '');
+}
+function lbMover(d) { if (lbList.length > 1) lbShow(lbIdx + d); }
+document.addEventListener('click', ev => {
+  const im = ev.target && ev.target.closest && ev.target.closest('.img-fig img');
+  if (!im) return;
+  cerrarImg();
+  const todas = Array.from(document.querySelectorAll('#root .img-fig img'));
+  lbList = todas.map(x => {
+    const inf = x.closest('.img-fig').querySelector('.img-info');
+    return { src: x.src, alt: x.alt, info: inf ? inf.innerHTML : '' };
+  });
+  const multi = lbList.length > 1;
+  const lb = document.createElement('div');
+  lb.id = 'imgLb'; lb.className = 'img-lb';
+  lb.innerHTML = '<button type="button" class="img-lb-x" aria-label="Cerrar">✕</button>' +
+    '<button type="button" class="img-lb-it"></button>' +
+    '<div class="img-lb-stage">' +
+      (multi ? '<button type="button" class="img-lb-nav prev" aria-label="Imagen anterior">‹</button><button type="button" class="img-lb-nav next" aria-label="Imagen siguiente">›</button>' : '') +
+      '<div class="img-lb-n"></div><div class="img-lb-main"><img class="img-lb-big" alt=""></div>' +
+    '</div><aside class="img-lb-info"></aside>';
+  const big = lb.querySelector('img.img-lb-big');
+  lb.addEventListener('click', e => {
+    const nav = e.target.closest('.img-lb-nav');
+    if (nav) { lbMover(nav.classList.contains('next') ? 1 : -1); return; }
+    if (e.target.closest('.img-lb-it')) { lbInfoOn = !lbInfoOn; lbInfoEstado(lb); return; }
+    if (e.target.closest('.img-lb-info, .img-lb-n')) return;   // tocar la información no cierra
+    if (e.target === big) lb.classList.toggle('full'); else cerrarImg();
+  });
+  let tx = 0, ty = 0, enInfo = false;
+  lb.addEventListener('touchstart', e => { enInfo = !!e.target.closest('.img-lb-info'); tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  lb.addEventListener('touchend', e => {
+    if (enInfo || lb.classList.contains('full')) return;   // en la información o a tamaño real el gesto es para desplazarse
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) lbMover(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  document.body.appendChild(lb);
+  lbShow(Math.max(0, todas.indexOf(im)));
+}, true);
+document.addEventListener('keydown', ev => {
+  const lb = document.getElementById('imgLb'); if (!lb) return;
+  if (ev.key === 'Escape') { cerrarImg(); ev.stopImmediatePropagation(); }
+  else if (ev.key === 'ArrowRight') { lbMover(1); ev.preventDefault(); ev.stopImmediatePropagation(); }
+  else if (ev.key === 'ArrowLeft') { lbMover(-1); ev.preventDefault(); ev.stopImmediatePropagation(); }
+  else if ((ev.key === 'i' || ev.key === 'I') && lbList[lbIdx] && lbList[lbIdx].info) { lbInfoOn = !lbInfoOn; lbInfoEstado(lb); ev.stopImmediatePropagation(); }
+}, true);
+
+function genKey(k) {
+  return String(k).replace(/([a-záéíóúñ0-9])([A-ZÁÉÍÓÚÑ])/g, '$1 $2').replace(/[_\-]+/g, ' ').trim().replace(/^./, c => c.toUpperCase());
+}
+function isScalar(v) { return (v === null || typeof v !== 'object') && !imgSrc(v); }
+function scalarText(v) { return v === true ? 'Sí' : v === false ? 'No' : String(v); }
+
+function genObject(o, depth) {
+  const keys = Object.keys(o).filter(k => hasVal(o[k]));
+  const scal = keys.filter(k => isScalar(o[k]));
+  const comp = keys.filter(k => !isScalar(o[k]));
+  let h = '';
+  const short = scal.filter(k => scalarText(o[k]).length <= 90);
+  const long  = scal.filter(k => scalarText(o[k]).length > 90);
+  if (short.length) h += `<div class="g3">${short.map((k, i) => mkTile(esc(genKey(k)), scalarText(o[k]), GEN_AC[i % GEN_AC.length])).join('')}</div>`;
+  long.forEach(k => { h += `<div class="gen-gap">${mkTile(esc(genKey(k)), scalarText(o[k]), 'as')}</div>`; });
+  comp.forEach(k => { h += sepDiv(esc(genKey(k))) + genValue(o[k], depth + 1); });
+  return h;
+}
+
+function genCard(it, i, depth) {
+  const im = imgItem(it);
+  if (im) return `<div class="tile ${GEN_AC[i % GEN_AC.length]}">${figHTML(im, i, 2)}</div>`;
+  if (isScalar(it)) return `<div class="tile as"><div class="t-val">${esc(scalarText(it))}</div></div>`;
+  if (Array.isArray(it)) return `<div class="tile as">${genArray(it, depth + 1)}</div>`;
+  const tk = Object.keys(it).find(k => GEN_TITLE_KEYS.includes(k.toLowerCase()) && isScalar(it[k]) && hasVal(it[k]));
+  const rest = Object.assign({}, it);
+  if (tk) delete rest[tk];
+  const title = tk ? scalarText(it[tk]) : `Elemento ${i + 1}`;
+  return `<div class="tile ${GEN_AC[i % GEN_AC.length]}"><div class="gen-card-title">${esc(title)}</div>${genObject(rest, depth + 1)}</div>`;
+}
+
+function genArray(arr, depth) {
+  const items = arr.filter(hasVal);
+  if (!items.length) return '';
+  const imgs = items.map(imgItem);
+  if (imgs.every(Boolean)) return imgGrid(imgs);
+  if (items.every(isScalar)) {
+    const txt = items.map(scalarText);
+    if (txt.every(t => t.length <= 40)) return `<div class="tag-row">${tags(txt)}</div>`;
+    return `<div class="tile as"><ul class="lst">${txt.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
+  }
+  const todosObj = items.every(it => it && typeof it === 'object' && !Array.isArray(it));
+  if (todosObj && items.length >= 2) {
+    const cols = [...new Set(items.flatMap(it => Object.keys(it)))];
+    const plano = items.every(it => Object.values(it).every(isScalar));
+    if (plano && cols.length >= 2 && cols.length <= 6) {
+      const th = cols.map(c => `<th>${esc(genKey(c))}</th>`).join('');
+      const tr = items.map(it => `<tr>${cols.map(c => `<td>${hasVal(it[c]) ? esc(scalarText(it[c])) : '—'}</td>`).join('')}</tr>`).join('');
+      return `<div class="gen-wrap"><table class="cond-table"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>`;
+    }
+  }
+  return `<div class="${items.length > 1 ? 'g2' : ''}">${items.map((it, i) => genCard(it, i, depth)).join('')}</div>`;
+}
+
+function genValue(v, depth) {
+  const im = imgItem(v);
+  if (im) return imgGrid([im]);
+  if (depth > 6) return `<pre class="gen-pre">${esc(safeJSON(v))}</pre>`;
+  if (isScalar(v)) return `<div class="tile as"><div class="t-val">${esc(scalarText(v))}</div></div>`;
+  if (Array.isArray(v)) return genArray(v, depth);
+  return genObject(v, depth);
+}
+
+function renderGenerico(d) {
+  let html = '';
+  if (imgItem(d)) {
+    html += mkSection('🖼️', 'Imagen', 'si-v', genValue(d, 0), true);
+  } else if (isScalar(d)) {
+    if (hasVal(d)) html += mkSection('📄', 'Contenido', 'si-v', genValue(d, 0), true);
+  } else if (Array.isArray(d)) {
+    const b = genArray(d, 0);
+    const soloImg = d.length && d.every(x => imgItem(x));
+    if (b) html += mkSection(soloImg ? '🖼️' : '📄', soloImg ? 'Imágenes' : 'Contenido', 'si-v', b, true);
+  } else {
+    const keys = Object.keys(d).filter(k => hasVal(d[k]));
+    const scal = {};
+    keys.filter(k => isScalar(d[k])).forEach(k => { scal[k] = d[k]; });
+    if (Object.keys(scal).length) html += mkSection('📋', 'Datos generales', 'si-v', genObject(scal, 1), true);
+    keys.filter(k => !isScalar(d[k])).forEach((k, i) => {
+      const body = genValue(d[k], 1);
+      if (body) html += mkSection(GEN_ICONS[i % GEN_ICONS.length], esc(genKey(k)), GEN_SI[i % GEN_SI.length], body, i < 3);
+    });
+  }
+  if (!html) html = `<div class="error-box" style="background:#f8fafc;border-color:#cbd5e1;color:#475569;">El JSON es válido pero no tiene contenido para mostrar.</div>`;
+  const crudo = safeJSON(d) ?? String(d);
+  html += mkSection('🧾', 'JSON original', 'si-s', `<pre class="gen-pre">${esc(crudo.slice(0, 200000))}</pre>`, false);
+  return html;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   PALABRAS DE 4+ LETRAS — flecha ▾ para elegir cómo verlas
+   Solo afecta a los valores del contenido (no a títulos de sección,
+   etiquetas ni insignias) y solo a palabras con PW_MIN letras o más.
+   ═══════════════════════════════════════════════════════════════ */
+const PW_MIN = 4;
+const PW_KEY = 'study_palabras_modo';
+const PW_MODES = [
+  { id: 'completa',    label: 'Palabra completa' },
+  { id: 'letraConteo', label: 'Letra + conteo' },
+  { id: 'conteoColor', label: 'Conteo en color' },
+  { id: 'letrasColor', label: 'Letras en color' },
+  { id: 'simbolosNum', label: 'Signos con número' },
+  { id: 'simbolos',    label: 'Signos sin número' },
+  { id: 'signoInicialNum', label: 'Primer signo con número' },
+  { id: 'signoInicial',    label: 'Primer signo sin número' },
+  { id: 'inicial',     label: 'Solo inicial' },
+  { id: 'guiones',     label: 'Guiones' },
+];
+const PW_COLORES = {
+  a:'#ffff00', b:'#ff0000', c:'#92d050', d:'#00aff0', e:'#002060', f:'#0070c0', g:'#7030a0',
+  h:'#808080', i:'#e800ff', j:'#00ffaa', k:'#ffc000', l:'#00b050', m:'#c00000', n:'#000000',
+  'ñ':'#009e9e', o:'#7030a0', p:'#808080', q:'#375623', r:'#da5800', s:'#d1cc00', t:'#00c800',
+  u:'#333f4f', v:'#da5800', w:'#00c800', x:'#009e9e', y:'#d1cc00', z:'#375623'
+};
+const PW_VACIAS  = new Set(['o','p','v','w','x','y','z']);   // se difuminan
+const PW_OSCURAS = new Set(['e','f','l','u','n','q','m']);   // texto blanco
+// Signo y número de cada letra (W no tiene regla: se deja la letra tal cual)
+const PW_SIGNOS = {
+  a:['←',1], b:['↓',1], c:['↑',1], d:['→',1], e:['→',2], f:['→',3], g:['∆',1], h:['∂',1],
+  i:['∆',2], j:['→',4], k:['←',2], l:['↑',2], m:['↓',2], n:['∂',2], 'ñ':['→',5], o:['∆',3],
+  p:['∂',3], q:['↑',3], r:['↓',3], s:['←',3], t:['↑',4], u:['∂',4], v:['↓',4], x:['→',6],
+  y:['←',4], z:['↑',6]
+};
+const PW_LETRAS  = 'A-Za-zÁÉÍÓÚÜÑáéíóúüñ';
+const PW_EXCLUIR = '.sec-head, .seq-head, .t-label, .d-lbl, .chev, .bdg, th, .frm, .ej-num, .dia-num, .paso-num, .invite-num, .norm-id, .doc-head, .mat-fecha, .verse-ref, .error-box, .gen-pre, .img-fig, script, style, .pw';
+
+let pwGlobal = null; // null = desactivado
+try { pwGlobal = localStorage.getItem(PW_KEY) || null; } catch (e) {}
+if (pwGlobal === 'completa') pwGlobal = null; // el antiguo "solo flechas" ya no existe
+
+function pwBase(letra) {
+  const l = letra.toLowerCase();
+  return l === 'ñ' ? 'ñ' : l.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+function pwHex2Rgba(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+}
+function pwTexto(w, modo) {
+  switch (modo) {
+    case 'letraConteo': return w[0].toUpperCase() + w.length;
+    case 'conteoColor': return String(w.length);
+    case 'inicial':     return w[0].toUpperCase();
+    case 'guiones':     return Array(w.length).fill('_').join(' ');
+    default:            return w;
+  }
+}
+function pwModoDe(span) { return span.dataset.mode || pwGlobal || 'completa'; }
+
+// Signo -> flecha en su propio span (para darle otra fuente) + número opcional
+function pwSignoNodos(par, conNum) {
+  const f = document.createDocumentFragment();
+  const g = document.createElement('span');
+  if ('←↓↑→'.includes(par[0])) g.className = 'pw-ar';
+  g.textContent = par[0];
+  f.appendChild(g);
+  if (conNum) f.appendChild(document.createTextNode(String(par[1])));
+  return f;
+}
+
+function pwRender(span) {
+  const w = span.dataset.w;
+  const modo = pwModoDe(span);
+  const t = span.querySelector('.pw-t');
+  t.className = 'pw-t m-' + modo;
+  if (modo === 'letrasColor') {
+    // cada letra de la palabra con el color de su letra (como en PalabrasC)
+    t.textContent = '';
+    for (const ch of w) {
+      const l = document.createElement('span');
+      l.className = 'pw-l';
+      l.textContent = ch;
+      l.style.color = PW_COLORES[pwBase(ch)] || '#808080';
+      t.appendChild(l);
+    }
+  } else if (modo === 'simbolos' || modo === 'simbolosNum') {
+    // cada letra se reemplaza por su signo (con o sin número)
+    t.textContent = '';
+    for (const ch of w) {
+      const par = PW_SIGNOS[pwBase(ch)];
+      const e = document.createElement('span');
+      e.className = 'pw-s';
+      if (par) e.appendChild(pwSignoNodos(par, modo === 'simbolosNum')); else e.textContent = ch;
+      t.appendChild(e);
+    }
+  } else if (modo === 'signoInicial' || modo === 'signoInicialNum') {
+    // la palabra se contrae al signo de su primera letra (con o sin número)
+    const par = PW_SIGNOS[pwBase(w[0])];
+    t.textContent = '';
+    if (par) t.appendChild(pwSignoNodos(par, modo === 'signoInicialNum')); else t.textContent = w[0].toUpperCase();
+  } else {
+    t.textContent = pwTexto(w, modo);
+  }
+  t.style.background = ''; t.style.color = '';
+  t.title = modo === 'completa' ? '' : w;
+  if (modo === 'simbolos' || modo === 'simbolosNum' || modo === 'signoInicial' || modo === 'signoInicialNum') {
+    // en signos el color siempre es el de la primera letra de la palabra
+    t.style.color = PW_COLORES[pwBase(w[0])] || '#808080';
+  }
+  if (modo === 'conteoColor') {
+    const b = pwBase(w[0]);
+    const hex = PW_COLORES[b] || '#808080';
+    t.style.background = PW_VACIAS.has(b) ? pwHex2Rgba(hex, .4) : hex;
+    t.style.color = PW_OSCURAS.has(b) ? '#fff' : '#000';
+  }
+}
+
+function pwMake(w) {
+  const span = document.createElement('span');
+  span.className = 'pw';
+  span.dataset.w = w;
+  const t = document.createElement('span');
+  t.className = 'pw-t';
+  const a = document.createElement('button');
+  a.type = 'button'; a.className = 'pw-a'; a.textContent = '▾';
+  a.title = 'Elegir cómo ver esta palabra';
+  span.append(t, a);
+  pwRender(span);
+  return span;
+}
+
+function pwWrap() {
+  const rootEl = document.getElementById('root');
+  if (!rootEl) return;
+  const re = new RegExp('[' + PW_LETRAS + ']{' + PW_MIN + ',}', 'g');
+  const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+    acceptNode(n) {
+      if (!n.nodeValue || !new RegExp('[' + PW_LETRAS + ']{' + PW_MIN + ',}').test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+      const p = n.parentElement;
+      return (p && !p.closest(PW_EXCLUIR)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    }
+  });
+  const nodos = [];
+  while (walker.nextNode()) nodos.push(walker.currentNode);
+  nodos.forEach(n => {
+    const txt = n.nodeValue;
+    const frag = document.createDocumentFragment();
+    let last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(txt)) !== null) {
+      if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+      frag.appendChild(pwMake(m[0]));
+      last = m.index + m[0].length;
+    }
+    if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+    n.parentNode.replaceChild(frag, n);
+  });
+}
+
+function pwUnwrap() {
+  const rootEl = document.getElementById('root');
+  if (!rootEl) return;
+  rootEl.querySelectorAll('.pw').forEach(s => s.replaceWith(document.createTextNode(s.dataset.w)));
+  rootEl.normalize();
+}
+
+function pwRefresh() {
+  const btn = document.getElementById('pwBtn');
+  if (btn) btn.classList.toggle('pw-on', !!pwGlobal);
+  const rootEl = document.getElementById('root');
+  if (!rootEl) return;
+  if (!pwGlobal) { pwUnwrap(); return; }
+  if (!rootEl.querySelector('.pw')) pwWrap();
+  rootEl.querySelectorAll('.pw').forEach(pwRender);
+}
+
+function pwSetGlobal(modo) {
+  pwGlobal = modo;
+  try { modo ? localStorage.setItem(PW_KEY, modo) : localStorage.removeItem(PW_KEY); } catch (e) {}
+  document.querySelectorAll('#root .pw').forEach(s => { delete s.dataset.mode; delete s.dataset.prev; }); // se reinician las elecciones por palabra
+  pwRefresh();
+}
+
+/* ── Menú flotante ── */
+let pwMenuEl = null, pwMenuT = 0, pwMenuY = 0;
+function pwCloseMenu() { if (pwMenuEl) pwMenuEl.classList.remove('open'); }
+function pwOpenMenu(anchor, titulo, items, actual, onPick) {
+  if (!pwMenuEl) {
+    pwMenuEl = document.createElement('div');
+    pwMenuEl.className = 'pw-menu';
+    document.body.appendChild(pwMenuEl);
+  }
+  pwMenuEl.innerHTML = '';
+  const h = document.createElement('div');
+  h.className = 'pw-title'; h.textContent = titulo;
+  pwMenuEl.appendChild(h);
+  items.forEach(it => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = it.id === actual ? 'on' : '';
+    const dot = document.createElement('span');
+    dot.className = 'dot'; dot.textContent = it.id === actual ? '✓' : '';
+    b.append(dot, document.createTextNode(it.label));
+    b.addEventListener('click', ev => { ev.stopPropagation(); pwCloseMenu(); onPick(it.id); });
+    pwMenuEl.appendChild(b);
+  });
+  pwMenuEl.classList.add('open');
+  pwMenuT = Date.now(); pwMenuY = window.scrollY;
+  const r = anchor.getBoundingClientRect();
+  const mw = pwMenuEl.offsetWidth, mh = pwMenuEl.offsetHeight;
+  let left = Math.min(Math.max(8, r.left), window.innerWidth - mw - 8);
+  let top = r.bottom + 4;
+  if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 4);
+  pwMenuEl.style.left = left + 'px';
+  pwMenuEl.style.top = top + 'px';
+}
+
+function pwGlobalMenu(ev) {
+  ev.stopPropagation();
+  const items = [{ id: 'off', label: 'Desactivado' }]
+    .concat(PW_MODES.filter(m => m.id !== 'completa'));
+  pwOpenMenu(ev.currentTarget, 'Todas las palabras de ' + PW_MIN + '+ letras', items, pwGlobal || 'off',
+    id => pwSetGlobal(id === 'off' ? null : id));
+}
+
+document.addEventListener('click', ev => {
+  const rootEl = document.getElementById('root');
+  const arrow = ev.target.closest && ev.target.closest('.pw-a');
+  const texto = ev.target.closest && ev.target.closest('.pw-t');
+  if (arrow && rootEl && rootEl.contains(arrow)) {
+    ev.stopPropagation();
+    const span = arrow.closest('.pw');
+    pwOpenMenu(arrow, 'Esta palabra', PW_MODES, pwModoDe(span), id => { span.dataset.mode = id; pwRender(span); });
+    return;
+  }
+  if (texto && rootEl && rootEl.contains(texto)) {
+    // Tocar la palabra alterna entre completa y el modo activo (como en PalabrasS)
+    const span = texto.closest('.pw');
+    const actual = pwModoDe(span);
+    if (actual !== 'completa') { span.dataset.prev = actual; span.dataset.mode = 'completa'; }
+    else span.dataset.mode = span.dataset.prev || ((pwGlobal && pwGlobal !== 'completa') ? pwGlobal : 'letraConteo');
+    pwRender(span);
+    return;
+  }
+  pwCloseMenu();
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') pwCloseMenu(); });
+window.addEventListener('scroll', () => {
+  if (Date.now() - pwMenuT > 400 && Math.abs(window.scrollY - pwMenuY) > 40) pwCloseMenu();
+}, { passive: true });
+
 /* ══════════════════════════════════════════════════════════════════
    INIT — se llama desde Contenido_Practica.js una vez que carga
    ═══════════════════════════════════════════════════════════════ */
@@ -1358,16 +2095,15 @@ function initContenido() {
     return;
   }
   try {
-    const data  = JSON.parse(raw);
+    let data;
+    try { data = JSON.parse(raw); }
+    catch (e) {
+      // JSON inválido: se muestra el texto tal cual para poder revisarlo
+      root.innerHTML = `<div class="error-box">❌ El JSON no es válido: ${esc(e.message)}<br><small>Se muestra el texto tal cual para que puedas revisarlo.</small></div><pre class="gen-pre" style="margin-top:1rem;">${esc(raw.slice(0, 200000))}</pre>`;
+      return;
+    }
     const docs  = unwrapDocs(data);
     const tipo  = detectType(docs[0].data);
-    const cfg   = TYPE_MAP[tipo] || TYPE_MAP.academico;
-
-    const badge = document.getElementById('headerBadge');
-    badge.style.display = 'inline-block';
-    badge.textContent   = `${cfg.icon} ${cfg.label}${docs.length > 1 ? ` +${docs.length - 1}` : ''}`;
-    badge.style.background = cfg.bg;
-    badge.style.color      = cfg.color;
 
     const renderers = {
       academico:           renderAcademico,
@@ -1380,28 +2116,1061 @@ function initContenido() {
       matutina:            renderMatutina,
     };
 
-    root.innerHTML = docs.map(doc => {
+    // Cada documento usa su formato; si no encaja (o falla), se muestra la vista genérica
+    const rendered = docs.map(doc => {
       const t = detectType(doc.data);
-      const c = TYPE_MAP[t] || TYPE_MAP.academico;
+      let html = '';
+      const sImg = soloImagenes(doc.data);
+      let generico = sImg || !esReconocible(doc.data);
+      if (!generico) {
+        try { html = (renderers[t] || renderAcademico)(doc.data); } catch (e) { html = ''; }
+        if (!html || html.includes('class="error-box"')) generico = true;
+      }
+      if (generico) html = renderGenerico(doc.data);
+      return { html, cfg: sImg ? IMG_CFG : (generico ? GENERIC_CFG : (TYPE_MAP[t] || TYPE_MAP.academico)) };
+    });
+
+    const cfg = rendered[0].cfg;
+    const badge = document.getElementById('headerBadge');
+    badge.style.display = 'inline-block';
+    badge.textContent   = `${cfg.icon} ${cfg.label}${docs.length > 1 ? ` +${docs.length - 1}` : ''}`;
+    badge.style.background = cfg.bg;
+    badge.style.color      = cfg.color;
+
+    root.innerHTML = docs.map((doc, i) => {
+      const c = rendered[i].cfg;
       const head = (docs.length > 1)
         ? `<div class="doc-head"><span class="d-ic">${c.icon}</span>
              <span class="d-tt">${esc(doc.data?.metadatos?.titulo || prettyKey(doc.key) || c.label)}</span>
              <span class="d-bd">${esc(c.label)}</span></div>`
         : '';
-      return `<div class="docwrap">${head}${(renderers[t] || renderAcademico)(doc.data)}</div>`;
+      return `<div class="docwrap">${head}${rendered[i].html}</div>`;
     }).join('');
 
     // Pasar datos al motor de práctica y mostrar botón
     _quizData = docs[0].data;
     _quizType = tipo;
     const fab = document.getElementById('quizFab');
-    if (fab) fab.style.display = 'flex';
+    if (fab) fab.style.display = docs.every(x => soloImagenes(x.data)) ? 'none' : 'flex';
+
+    pwRefresh(); // aplica la lógica de palabras si está activa
 
   } catch(e) {
-    root.innerHTML = `<div class="error-box">❌ El JSON no es válido: ${e.message}</div>`;
+    root.innerHTML = `<div class="error-box">❌ No se pudo mostrar el contenido: ${esc(e.message)}</div>`;
   }
 }
 </script>
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   DEFINIR PALABRAS — mismas 3 fuentes que el diccionario del glosario:
+   Free Dictionary API + Wikcionario + Wikipedia (en español), consultadas a la vez.
+   Botón 📖 de la cabecera: activado, tocar una palabra del contenido abre su definición.
+   ═══════════════════════════════════════════════════════════════ */
+(function () {
+  const DIC_MODE_KEY = 'study_definir_modo', DIC_FU_KEY = 'study_dic_fuente', DIC_CACHE = 'study_dic_';
+  const POSES = { noun:'sustantivo', verb:'verbo', adjective:'adjetivo', adverb:'adverbio', preposition:'preposición', conjunction:'conjunción', pronoun:'pronombre', interjection:'interjección', article:'artículo', determiner:'determinante' };
+  const str = v => (v === null || v === undefined) ? '' : String(v).trim();
+  const dEsc = x => String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+  async function ftchDic(u, ms) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 6000);
+    try {
+      const r = await fetch(u, { signal: c.signal });
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error('Error ' + r.status);
+      return await r.json();
+    } finally { clearTimeout(t); }
+  }
+
+  /* Fuente 1: Free Dictionary API */
+  async function dicApi(q) {
+    if (/\s/.test(q)) return null;   // la API no tiene términos compuestos
+    const d = await ftchDic('https://api.dictionaryapi.dev/api/v2/entries/es/' + encodeURIComponent(q));
+    if (!Array.isArray(d)) return null;
+    const grupos = []; let fon = '';
+    for (const e of d) {
+      if (!fon) fon = str(e.phonetic);
+      for (const m of (e.meanings || [])) {
+        const defs = (m.definitions || []).map(x => ({ t: str(x.definition), ej: str(x.example) })).filter(x => x.t);
+        if (defs.length) grupos.push({ pos: str(POSES[m.partOfSpeech] || m.partOfSpeech), defs });
+      }
+    }
+    return grupos.length ? { fuente: 'Free Dictionary API', fon, grupos } : null;
+  }
+
+  /* Fuente 2: Wikcionario en español */
+  async function dicWiki(q) {
+    const d = await ftchDic('https://es.wiktionary.org/w/api.php?action=parse&format=json&prop=text&redirects=1&disabletoc=1&disableeditsection=1&disablelimitreport=1&origin=*&page=' + encodeURIComponent(q), 8000);
+    const html = d && d.parse && d.parse.text && d.parse.text['*']; if (!html) return null;
+    const doc = new DOMParser().parseFromString(html, 'text/html'), anc = doc.getElementById('Español'); if (!anc) return null;
+    let h = anc.closest('h2') || anc;
+    if (h.parentElement && /mw-heading/.test(h.parentElement.className)) h = h.parentElement;
+    const grupos = [], SKIP = /etimolog|pronunci|traduc|locuciones|v[eé]ase|referenc|conjug|informaci|anagram|f[oó]nic|silab|descend|derivad|relacion/i;
+    let pos = '', salta = false;
+    for (let el = h.nextElementSibling; el; el = el.nextElementSibling) {
+      const esH = /^H[1-6]$/.test(el.tagName) || /mw-heading/.test(el.className);
+      if (esH) {
+        const hh = /^H[1-6]$/.test(el.tagName) ? el : el.querySelector('h1,h2,h3,h4,h5,h6');
+        if (hh && hh.tagName === 'H2') break;
+        pos = (el.textContent || '').replace(/\[[^\]]*\]/g, '').trim(); salta = SKIP.test(pos); continue;
+      }
+      if (salta || el.tagName !== 'DL') continue;
+      const defs = [];
+      for (const dd of el.querySelectorAll(':scope>dd')) {
+        const c = dd.cloneNode(true); c.querySelectorAll('dl,ul,ol,sup,style').forEach(x => x.remove());
+        const t = (c.textContent || '').replace(/\s+/g, ' ').trim(); if (t) defs.push({ t, ej: '' });
+      }
+      if (defs.length) grupos.push({ pos, defs });
+    }
+    return grupos.length ? { fuente: 'Wikcionario', fon: '', grupos } : null;
+  }
+
+  /* Fuente 3: Wikipedia en español (resumen del artículo) */
+  async function dicWikipedia(q) {
+    const resumen = t => ftchDic('https://es.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(t.replace(/ /g, '_')) + '?redirect=true');
+    let d = await resumen(q), cerca = '';
+    // término compuesto sin artículo con ese nombre exacto: se ofrece el artículo más cercano (solo desde la variante en minúscula, para no repetir)
+    if (!(d && str(d.extract)) && /\s/.test(q) && q === q.toLowerCase()) {
+      const s = await ftchDic('https://es.wikipedia.org/w/api.php?action=opensearch&format=json&origin=*&limit=1&search=' + encodeURIComponent(q), 8000);
+      const tt = s && s[1] && s[1][0];
+      if (tt) { d = await resumen(tt); cerca = tt; }
+    }
+    const t = d && str(d.extract); if (!t) return null;
+    const pos = cerca ? 'Artículo más cercano a «' + q + '»: ' + str(d.title || cerca) : (str(d.description) || str(d.title) || 'Wikipedia');
+    return { fuente: 'Wikipedia', fon: '', grupos: [{ pos, defs: [{ t, ej: '' }] }] };
+  }
+
+  /* Consulta las 3 fuentes A LA VEZ, con caché local.
+     Devuelve {fuentes:[…]} · null = no existe en ninguna · lanza error = sin conexión */
+  async function buscarDic(w, onParcial) {
+    const orig = w.replace(/\s+/g, ' ').trim(), qs = [...new Set([orig.toLowerCase(), orig])], k = DIC_CACHE + orig.toLowerCase();
+    let fallo = null;
+    try { const c = JSON.parse(localStorage.getItem(k) || 'null'); if (c && c.fuentes) return c; } catch (e) {}
+    const fns = [dicApi, dicWiki, dicWikipedia], res = [null, null, null];
+    await Promise.all(fns.map(async (f, i) => {
+      // las variantes (minúscula / tal cual) se piden a la vez, no una tras otra
+      const rs = await Promise.all(qs.map(q => f(q).catch(e => { fallo = e; return null; })));
+      res[i] = rs.find(Boolean) || null;
+      if (res[i] && onParcial) onParcial(res.filter(Boolean));   // se muestra en cuanto llega
+    }));
+    const fuentes = res.filter(Boolean);
+    if (!fuentes.length) { if (fallo) throw fallo; return null; }
+    const r = { palabra: orig, fuentes };
+    if (!fallo) { try { localStorage.setItem(k, JSON.stringify(r)); } catch (e) {} }
+    return r;
+  }
+
+  const etiqueta = f => /Wikipedia/.test(f.fuente) ? 'Wikipedia' : /Wikcionario/.test(f.fuente) ? 'Wikcionario' : 'Diccionario';
+  let FU_PREF = ''; try { FU_PREF = localStorage.getItem(DIC_FU_KEY) || ''; } catch (e) {}
+
+  /* Cada palabra de las definiciones se puede tocar para ver la suya */
+  function palabrasClic(h) {
+    return h.split(/(<a\b[\s\S]*?<\/a>|<[^>]+>|&[#\w]+;)/).map(x => x && x[0] !== '<' && x[0] !== '&'
+      ? x.replace(/\p{L}[\p{L}\p{M}'’-]*\p{L}|\p{L}/gu, m => m.length > 2 ? `<span class="dic-w" data-w="${dEsc(m)}">${m}</span>` : m)
+      : x).join('');
+  }
+
+  /* ── Panel ── */
+  const panel = document.getElementById('dicPanel'), cuerpo = document.getElementById('dicCuerpo'),
+        tit = document.getElementById('dicTit'), bVolver = document.getElementById('dicVolver');
+  let hist = [], actual = '', reg = null, tk = 0;
+
+  /* ── Componer / buscar términos compuestos (p. ej. «médula espinal», «práctica pedagógica») ──
+     Se puede escribir el término en la barra, o pulsar «＋ Componer» y tocar las palabras en orden. */
+  const inp = document.getElementById('dicIn'), bBus = document.getElementById('dicBuscar'), bComp = document.getElementById('dicComp');
+  let compo = false;
+  const PH = 'Escribe o compón un término (ej.: médula espinal)';
+  function setCompo(v) { compo = !!v; bComp.classList.toggle('on', compo); inp.classList.toggle('comp', compo); inp.placeholder = compo ? 'Toca las palabras en orden y pulsa Buscar…' : PH; }
+  function anadir(w) { const v = inp.value.replace(/\s+/g, ' ').trim(); inp.value = v ? v + ' ' + w : w; }
+  function buscarEscrito() { const t = inp.value.replace(/\s+/g, ' ').trim(); if (!t) { inp.focus(); return; } setCompo(false); abrir(t, true); }
+  bBus.onclick = buscarEscrito;
+  bComp.onclick = () => setCompo(!compo);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); buscarEscrito(); } });
+  const textoSel = () => { const s = window.getSelection(); return (s && !s.isCollapsed) ? s.toString().replace(/\s+/g, ' ').trim() : ''; };
+
+  function htmlDic(r, i) {
+    const f = r.fuentes[i]; let n = 0;
+    const pend = r.pend ? ['Diccionario', 'Wikcionario', 'Wikipedia'].filter(n => !r.fuentes.some(x => etiqueta(x) === n)) : [];
+    const tabs = (r.fuentes.length > 1 || pend.length)
+      ? `<div class="dic-tabs">${r.fuentes.map((x, j) => `<button data-fu="${j}"${j === i ? ' class="on"' : ''}>${etiqueta(x)}</button>`).join('')}${pend.map(n => `<button disabled style="opacity:.5">${n}…</button>`).join('')}</div>` : '';
+    return tabs + `<div class="dic-meta">Diccionario de español · ${dEsc(f.fuente)}${f.fon ? ' · ' + dEsc(f.fon) : ''}</div>` +
+      f.grupos.map(g => g.defs.slice(0, 12).map(x =>
+        `<div class="dic-def"><p><b>${++n}.</b> ${defConTerminos(x.t)}</p>` +
+        (x.ej ? `<div class="dic-pie">Ejemplo: ${defConTerminos(x.ej)}</div>` : '') +
+        (g.pos ? `<div class="dic-pie">— ${dEsc(g.pos)}</div>` : '') + `</div>`).join('')).join('') +
+      `<div class="dic-pie" style="margin-top:.6rem">Toca cualquier palabra de las definiciones para ver la suya.</div>`;
+  }
+  let mostrada = '', clicUsuario = false;
+  function pintar(i, parcial) {
+    if (!reg) return;
+    if (!(i >= 0 && i < reg.fuentes.length)) {
+      const ix = n => reg.fuentes.findIndex(f => etiqueta(f) === n);
+      // en cargas parciales no se salta de pestaña, salvo para ir a la preferida si el usuario no ha elegido
+      i = (parcial && mostrada && ix(mostrada) >= 0 && (clicUsuario || ix(FU_PREF) < 0)) ? ix(mostrada) : Math.max(0, ix(FU_PREF));
+    }
+    mostrada = etiqueta(reg.fuentes[i]);
+    if (!dE) return; const y = cuerpo.scrollTop; dE.innerHTML = htmlDic(reg, i); cuerpo.scrollTop = parcial ? y : 0;
+  }
+  /* ── Glosario del participante (servidor del glosario): requiere el código de participante ── */
+  const GAPI = 'https://glosario-api.daniel-albarracin300.workers.dev';
+  let G_TOKEN = '', G_USER = null, G_COD = '';
+  try { G_COD = localStorage.getItem('glosario_codigo') || ''; G_TOKEN = localStorage.getItem('glosario_token') || ''; G_USER = JSON.parse(localStorage.getItem('glosario_user') || 'null'); } catch (e) {}
+  function gGuardar() {
+    try {
+      G_COD ? localStorage.setItem('glosario_codigo', G_COD) : localStorage.removeItem('glosario_codigo');
+      if (G_TOKEN) { localStorage.setItem('glosario_token', G_TOKEN); localStorage.setItem('glosario_user', JSON.stringify(G_USER)); }
+      else { localStorage.removeItem('glosario_token'); localStorage.removeItem('glosario_user'); }
+    } catch (e) {}
+  }
+  const nk = x => String(x == null ? '' : x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  async function gLoginPost(codigo) {
+    let r, j;
+    try { r = await fetch(GAPI + '/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo }) }); j = await r.json().catch(() => ({})); }
+    catch (e) { throw new Error('No se pudo conectar con el servidor.'); }
+    if (r.ok) { G_TOKEN = j.token; G_USER = j.usuario; G_COD = codigo; gGuardar(); return true; }
+    if (r.status === 401) return false;
+    throw new Error(j.error || 'Error ' + r.status);
+  }
+  async function gApi(path, reintento = true) {
+    const tok = G_TOKEN, h = {}; if (tok) h.Authorization = 'Bearer ' + tok;
+    let r; try { r = await fetch(GAPI + path, { headers: h }); } catch (e) { throw new Error('No se pudo conectar con el servidor.'); }
+    const d = await r.json().catch(() => null);
+    if (r.status === 401) {
+      if (tok === G_TOKEN) { G_TOKEN = ''; G_USER = null; gGuardar(); }
+      if (reintento && G_COD && await gLoginPost(G_COD).catch(() => false)) return gApi(path, false);
+      throw Object.assign(new Error('auth'), { status: 401 });
+    }
+    if (!r.ok) throw new Error((d && d.error) || 'Error ' + r.status);
+    return d;
+  }
+  const gHaySesion = () => !!(G_TOKEN || G_COD);
+  const gCache = new Map();
+  /* Busca la palabra como término del glosario. Contexto = carpeta de la asignatura (si la tiene). */
+  async function gBuscar(w) {
+    const ctx = nk(subj && subj.contexto), key = nk(w) + '|' + ctx;
+    if (gCache.has(key)) return gCache.get(key);
+    const r = await gApi('/terminos?con_definiciones=1&limit=50&q=' + encodeURIComponent(w));
+    let lista = (r.terminos || []).filter(t => nk(t.termino) === nk(w));
+    if (ctx) lista = lista.filter(t => nk(t.carpeta) === ctx);
+    const out = [];
+    for (const t of lista) {
+      let defs = t.definiciones;
+      if (!Array.isArray(defs)) { try { defs = (await gApi('/terminos/' + t.id)).definiciones || []; } catch (e) { if (e.status === 401) throw e; defs = []; } }
+      out.push({ id: t.id, termino: t.termino, carpeta: str(t.carpeta), defs: defs.map(d => ({ texto: str(d.texto), central: d.central === 1 ? 1 : 2, origen: str(d.origen), por: str(d.creado_por_nombre) })) });
+    }
+    gCache.set(key, out);
+    return out;
+  }
+  /* ── Glosario LOCAL (los JSON de glosario cargados en las clases de esta asignatura) ──
+     Sus términos y definiciones se ofrecen JUNTO con los del servidor, en la MISMA lista numerada
+     (no aparte). Como no tienen autor, van arriba del todo; después el resto en su orden. */
+  let L_SIG = '', L_MAP = new Map(), L_T = 0;
+  /* El glosario local abarca los glosarios de TODAS las clases de la misma asignatura (no solo los de la clase abierta).
+     Los de la clase actual van primero; el resto, en el orden de las clases. */
+  function lFuentes() {
+    const fuentes = [], sid = subjectId, actual = classId;
+    const clases = (((subj && subj.classes) || [])).slice();
+    if (!clases.some(c => c.id === actual)) clases.unshift({ id: actual, name: '' });
+    clases.sort((a, b) => (a.id === actual ? 0 : 1) - (b.id === actual ? 0 : 1));
+    for (const c of clases) {
+      const pre = `study_${sid}_${c.id}`, clase = c.id === actual ? '' : str(c.name);
+      let idx = []; try { idx = JSON.parse(localStorage.getItem(`${pre}_glosarios_index`) || '[]'); } catch (e) {}
+      if (Array.isArray(idx) && idx.length) idx.forEach(it => { const raw = localStorage.getItem(`${pre}_glosario_${it.id}`); if (raw) fuentes.push([str(it.name), raw, clase]); });
+      else { const raw = localStorage.getItem(`${pre}_glosario`); if (raw) fuentes.push(['', raw, clase]); }
+    }
+    return fuentes;
+  }
+  function lIndice() {
+    if (L_T && Date.now() - L_T < 1500) return L_MAP;      // evita releer todo el almacenamiento en cada palabra
+    const fuentes = lFuentes();
+    const sig = fuentes.map(f => f[0] + '\u0001' + f[2] + '\u0001' + f[1]).join('\u0002');
+    L_T = Date.now();
+    if (sig === L_SIG) return L_MAP;
+    L_SIG = sig; L_MAP = new Map();
+    for (const [nombre, raw, clase] of fuentes) {
+      let d; try { d = JSON.parse(raw); } catch (e) { continue; }
+      const l = Array.isArray(d) ? d : ((d && (d.glosario || d.terminos)) || []);
+      if (!Array.isArray(l)) continue;
+      for (const t of l) {
+        if (!t || !str(t.termino)) continue;
+        const defs = (Array.isArray(t.definiciones) ? t.definiciones.map(x => str(x && typeof x === 'object' ? (x.texto || x.definicion) : x)) : [str(t.definicion)]).filter(Boolean);
+        if (!defs.length) continue;
+        const k = nk(t.termino);
+        if (!L_MAP.has(k)) L_MAP.set(k, []);
+        L_MAP.get(k).push({ termino: str(t.termino), nombre, clase, grupo: str(t.grupo), defs });
+      }
+    }
+    return L_MAP;
+  }
+  const lVar = k => { const r = [k]; if (k.endsWith('es') && k.length > 4) r.push(k.slice(0, -2)); if (k.endsWith('s') && k.length > 3) r.push(k.slice(0, -1)); return r; };
+  /* Busca la palabra (o el término compuesto) en el glosario local → términos con sus definiciones */
+  function lBuscar(w) {
+    const m = lIndice(), k = nk(w); let l = null;
+    for (const v of lVar(k)) if (m.has(v)) { l = m.get(v); break; }
+    return (l || []).map(e => ({ id: 'local', termino: e.termino, carpeta: '', local: true,
+      defs: e.defs.map(texto => ({ texto, central: 2, origen: '', por: '', local: true, glos: e.nombre, clase: e.clase, grupo: e.grupo })) }));
+  }
+  const lNombres = () => [...lIndice().values()].flat().map(e => e.termino);
+  /* Verde = el término está en el glosario LOCAL o tiene una definición del MISMO ORIGEN de la clase.
+     Azul (violeta) = el resto de términos, como antes. */
+  let ORI_SET = new Set();
+  const oriClase = () => nk(clsObj && clsObj.origen);
+  const esVerde = nombre => {
+    const k = nk(nombre), loc = lIndice();
+    return variantes(k).some(v => loc.has(v) || ORI_SET.has(v));
+  };
+  const unirTerm = l => [...new Map([...lNombres(), ...(l || [])].map(n => [nk(n), n])).values()];
+
+  const pieG = d => d.local
+    ? '<b>Glosario local</b>' + (d.glos ? ' · ' + dEsc(d.glos) : '') + (d.clase ? ' · Clase: ' + dEsc(d.clase) : '') + (d.grupo ? ' · ' + dEsc(d.grupo) : '') + ' · sin autor'
+    : (d.central === 1 ? '<b>Central</b> · ' : '') + (d.origen ? 'Origen: ' + dEsc(d.origen) + ' · ' : '') + (d.por ? 'Ingresada por ' + dEsc(d.por) : 'Participante no identificado');
+  /* Los términos del glosario (compuestos o de una palabra) que aparecen DENTRO de las definiciones también se subrayan
+     y se pueden tocar para abrir su definición. El resto de palabras sigue siendo tocable como antes. */
+  function defConTerminos(txt) {
+    txt = str(txt);
+    if (!TERM.size) return palabrasClic(dEsc(txt));
+    const toks = [...txt.matchAll(TOK)].map(m => ({ ini: m.index, fin: m.index + m[0].length }));
+    const a0 = nk(actual), mismo = t => { const b = nk(t); return variantes(a0).includes(b) || variantes(b).includes(a0); };
+    let out = '', last = 0, i = 0;
+    while (i < toks.length) {
+      const m = hallarTermino(txt, toks, i);
+      if (!m) { i++; continue; }
+      const a = toks[i].ini, b = toks[i + m.n - 1].fin; i += m.n;
+      if (mismo(m.termino)) continue;                       // el propio término que se está consultando no se subraya
+      out += palabrasClic(dEsc(txt.slice(last, a)));
+      out += `<span class="dic-w dic-t${esVerde(m.termino) ? ' dic-ok' : ''}" data-w="${dEsc(m.termino)}" title="Término del glosario: ${dEsc(m.termino)}">${dEsc(txt.slice(a, b))}</span>`;
+      last = b;
+    }
+    return out + palabrasClic(dEsc(txt.slice(last)));
+  }
+  function listaG(defs) {
+    let n = 0;
+    return defs.map(d => `<div class="dic-def"><p><b>${++n}.</b> ${defConTerminos(d.texto)}</p><div class="dic-pie">— ${pieG(d)}</div></div>`).join('');
+  }
+  function cabG(loc) {
+    const ctx = str(subj && subj.contexto), ori = str(clsObj && clsObj.origen);
+    return `<div class="dic-meta">Glosario${ctx ? ' · Contexto: ' + dEsc(ctx) : ' · todos los contextos'}${ori ? ' · Origen de la clase (va primero): ' + dEsc(ori) : ''}${loc ? ' · Glosario local (sin autor, va primero)' : ''}` +
+      (G_USER ? ` · ${dEsc(G_USER.nombre_usuario || G_USER.nombre || G_USER.codigo || '')} <button class="dic-link" data-gsalir="1">cambiar código</button>` : '') + `</div>`;
+  }
+  const loginG = (msg) => `<div class="dic-g"><div class="dic-meta">Glosario de la asignatura · para ver las definiciones que te corresponden ingresa tu código de participante</div>
+    <div class="dic-login"><input id="dicCod" type="password" autocomplete="off" autocapitalize="off" placeholder="Código de participante"><button class="dic-reint" data-gent="1">Entrar</button></div>
+    <div class="dic-err" id="dicErr">${msg ? dEsc(msg) : ''}</div></div>`;
+  /* ── Términos similares ──
+     Busca, entre los términos del glosario (local + servidor), los que se parecen al término abierto:
+     1) lo contienen o están contenidos en él (médula ↔ médula espinal) · 2) comparten una palabra significativa
+     (misma raíz: aprendizaje ↔ aprendizajes) · 3) se escriben casi igual (diferencia de 1–2 letras). */
+  function distLev(a, b) {
+    if (a === b) return 0;
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  const STOP = new Set(['de','del','la','las','el','los','un','una','y','o','en','a','por','para','con','al','se','que','su','sus']);
+  const raiz = x => { const k = nk(x); return k.length > 5 ? k.slice(0, Math.max(5, k.length - 2)) : k; };
+  const escRx = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function similares(w, max) {
+    const k = nk(w); if (!k || !TERM.size) return [];
+    const mia = new Set(lVar(k)), pals = x => nk(x).split(/[^\p{L}\p{N}]+/u).filter(p => p.length >= 4 && !STOP.has(p));
+    const kr = new Set(pals(k).map(raiz)), out = [];
+    const rx = x => new RegExp('(^|[^\\p{L}\\p{N}])' + escRx(x) + '([^\\p{L}\\p{N}]|$)', 'u'), re = rx(k);
+    for (const [c, nombre] of TERM) {
+      if (mia.has(c) || lVar(c).some(v => mia.has(v))) continue;      // el mismo término (o su plural)
+      let pt = 0;
+      if (re.test(c) || rx(c).test(k)) pt = 100;                         // uno contiene al otro como palabra(s) completa(s)
+      else {
+        const comunes = pals(c).map(raiz).filter(r => kr.has(r)).length;
+        if (comunes) pt = 60 + 10 * comunes;                             // comparten palabra o raíz
+        else if (k.length >= 5 && c.length >= 5 && distLev(k, c) <= (k.length >= 9 ? 2 : 1)) pt = 40;   // casi iguales
+      }
+      if (pt) out.push({ n: nombre, pt });
+    }
+    out.sort((a, b) => (b.pt - a.pt) || a.n.localeCompare(b.n, 'es'));
+    return out.slice(0, max || 12).map(x => x.n);
+  }
+  /* Bloque al final de la lista de definiciones: cada término se toca para abrir su definición */
+  function bloqueSim(w) {
+    const l = similares(w); if (!l.length) return '';
+    return `<div class="dic-sim"><h5>Términos similares</h5><div class="dic-sim-lista">${l.map(n => `<span class="dic-w dic-t${esVerde(n) ? ' dic-ok' : ''}" data-w="${dEsc(n)}" title="Término del glosario: ${dEsc(n)}">${dEsc(n)}</span>`).join('')}</div></div>`;
+  }
+  /* Arma el bloque con UNA sola lista: glosario local (sin autor) + glosario del servidor. */
+  function bloqueG(w, ts, aviso) {
+    const ori = nk(clsObj && clsObj.origen), todas = ts.flatMap(t => t.defs.map(d => Object.assign({ t }, d)));
+    if (!todas.length) return { hay: false, html: `<div class="dic-g">${cabG()}<div class="dic-pie">«${dEsc(w)}» no tiene definiciones en este glosario.</div>${bloqueSim(w)}${aviso || ''}</div>` };
+    /* Orden:
+       0) glosario LOCAL (no tiene autor: va arriba del todo)
+       1) sin autor y del origen de la clase · 2) sin autor del contexto y carpeta · 3) con autor, por año de más reciente a más antiguo
+       (las que no traen año van al final de ese grupo, en su orden original). «Sin autor» = el texto no termina en « — Autor, año». */
+    const colaAutor = d => { const m = str(d.texto).match(/\s[—–]\s[^—–]{1,120}$/); return m ? m[0] : ''; };
+    const conAutor = d => !!colaAutor(d);
+    const anioDe = d => { const y = colaAutor(d).match(/\b(1[5-9]\d{2}|20\d{2})\b/g); return y ? +y[y.length - 1] : 0; };
+    const rango = d => d.local ? -1 : conAutor(d) ? 2 : (ori && nk(d.origen) === ori) ? 0 : 1;
+    const ordenadas = todas.map((d, i) => [rango(d), i, d]).sort((x, y) => {
+      if (x[0] !== y[0]) return x[0] - y[0];
+      if (x[0] === 2) return (anioDe(y[2]) - anioDe(x[2])) || (x[1] - y[1]);
+      return ((x[2].central === 1 ? 0 : 1) - (y[2].central === 1 ? 0 : 1)) || (x[1] - y[1]);
+    }).map(x => x[2]);
+    const nombres = [...new Set(ts.map(t => t.termino + (t.carpeta ? ' — ' + t.carpeta : '')))];
+    const tit = (ts.filter(t => !t.local).length > 1 || ts.some(t => nk(t.termino) !== nk(w))) ? `<h4>${nombres.map(dEsc).join(' · ')}</h4>` : '';
+    return { hay: true, html: `<div class="dic-g">${cabG(ts.some(t => t.local))}${tit}${listaG(ordenadas)}${bloqueSim(w)}${aviso || ''}</div>` };
+  }
+  /* Pinta el bloque del glosario. Devuelve true si la palabra tiene definiciones (locales o del servidor). */
+  async function cargarGlosario(w, me) {
+    const loc = lBuscar(w);                                  // glosario local: se muestra aunque no haya código de participante
+    const pintaLoc = () => { const b = bloqueG(w, loc); dG.innerHTML = b.html; return b.hay; };
+    if (!(G_TOKEN || G_COD)) {
+      if (!loc.length) { dG.innerHTML = loginG(''); return false; }
+      pintaLoc(); dG.insertAdjacentHTML('beforeend', loginG('')); return true;
+    }
+    if (loc.length) pintaLoc();                              // lo local aparece ya, mientras llega el servidor
+    else dG.innerHTML = `<div class="dic-g"><div class="dic-vacio">Buscando «${dEsc(w)}» en el glosario…</div></div>`;
+    let ts;
+    try { ts = await gBuscar(w); }
+    catch (e) {
+      if (me !== tk) return false;
+      const msg = e.status === 401 ? 'Tu código ya no es válido. Ingresa el código de participante.' : 'Glosario: ' + (e.message || e);
+      const aviso = e.status === 401 ? loginG(msg) : `<div class="dic-g"><div class="dic-err">${dEsc(msg)}</div></div>`;
+      if (loc.length) { pintaLoc(); dG.insertAdjacentHTML('beforeend', aviso); return true; }
+      dG.innerHTML = aviso; return false;
+    }
+    if (me !== tk) return false;
+    const b = bloqueG(w, loc.concat(ts));
+    dG.innerHTML = b.html; return b.hay;
+  }
+  /* Diccionario de español (3 fuentes a la vez) */
+  async function cargarExterno(w, me) {
+    if (!dE) return;
+    reg = null; mostrada = ''; clicUsuario = false;
+    dE.innerHTML = `<div class="dic-vacio">Buscando «${dEsc(w)}» en el diccionario…</div>`;
+    let r;
+    try { r = await buscarDic(w, parc => { if (me === tk) { reg = { palabra: w, fuentes: parc, pend: true }; pintar(-1, true); } }); }
+    catch (e) { if (me === tk) dE.innerHTML = `<div class="dic-vacio">No se pudo consultar el diccionario (¿sin conexión?).<br><br><button class="dic-reint" data-reint="1">Reintentar</button></div>`; return; }
+    if (me !== tk) return;
+    if (!r) { dE.innerHTML = `<div class="dic-vacio">No se encontró «${dEsc(w)}» en el diccionario.</div>`; return; }
+    reg = r; pintar(-1, true);
+  }
+  let dG = null, dE = null;
+  async function cargar(w) {
+    const me = ++tk; actual = w; reg = null; mostrada = ''; clicUsuario = false; tit.textContent = w; inp.value = w; setCompo(false); bVolver.disabled = !hist.length;
+    cuerpo.innerHTML = '<div id="dicG"></div><div id="dicE"></div>';
+    dG = cuerpo.querySelector('#dicG'); dE = cuerpo.querySelector('#dicE');
+    const hay = await cargarGlosario(w, me);      // con definiciones del glosario: van primero y el diccionario queda como botón
+    if (me !== tk) return;
+    if (hay) dE.innerHTML = '<button class="dic-reint" data-extver="1">📖 Ver en el diccionario de español</button>';
+    else cargarExterno(w, me);
+  }
+  async function entrarG() {
+    const inp = document.getElementById('dicCod'), err = document.getElementById('dicErr'), c = inp && inp.value.trim();
+    if (!c) { if (err) err.textContent = 'Escribe tu código.'; return; }
+    if (err) err.textContent = 'Entrando…';
+    try { if (await gLoginPost(c)) { gCache.clear(); cargar(actual); cargarTerminos(); } else if (err) err.textContent = 'Código no reconocido.'; }
+    catch (e) { if (err) err.textContent = e.message; }
+  }
+  function abrir(w, push) {
+    if (push && actual) hist.push(actual);
+    if (!push) hist = [];
+    panel.hidden = false; document.body.classList.add('dic-open');
+    cargar(w);
+  }
+  function cerrar() { panel.hidden = true; document.body.classList.remove('dic-open'); hist = []; actual = ''; tk++; setCompo(false); }
+
+  cuerpo.addEventListener('click', e => {
+    const bf = e.target.closest('button[data-fu]');
+    if (bf && reg) { clicUsuario = true; FU_PREF = etiqueta(reg.fuentes[+bf.dataset.fu]); try { localStorage.setItem(DIC_FU_KEY, FU_PREF); } catch (x) {} pintar(+bf.dataset.fu); return; }
+    if (e.target.closest('[data-reint]')) { cargarExterno(actual, tk); return; }
+    if (e.target.closest('[data-extver]')) { cargarExterno(actual, tk); return; }
+    if (e.target.closest('[data-gent]')) { entrarG(); return; }
+    if (e.target.closest('[data-gsalir]')) { G_TOKEN = ''; G_USER = null; G_COD = ''; gGuardar(); gCache.clear(); setTerminos(unirTerm([])); resaltar(); cargar(actual); return; }
+    const w = e.target.closest('.dic-w'); if (w) { if (compo) anadir(w.dataset.w); else abrir(w.dataset.w, true); }
+  });
+  cuerpo.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'dicCod') entrarG(); });
+  bVolver.onclick = () => { if (hist.length) cargar(hist.pop()); };
+  document.getElementById('dicCerrar').onclick = cerrar;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) cerrar(); });
+
+  /* ── Modo "definir": tocar una palabra del contenido ── */
+  let modo = false; try { modo = localStorage.getItem(DIC_MODE_KEY) === '1'; } catch (e) {}
+  const btn = document.getElementById('dicBtn');
+  function aplicarModo() { btn.classList.toggle('dic-on', modo); document.body.classList.toggle('dic-mode', modo); }
+  btn.onclick = ev => {
+    ev.stopPropagation(); modo = !modo; aplicarModo();
+    try { modo ? localStorage.setItem(DIC_MODE_KEY, '1') : localStorage.removeItem(DIC_MODE_KEY); } catch (e) {}
+    if (!modo) cerrar();
+  };
+  aplicarModo();
+
+  const LETRA = /[\p{L}\p{M}]/u, UNION = /['’-]/;
+  function palabraEn(x, y) {
+    let r = null;
+    if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(x, y);
+    else if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); if (p) { r = document.createRange(); r.setStart(p.offsetNode, p.offset); } }
+    if (!r || r.startContainer.nodeType !== 3) return '';
+    const t = r.startContainer.nodeValue; let a = r.startOffset, b = a;
+    while (a > 0 && (LETRA.test(t[a - 1]) || (UNION.test(t[a - 1]) && a > 1 && LETRA.test(t[a - 2])))) a--;
+    while (b < t.length && (LETRA.test(t[b]) || (UNION.test(t[b]) && b + 1 < t.length && LETRA.test(t[b + 1])))) b++;
+    const w = t.slice(a, b); if (w.length < 2) return '';
+    const rg = document.createRange(); rg.setStart(r.startContainer, a); rg.setEnd(r.startContainer, b);
+    const tol = 4; // el toque debe caer sobre la palabra, no en el espacio en blanco
+    for (const c of rg.getClientRects()) if (x >= c.left - tol && x <= c.right + tol && y >= c.top - tol && y <= c.bottom + tol) return w;
+    return '';
+  }
+
+  /* ── Subrayar en el contenido los términos del glosario (de una palabra o compuestos) ──
+     Lista de términos = carpeta (contexto) de la asignatura. Se busca primero el término más largo. */
+  let TERM = new Map(), TERM_MAXN = 1;
+  function setTerminos(nombres) {
+    TERM = new Map(); TERM_MAXN = 1;
+    for (const n of nombres) { const k = nk(n); if (!k) continue; TERM.set(k, n); const c = k.split(' ').length; if (c > TERM_MAXN) TERM_MAXN = c; }
+  }
+  const TOK = /[\p{L}\p{M}\p{N}]+(?:['’-][\p{L}\p{M}\p{N}]+)*/gu;
+  // tolera plural simple (célula / células, hormona / hormonas, nervio / nervios)
+  const variantes = k => { const r = [k]; if (k.endsWith('es') && k.length > 4) r.push(k.slice(0, -2)); if (k.endsWith('s') && k.length > 3) r.push(k.slice(0, -1)); return r; };
+  function hallarTermino(txt, toks, i) {
+    for (let n = Math.min(TERM_MAXN, toks.length - i); n >= 1; n--) {
+      let ok = true;
+      for (let j = i; j < i + n - 1; j++) if (!/^\s+$/.test(txt.slice(toks[j].fin, toks[j + 1].ini))) { ok = false; break; }
+      if (!ok) continue;
+      const k = nk(txt.slice(toks[i].ini, toks[i + n - 1].fin));
+      for (const v of variantes(k)) if (TERM.has(v)) return { n, termino: TERM.get(v) };
+    }
+    return null;
+  }
+  function resaltarNodo(nodo) {
+    const txt = nodo.nodeValue, toks = [...txt.matchAll(TOK)].map(m => ({ ini: m.index, fin: m.index + m[0].length }));
+    if (!toks.length) return;
+    const frag = document.createDocumentFragment(); let last = 0, i = 0, hubo = false;
+    while (i < toks.length) {
+      const m = hallarTermino(txt, toks, i);
+      if (m) {
+        const a = toks[i].ini, b = toks[i + m.n - 1].fin;
+        if (a > last) frag.appendChild(document.createTextNode(txt.slice(last, a)));
+        const sp = document.createElement('span'); sp.className = 'gl-t' + (esVerde(m.termino) ? ' gl-ok' : ''); sp.dataset.t = m.termino; sp.title = 'Término del glosario: ' + m.termino;
+        sp.textContent = txt.slice(a, b); frag.appendChild(sp);
+        last = b; i += m.n; hubo = true;
+      } else i++;
+    }
+    if (!hubo) return;
+    if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+    nodo.replaceWith(frag);
+  }
+  function resaltar() {
+    const rootEl = document.getElementById('root'); if (!rootEl) return;
+    rootEl.querySelectorAll('.gl-t').forEach(e => e.replaceWith(...e.childNodes));
+    rootEl.querySelectorAll('.gl-w').forEach(e => { e.classList.remove('gl-w', 'gl-ok'); delete e.dataset.t; });
+    rootEl.normalize();
+    if (!TERM.size) return;
+    const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) { const p = n.parentElement; return (n.nodeValue && n.nodeValue.trim() && p && !p.closest(PW_EXCLUIR)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; }
+    });
+    const nodos = []; while (walker.nextNode()) nodos.push(walker.currentNode);
+    nodos.forEach(resaltarNodo);
+    // con el modo de palabras (🔤) activo las palabras de 4+ letras son .pw: se marcan las que son un término de una palabra
+    rootEl.querySelectorAll('.pw').forEach(sp => { for (const v of variantes(nk(sp.dataset.w))) if (TERM.has(v)) { sp.classList.add('gl-w'); if (esVerde(TERM.get(v))) sp.classList.add('gl-ok'); sp.dataset.t = TERM.get(v); break; } });
+  }
+  async function cargarTerminos() {
+    setTerminos(unirTerm([])); resaltar();   // los términos del glosario local siempre se subrayan
+    if (!gHaySesion()) return;
+    const ctx = nk(subj && subj.contexto), KC = 'study_terminos_' + (ctx || '*');
+    const KO = 'study_terminos_ori_' + (ctx || '*') + '|' + oriClase();
+    try { const o = JSON.parse(localStorage.getItem(KO) || 'null'); if (Array.isArray(o)) ORI_SET = new Set(o); } catch (e) {}
+    try { const c = JSON.parse(localStorage.getItem(KC) || 'null'); if (Array.isArray(c)) { setTerminos(unirTerm(c)); resaltar(); } } catch (e) {}
+    try {
+      const set = new Map(), conOri = new Set(), ori = oriClase(), PAG = 300;
+      for (let off = 0; ; off += PAG) {
+        const r = await gApi('/terminos?con_definiciones=1&limit=' + PAG + '&offset=' + off), ts = r.terminos || [];
+        for (const t of ts) if (!ctx || nk(t.carpeta) === ctx) {
+          set.set(nk(t.termino), str(t.termino));
+          if (ori && Array.isArray(t.definiciones) && t.definiciones.some(d => nk(d && d.origen) === ori)) conOri.add(nk(t.termino));
+        }
+        if (ts.length < PAG) break;
+      }
+      const l = [...set.values()];
+      try { localStorage.setItem(KC, JSON.stringify(l)); localStorage.setItem(KO, JSON.stringify([...conOri])); } catch (e) {}
+      ORI_SET = conOri;
+      setTerminos(unirTerm(l)); resaltar();
+    } catch (e) {}
+  }
+  // cada vez que el contenido se vuelve a dibujar (modo palabras 🔤) se vuelve a subrayar
+  const _pwRefresh = pwRefresh; pwRefresh = function () { _pwRefresh(); resaltar(); };
+  cargarTerminos();
+
+  /* Captura: antes que la lógica de "palabras" (.pw) y los plegables de las secciones.
+     Un término subrayado abre su definición siempre; el resto de palabras, solo con el modo 📖 activo. */
+  document.addEventListener('click', ev => {
+    if (/\S\s\S/.test(textoSel())) return;   // selección de varias palabras: la atiende selMulti()
+    const rootEl = document.getElementById('root');
+    if (!rootEl || !rootEl.contains(ev.target)) return;
+    if (ev.target.closest('button, a, input, textarea, select, label, .sec-head, .seq-head, .chev, .pw-a, .pw-menu, .gen-pre, .img-fig')) return;
+    const gt = ev.target.closest('.gl-t') || (modo ? ev.target.closest('.gl-w') : null);
+    if (!gt && !modo) return;
+    const pw = ev.target.closest('.pw');
+    const w = gt ? gt.dataset.t : (pw ? pw.dataset.w : palabraEn(ev.clientX, ev.clientY));
+    if (!w) return;
+    ev.preventDefault(); ev.stopPropagation();
+    if (compo) anadir(w); else abrir(w, false);
+  }, true);
+
+  /* Seleccionar de 2 a 6 palabras seguidas del contenido (con el modo 📖 activo) abre ese término compuesto */
+  const dentroSel = n => (n => { const r = document.getElementById('root'); return !!r && r.contains(n); })(n);
+  function selMulti() {
+    if (!modo) return;
+    const s = window.getSelection(); if (!s || s.isCollapsed || !s.rangeCount) return;
+    const nodo = s.anchorNode && (s.anchorNode.nodeType === 3 ? s.anchorNode.parentElement : s.anchorNode);
+    if (!nodo || !dentroSel(nodo) || nodo.closest('input, textarea, #dicPanel')) return;
+    const t = s.toString().replace(/\s+/g, ' ').trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+    const n = t ? t.split(' ').length : 0;
+    if (n < 2 || n > 6 || t.length > 80 || !/^[\p{L}\p{M}\p{N}]+(?:[ '’-][\p{L}\p{M}\p{N}]+)*$/u.test(t)) return;
+    s.removeAllRanges();
+    if (compo) anadir(t); else abrir(t, false);
+  }
+  document.addEventListener('mouseup', () => setTimeout(selMulti, 30));
+  document.addEventListener('touchend', () => setTimeout(selMulti, 350));
+})();
+</script>
+<script>
+/* ── Dictado por sección (basado en Dictado.html) ───────────────────────────── */
+(function () {
+'use strict';
+var $ = function (i) { return document.getElementById(i); };
+var CFG_KEY = 'contenido_dictado_cfg';
+var cfg = { voice: '', rate: 0.85, show: true, loop: true, tilde: true, gap: 2, words: 10, signs: true, names: false, off: {} };
+try { var sv = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); if (sv && typeof sv === 'object') for (var k in cfg) if (k in sv) cfg[k] = sv[k]; } catch (e) {}
+if (!cfg.off || typeof cfg.off !== 'object' || Array.isArray(cfg.off)) cfg.off = {};
+function saveCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {} }
+
+/*PURE-START*/
+// El texto de la sección se lee como un solo flujo de palabras, en bloques de cfg.words palabras.
+// Los puntos y puntos y coma NO cortan el bloque: se dicen dentro de él.
+function tokens(lines) {
+  var out = [];
+  lines.forEach(function (l) {
+    var w = l.split(/\s+/).filter(Boolean);
+    w.forEach(function (t, i) { out.push({ raw: t, nl: i === w.length - 1, last: false }); });
+  });
+  if (out.length) out[out.length - 1].last = true;
+  return out;
+}
+function blocks(lines) {
+  var tk = tokens(lines), n = parseInt(cfg.words) || 10, parts = [];
+  for (var i = 0; i < tk.length; i += n) parts.push(tk.slice(i, i + n));
+  // un resto de 3 palabras o menos se une al bloque anterior
+  if (parts.length > 1 && parts[parts.length - 1].length <= 3) { var t = parts.pop(); parts[parts.length - 1] = parts[parts.length - 1].concat(t); }
+  return parts.map(function (p) { return { toks: p, text: p.map(function (x, i) { return x.raw + (i < p.length - 1 ? (x.nl ? '\n' : ' ') : ''); }).join('') }; });
+}
+var MAP = [
+  [/,/g, ' , coma , '],
+  [/:/g, ' , dos puntos , '],
+  [/¿/g, ' , abrir interrogación , '],
+  [/\?/g, ' , cerrar interrogación , '],
+  [/¡/g, ' , abrir exclamación , '],
+  [/!/g, ' , cerrar exclamación , '],
+  [/\(/g, ' , abrir paréntesis , '],
+  [/\)/g, ' , cerrar paréntesis , '],
+  [/[“”"«»]/g, ' , comillas , '],
+  [/—|–/g, ' , raya , ']
+];
+var ORD = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta'];
+function tildes(s) {
+  return s.replace(/[A-Za-zÁÉÍÓÚÜáéíóúüÑñ]+/g, function (w) {
+    var m = w.match(/[ÁÉÍÓÚáéíóú]/);
+    if (!m) return w;
+    var base = m[0].normalize('NFD').charAt(0).toLowerCase();
+    var n = 0, ord = 0;
+    for (var i = 0; i < w.length; i++) {
+      if (w.charAt(i).normalize('NFD').charAt(0).toLowerCase() === base) {
+        n++;
+        if (i === m.index) ord = n;
+      }
+    }
+    return w + ' \u0001 tilde en la ' + (n > 1 ? ORD[ord - 1] + ' ' : '') + base + ' \u0001 ';
+  });
+}
+function say1(s) {
+  if (cfg.tilde) s = tildes(s);
+  MAP.forEach(function (r) { s = s.replace(r[0], r[1]); });
+  return s.replace(/\u0001/g, ',');
+}
+function tokSpoken(t) {
+  var m = t.raw.match(/^(.*?)([.!?;…]+)(["”»')\]]*)$/);
+  var core = m ? m[1] : t.raw, en = m ? m[2] : '', close = m ? m[3] : '';
+  var out = say1(core), e = '', p = '';
+  if (/\?/.test(en)) p = ' , cerrar interrogación';
+  else if (/!/.test(en)) p = ' , cerrar exclamación';
+  else if (/…|\.{2,}/.test(en)) p = ' , puntos suspensivos';
+  else if (en.indexOf(';') > -1) p = ' , punto y coma';
+  // al terminar un párrafo (aunque el bloque siga en el siguiente) siempre se dice "punto aparte"; al final de todo, "punto final"
+  var par = t.last ? ' , punto final' : (t.nl ? ' , punto aparte' : '');
+  if (p) e = p + par;
+  else if (en || t.nl || t.last) e = par || ' , punto seguido';
+  return out + e + (close ? say1(close) : '');
+}
+function spoken(b) { return b.toks.map(tokSpoken).join(' '); }
+/*PURE-END*/
+
+/* ── Extraer el texto de una sección, separado por «llaves» (campos) ── */
+var QUITAR = '.sec-head,.seq-head,.t-label,.d-lbl,.chev,.bdg,.ej-num,.dia-num,.paso-num,.invite-num,.norm-id,.pw-a,.pw-menu,.dict-btn,script,style';
+var LABEL_SEL = '.t-label,.d-lbl';
+// Nombres amigables de campos que no llevan etiqueta propia
+var CLS = [
+  ['.evt-title', 'Título del evento'], ['.evt-desc', 'Descripción del evento'], ['.evt-keys', 'Elementos clave'],
+  ['.arc-head h3', 'Título del arco'], ['.arc-head p', 'Descripción del arco'],
+  ['.ens-enunciado', 'Enunciado'], ['.ens-cita', 'Cita textual'], ['.ens-cond', 'Condición (si / entonces)'],
+  ['.ac-claim', 'Afirmación'], ['.gen-card-title', 'Título'], ['.sep', 'Subtítulos']
+];
+var LAYOUT = /^(sec|seq|dict|bdg|g\d|pw|tag)(-|$)|-(card|grid|body|row|strip|wrap|col|badges|table)$/;
+function keyFor(node) {
+  var a, i;
+  for (a = node.parentElement; a; a = a.parentElement) {
+    for (i = 0; i < CLS.length; i++) if (a.matches(CLS[i][0])) return CLS[i][1];
+    if (a.dataset && a.dataset.k) return a.dataset.k;
+  }
+  for (a = node.parentElement; a; a = a.parentElement) {
+    var c = a.classList ? Array.prototype.filter.call(a.classList, function (x) { return x.indexOf('-') > 0 && !LAYOUT.test(x); })[0] : '';
+    if (c) { c = c.replace(/-/g, ' '); return c.charAt(0).toUpperCase() + c.slice(1); }
+  }
+  return 'Otros textos';
+}
+// Devuelve [{ key, text }]: una entrada por línea, con la llave (etiqueta del campo) a la que pertenece.
+function extractFields(bodyEl) {
+  var c = bodyEl.cloneNode(true);
+  // la etiqueta de cada campo se guarda en su contenedor antes de quitarla del texto
+  c.querySelectorAll(LABEL_SEL).forEach(function (l) {
+    var p = l.parentElement, t = l.textContent.replace(/\s+/g, ' ').trim();
+    if (p && t && !p.dataset.k) p.dataset.k = t;
+  });
+  c.querySelectorAll(QUITAR).forEach(function (e) { e.remove(); });
+  // Con el modo 🔤 activo la palabra puede verse oculta: se dicta siempre la palabra real.
+  c.querySelectorAll('.pw').forEach(function (s) { s.replaceWith(document.createTextNode(s.dataset.w || '')); });
+  c.querySelectorAll('br').forEach(function (b) { b.replaceWith('\n'); });
+  c.querySelectorAll('div,p,li,tr,td,th,ul,ol,table,pre,h1,h2,h3,h4,h5,h6,blockquote,section,details,summary,.tag').forEach(function (e) {
+    e.prepend('\n'); e.append('\n');
+  });
+  var out = [], line = '', key = null;
+  function flush() {
+    var t = line.replace(/\s+/g, ' ').trim();
+    if (t) out.push({ key: key || 'Otros textos', text: t });
+    line = ''; key = null;
+  }
+  var w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT, null);
+  while (w.nextNode()) {
+    var n = w.currentNode;
+    n.nodeValue.split('\n').forEach(function (p, i) {
+      if (i > 0) flush();
+      if (p.trim() && key === null) key = keyFor(n);
+      line += p;
+    });
+  }
+  flush();
+  return out;
+}
+
+/* ── Voz ── (mismo motor que Tematización: plugin nativo Android TTS; Web Speech solo como respaldo) ── */
+var panel = $('dictPanel'), cur = $('dictCur'), st = $('dictStatus'), bar = $('dictBar'), voiceSel = $('dictVoice');
+var curBody = null, items = [], idx = -1, active = false, voices = [], curHead = null, runId = 0, timer = null;
+
+// En Cordova Android el WebView no siempre implementa speechSynthesis, así que se usa
+// el plugin nativo (android.speech.tts), igual que el lector de clase de Tematización.
+function hasNativeTTS() {
+  if (window.TTSBox && typeof TTSBox.nativeReady === 'function') return TTSBox.nativeReady();
+  return !!(window.cordova && window.TTS && typeof window.TTS.speak === 'function');
+}
+function hasWebTTS() {
+  return 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+}
+function pickSpanishVoice(list) {
+  return list.filter(function (v) { return /^es-(MX|419|CO|US)/i.test(v.lang); })[0]
+      || list.filter(function (v) { return /^es/i.test(v.lang); })[0]
+      || null;
+}
+
+function loadVoices() {
+  // Con el motor nativo la voz la elige Android (Ajustes → Texto a voz): se oculta el selector.
+  var lbl = voiceSel.parentNode;
+  if (hasNativeTTS()) { if (lbl) lbl.style.display = 'none'; return; }
+  if (lbl) lbl.style.display = '';
+  voices = hasWebTTS() ? speechSynthesis.getVoices() : [];
+  var es = voices.filter(function (v) { return /^es/i.test(v.lang); });
+  var list = es.length ? es : voices;
+  voiceSel.innerHTML = '';
+  list.forEach(function (v) { var o = document.createElement('option'); o.value = v.name; o.textContent = v.name + ' (' + v.lang + ')'; voiceSel.appendChild(o); });
+  if (cfg.voice && list.some(function (v) { return v.name === cfg.voice; })) voiceSel.value = cfg.voice;
+  else { var pref = pickSpanishVoice(list); if (pref) voiceSel.value = pref.name; }
+}
+loadVoices();
+if (hasWebTTS()) speechSynthesis.onvoiceschanged = loadVoices;
+// cordova.js puede terminar de cargar después de este script: se reevalúa al estar listo el dispositivo.
+document.addEventListener('deviceready', loadVoices, false);
+
+function stopLoop() {
+  runId++; clearTimeout(timer);
+  if (window.TTSBox && typeof TTSBox.stop === 'function') { TTSBox.stop(); return; }
+  if (hasNativeTTS()) { if (typeof window.TTS.stop === 'function') window.TTS.stop(); }
+  else if (hasWebTTS()) speechSynthesis.cancel();
+}
+function say(str) {
+  if (!hasNativeTTS() && !hasWebTTS()) { st.textContent = 'Este dispositivo no tiene síntesis de voz.'; return; }
+  stopLoop();
+  var my = runId;
+  var rate = parseFloat(cfg.rate) || 0.85;
+  function again() {
+    if (my !== runId || !active || !cfg.loop) return;
+    timer = setTimeout(function () { if (my === runId && active) once(); }, (parseFloat(cfg.gap) || 2) * 1000);
+  }
+  function once() {
+    if (window.TTSBox && (TTSBox.nativeReady() || TTSBox.webReady())) {
+      // Motor compartido: voz nativa principal y voz del navegador como respaldo.
+      TTSBox.speakQueue({ texts: [str], locale: 'es-ES', rate: rate, voice: (voiceSel && voiceSel.value) || '' }, {
+        onDone: function () { again(); },
+        onError: function (err) {
+          if (my !== runId || !active) return;
+          st.textContent = '⚠️ La voz no respondió: ' + ((err && (err.message || err.code)) || 'sin motor de voz');
+        }
+      });
+      return;
+    }
+    if (hasNativeTTS()) {
+      // speakQueue deja el texto en la cola del motor nativo; el callback de éxito llega al terminar.
+      window.TTS.speakQueue({ texts: [str], locale: 'es-ES', rate: rate }, function () {
+        again();
+      }, function () {
+        if (my !== runId || !active) return;
+        st.textContent = '⚠️ La voz se interrumpió. Toca «Repetir» para intentarlo de nuevo.';
+      });
+      return;
+    }
+    var u = new SpeechSynthesisUtterance(str);
+    var v = voices.filter(function (x) { return x.name === voiceSel.value; })[0];
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-ES';
+    u.rate = rate;
+    u.onend = again;
+    speechSynthesis.speak(u);
+  }
+  setTimeout(function () { if (my === runId) once(); }, 80);
+}
+
+/* ── Mostrar el bloque con los signos de puntuación visibles ── */
+var SIGNOS = /([,;:.!?¿¡()“”"«»—–…]+)/;
+var NOMBRE = { ',': 'coma', ':': 'dos puntos', ';': 'punto y coma', '.': 'punto', '¿': 'abrir interrogación', '?': 'cerrar interrogación',
+  '¡': 'abrir exclamación', '!': 'cerrar exclamación', '(': 'abrir paréntesis', ')': 'cerrar paréntesis',
+  '“': 'comillas', '”': 'comillas', '"': 'comillas', '«': 'comillas', '»': 'comillas', '—': 'raya', '–': 'raya', '…': 'puntos suspensivos' };
+function elSpan(cls, txt, parent) { var s = document.createElement('span'); s.className = cls; s.textContent = txt; parent.appendChild(s); return s; }
+function sg(parent, txt, name) {
+  var s = elSpan('sg', txt, parent);
+  if (cfg.names && name) elSpan('sg-n', name, s);
+}
+// letras y signos de un trozo de palabra: signos resaltados, vocales con tilde subrayadas
+function marks(parent, s) {
+  s.split(SIGNOS).forEach(function (p, i) {
+    if (!p) return;
+    if (i % 2) { p.split('').forEach(function (ch) { sg(parent, ch, NOMBRE[ch]); }); return; }
+    if (!cfg.tilde) { parent.appendChild(document.createTextNode(p)); return; }
+    p.split(/([ÁÉÍÓÚáéíóú])/).forEach(function (q, j) {
+      if (!q) return;
+      if (j % 2) elSpan('tl', q, parent); else parent.appendChild(document.createTextNode(q));
+    });
+  });
+}
+function markTok(parent, t) {
+  var m = t.raw.match(/^(.*?)([.!?;…]+)(["”»')\]]*)$/);
+  var core = m ? m[1] : t.raw, en = m ? m[2] : '', close = m ? m[3] : '';
+  var par = t.last ? 'punto final' : (t.nl ? 'punto aparte' : '');
+  marks(parent, core);
+  if (en) {
+    var nom = /\?/.test(en) ? 'cerrar interrogación' : /!/.test(en) ? 'cerrar exclamación' : /…|\.{2,}/.test(en) ? 'puntos suspensivos'
+            : en.indexOf(';') > -1 ? 'punto y coma' : (par || 'punto seguido');
+    if (par && nom !== par) nom += ', ' + par;
+    sg(parent, en, nom);
+  }
+  if (close) marks(parent, close);
+  // signo que se dicta pero no está escrito en el texto (final de párrafo / de sección)
+  if (!en && par) elSpan('sg-chip', (t.last ? '■ ' : '↵ ') + par, parent);
+}
+function renderCur(it) {
+  cur.className = cfg.show ? '' : 'hide';
+  if (!cfg.signs) { cur.textContent = it.text; return; }
+  cur.textContent = '';
+  it.toks.forEach(function (t, i) {
+    markTok(cur, t);
+    if (i < it.toks.length - 1) cur.appendChild(document.createTextNode(t.nl ? '\n' : ' '));
+  });
+}
+
+/* ── Campos (llaves) de la sección: elegir cuáles se dictan ── */
+var fields = [], off = {}, curTitle = '';
+function saveOff() {
+  if (!cfg.off || typeof cfg.off !== 'object') cfg.off = {};
+  var ks = Object.keys(off);
+  if (ks.length) cfg.off[curTitle] = ks; else delete cfg.off[curTitle];
+  saveCfg();
+}
+function sumKeys() {
+  var names = {}, total = 0, sel = 0;
+  fields.forEach(function (f) { if (!names[f.key]) { names[f.key] = 1; total++; if (!off[f.key]) sel++; } });
+  $('dictKeysSum').textContent = 'Campos a dictar (' + sel + ' de ' + total + ')';
+}
+function renderKeys() {
+  var box = $('dictKeys'), count = {}, order = [];
+  box.innerHTML = '';
+  fields.forEach(function (f) { if (!count[f.key]) { count[f.key] = 0; order.push(f.key); } count[f.key]++; });
+  order.forEach(function (k) {
+    var l = document.createElement('label'), c = document.createElement('input');
+    c.type = 'checkbox'; c.checked = !off[k];
+    c.addEventListener('change', function () {
+      if (c.checked) delete off[k]; else off[k] = 1;
+      saveOff(); sumKeys(); rebuild(); c.blur();
+    });
+    l.appendChild(c); l.appendChild(document.createTextNode(k + ' (' + count[k] + ')'));
+    box.appendChild(l);
+  });
+  sumKeys();
+  var det = box.closest('details'); if (det) det.style.display = order.length > 1 ? '' : 'none';
+}
+function setAllKeys(on) {
+  off = {};
+  if (!on) fields.forEach(function (f) { off[f.key] = 1; });
+  saveOff(); renderKeys(); rebuild();
+}
+// Vuelve a armar los bloques con los campos marcados y empieza desde el primero.
+function rebuild() {
+  items = blocks(fields.filter(function (f) { return !off[f.key]; }).map(function (f) { return f.text; }));
+  idx = -1; bar.style.width = '0';
+  if (!items.length) {
+    stopLoop(); cur.textContent = '';
+    st.textContent = fields.length ? 'No hay campos marcados: marca al menos uno para dictar.' : 'Esta sección no tiene texto para dictar.';
+    return;
+  }
+  active = true; next();
+}
+
+/* ── Navegación por oraciones ── */
+function show() {
+  var it = items[idx];
+  bar.style.width = ((idx + 1) / items.length * 100) + '%';
+  st.textContent = 'Bloque ' + (idx + 1) + ' de ' + items.length;
+  renderCur(it);
+  say(spoken(it));
+}
+function next() {
+  if (!active || !items.length) return;
+  if (idx >= items.length - 1) { stopLoop(); st.textContent = 'Fin de la sección (' + items.length + ' bloques).'; return; }
+  idx++; show();
+}
+function prev() { if (active && idx > 0) { idx--; show(); } }
+function rep() { if (active && idx >= 0) show(); }
+
+/* ── Abrir / cerrar el panel para una sección ── */
+var CONT = '.tile,.evt-card,.acard,.ens-card,.paso-card,.ej-card,.norm-card,.dia-card,.invite-card,.oracion-card,.verse-card,.pt-card,.cierre-card,.accion-card,.cita-add-card,.elem-comun,.distinc-item,.p3col,.dcol';
+function esEnc(h) { return h.matches('.sec-head,.seq-head'); }   // encabezado de sección (dicta todo su cuerpo)
+function cajaDe(h) { return esEnc(h) ? h.parentElement : h; }    // elemento que se resalta
+function marcar(head, on) {
+  if (!head) return;
+  var b = head.querySelector(':scope > .dict-btn'); if (b) b.classList.toggle('on', on);
+  var box = cajaDe(head); if (box) box.classList.toggle('dict-target', on);
+}
+function closeDict() {
+  active = false; stopLoop(); marcar(curHead, false); curHead = null;
+  panel.hidden = true; document.body.classList.remove('dict-open');
+}
+// Título del contenedor: su etiqueta o encabezado propio; si no tiene, las primeras palabras.
+function tituloCont(el) {
+  var l = el.querySelector(':scope > .t-label, :scope > .d-lbl, :scope > .gen-card-title, .evt-title, .ens-enunciado, .ac-claim, .paso-name');
+  var t = l ? l.textContent : el.textContent;
+  t = t.replace(/\s+/g, ' ').trim();
+  return t.length > 60 ? t.slice(0, 57) + '…' : (t || 'Contenedor');
+}
+function openFor(head) {
+  if (active && curHead === head) { closeDict(); return; }
+  marcar(curHead, false);
+  stopLoop();
+  var enc = esEnc(head);
+  var body = enc ? head.nextElementSibling : head;   // sección completa o solo este contenedor
+  if (enc) {
+    var h = head.querySelector('h2,h4');
+    curTitle = h ? h.textContent.trim() : 'Sección';
+  } else {
+    var sh = head.closest('.sec'); sh = sh && sh.querySelector('.sec-head h2');
+    curTitle = (sh ? sh.textContent.trim() + ' › ' : '') + tituloCont(head);
+  }
+  $('dictTit').textContent = (enc ? '' : '▣ ') + curTitle;
+  curBody = body; fields = body ? extractFields(body) : [];
+  off = {}; ((cfg.off && cfg.off[curTitle]) || []).forEach(function (k) { off[k] = 1; });
+  renderKeys();
+  curHead = head; marcar(head, true);
+  panel.hidden = false; document.body.classList.add('dict-open');
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  idx = -1; bar.style.width = '0';
+  if (!fields.length) { active = false; items = []; cur.textContent = ''; st.textContent = 'Esta sección no tiene texto para dictar.'; return; }
+  active = true; rebuild();
+  try { (enc ? head.parentElement : head).scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+}
+
+/* ── Botón 🔊 en cada encabezado de sección ── */
+function addBtns() {
+  var rootEl = $('root'); if (!rootEl) return;
+  rootEl.querySelectorAll('.sec-head,.seq-head').forEach(function (h) {
+    if (h.querySelector(':scope > .dict-btn')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'dict-btn'; b.textContent = '🔊';
+    b.title = 'Dictar solo esta sección'; b.setAttribute('aria-label', 'Dictar solo esta sección');
+    b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); openFor(h); });
+    var chev = h.querySelector(':scope > .chev');
+    if (chev) h.insertBefore(b, chev); else h.appendChild(b);
+    if (curHead === h) b.classList.add('on');
+  });
+  // botón 🔊 en cada contenedor (tarjeta/campo): dicta solo ese contenedor
+  rootEl.querySelectorAll(CONT).forEach(function (c) {
+    if (c.querySelector(':scope > .dict-btn') || !c.textContent.trim()) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'dict-btn dict-c'; b.textContent = '🔊';
+    b.title = 'Dictar solo este contenedor'; b.setAttribute('aria-label', 'Dictar solo este contenedor');
+    b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); openFor(c); });
+    c.classList.add('has-dict-c');
+    c.appendChild(b);
+    if (curHead === c) b.classList.add('on');
+  });
+}
+var pend = 0;
+function schedule() { clearTimeout(pend); pend = setTimeout(addBtns, 60); }
+addBtns();
+var rootNode = $('root');
+if (rootNode && window.MutationObserver) new MutationObserver(schedule).observe(rootNode, { childList: true, subtree: true });
+
+/* ── Controles del panel ── */
+$('dictClose').onclick = closeDict;
+$('dictKAll').onclick = function () { setAllKeys(true); }; $('dictKNone').onclick = function () { setAllKeys(false); };
+$('dictNext').onclick = next; $('dictPrev').onclick = prev; $('dictRep').onclick = rep;
+function bind(id, key, kind) {
+  var el = $(id);
+  if (kind === 'bool') el.checked = !!cfg[key]; else if (kind !== 'voice') el.value = String(cfg[key]);
+  el.addEventListener('change', function () {
+    cfg[key] = kind === 'bool' ? el.checked : (kind === 'num' ? parseFloat(el.value) : el.value);
+    saveCfg();
+    if (key === 'show' && active && idx >= 0) cur.className = cfg.show ? '' : 'hide';
+    if (key === 'words' && active && curBody) rebuild();
+    if ((key === 'signs' || key === 'names' || key === 'tilde') && active && idx >= 0) renderCur(items[idx]);
+    if (el.blur) el.blur();
+  });
+}
+bind('dictVoice', 'voice', 'voice'); bind('dictRate', 'rate', 'num'); bind('dictShow', 'show', 'bool');
+bind('dictSigns', 'signs', 'bool'); bind('dictNames', 'names', 'bool'); bind('dictWords', 'words', 'num'); bind('dictLoop', 'loop', 'bool'); bind('dictTilde', 'tilde', 'bool'); bind('dictGap', 'gap', 'num');
+
+document.addEventListener('keydown', function (e) {
+  if (!active || panel.hidden) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'textarea' || tag === 'select' || tag === 'input') return;
+  if (e.key === 'Enter') { e.preventDefault(); next(); }
+  else if (e.key === 'r' || e.key === 'R' || e.key === ' ') { e.preventDefault(); rep(); }
+  else if (e.key === 'Backspace') { e.preventDefault(); prev(); }
+  else if (e.key === 'Escape') { closeDict(); }
+});
+window.addEventListener('pagehide', function () { stopLoop(); });
+})();
+</script>
 <script src="Contenido_Practica.js"></script>
+<script src="citas_biblia.js" onerror="void 0"></script>
 </body>
 </html>
