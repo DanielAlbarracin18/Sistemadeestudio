@@ -8,13 +8,13 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f2f5; min-height: 100vh; color: #1a1a2e; }
 
-  header { background: #1a1a2e; color: #fff; padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
-  header h1 { font-size: 1.3rem; font-weight: 600; letter-spacing: 0.5px; flex: 1; }
+  header { background: #1a1a2e; color: #fff; padding: 0.5rem 1rem; display: flex; align-items: center; gap: 0.6rem; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  header h1 { font-size: 1rem; font-weight: 600; letter-spacing: 0.4px; flex: 1; }
   header h1 { text-transform: uppercase; }
-  .gear-btn { background: transparent; border: none; color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 0 0.15rem; border-radius: 8px; flex-shrink: 0; }
+  .gear-btn { background: transparent; border: none; color: #fff; font-size: 1.1rem; line-height: 1; cursor: pointer; padding: 0 0.15rem; border-radius: 8px; flex-shrink: 0; }
   .gear-btn:hover, .gear-btn.on { background: rgba(255,255,255,0.12); }
 
-  .switch-btn { background: rgba(255,255,255,0.12); border: none; color: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer; padding: 0.35rem 0.6rem; border-radius: 8px; flex-shrink: 0; }
+  .switch-btn { background: rgba(255,255,255,0.12); border: none; color: #fff; font-size: 1rem; line-height: 1; cursor: pointer; padding: 0.25rem 0.45rem; border-radius: 7px; flex-shrink: 0; }
   .switch-btn:hover { background: rgba(255,255,255,0.25); }
 
   .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
@@ -109,7 +109,10 @@
   .home-tabs { display: flex; gap: 0.3rem; margin: 0.6rem 0 1.1rem; background: #e5e7eb; padding: 4px; border-radius: 12px; width: fit-content; max-width: 100%; }
   .home-tab { position: relative; border: none; background: transparent; padding: 0.5rem 1rem; border-radius: 9px; font-size: 0.875rem; font-weight: 600; color: #4b5563; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; transition: all 0.15s; }
   .home-tab.on { background: #fff; color: #1a1a2e; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
-  .tab-count { position: absolute; top: -9px; right: -7px; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 99px; background: #dc2626; color: #fff; font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #f0f2f5; box-sizing: border-box; line-height: 1; }
+  .tab-badges { position: absolute; top: -9px; right: -7px; display: flex; gap: 3px; pointer-events: none; }
+  .tab-badges .tab-count { position: static; }
+  .tab-count.tab-skull { background: #1f2937; padding: 0 6px; gap: 2px; }
+  .tab-count { min-width: 21px; height: 21px; padding: 0 5px; border-radius: 99px; background: #dc2626; color: #fff; font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #f0f2f5; box-sizing: border-box; line-height: 1; }
   .task-summary { font-size: 0.85rem; color: #4b5563; margin-bottom: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
   .task-summary b { font-weight: 700; }
   .task-filters { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
@@ -142,11 +145,16 @@
 </style>
   <script src="config.local.js" onerror="void 0"></script>
   <script src="_nav.js"></script>
+  <script src="_hoy.js"></script>
   <script src="cordova.js" onerror="void 0"></script>
   <script src="_share.js" onerror="void 0"></script>
 <script>
 function irATorneo() {
   var destino = 'Torneo de Estudio.html';
+  if (typeof navTo === 'function') navTo(destino); else location.href = encodeURI(destino);
+}
+function irATienda() {
+  var destino = 'tienda_usuario.html';
   if (typeof navTo === 'function') navTo(destino); else location.href = encodeURI(destino);
 }
 </script>
@@ -156,6 +164,8 @@ function irATorneo() {
 <header>
   <h1 id="headerTitle">Sistema de Estudio</h1>
   <button class="switch-btn" id="btnTorneo" onclick="irATorneo()" title="Ir a Torneo de Estudio" aria-label="Alternar a Torneo de Estudio">&#8644;</button>
+  <button class="switch-btn hoy-btn" id="btnHoy" onclick="HoyClases.abrir()" title="Clases de hoy y plazo" aria-label="Clases de hoy">🗂️</button>
+  <button class="switch-btn" id="btnTienda" onclick="irATienda()" title="Ir a la Tienda" aria-label="Ir a la Tienda">&#128722;</button>
   <button class="gear-btn" id="btnToggleOpts" onclick="toggleSubjOpts()" aria-label="Opciones" aria-expanded="false" aria-haspopup="menu">&#9881;&#xFE0E;</button>
   <div class="subj-opts" id="subjOpts" role="menu" style="display:none;">
     <button class="btn btn-ghost" id="btnNewAmbito" onclick="openNewAmbito()">🗂️ Nuevo Ámbito</button>
@@ -184,12 +194,12 @@ function irATorneo() {
 
   <div class="home-tabs" id="homeTabs" style="display:none;">
     <button class="home-tab" id="tabAmbitos" onclick="setHomeTab('ambitos')">🗂️ Ámbitos</button>
-    <button class="home-tab" id="tabTareas" onclick="setHomeTab('tareas')">✅ Tareas <span class="tab-count" id="tareasCount">0</span></button>
+    <button class="home-tab" id="tabTareas" onclick="setHomeTab('tareas')">✅ Tareas <span class="tab-badges"><span class="tab-count" id="tareasCount">0</span><span class="tab-count tab-skull" id="tareasSkull" title="Tareas vencidas" style="display:none;">💀 0</span></span></button>
   </div>
 
   <div class="home-tabs" id="subjTabs" style="display:none;">
     <button class="home-tab" id="tabSubjAsig" onclick="setSubjTab('asignaturas')">🎓 Asignaturas</button>
-    <button class="home-tab" id="tabSubjTareas" onclick="setSubjTab('tareas')">✅ Tareas <span class="tab-count" id="subjTareasCount">0</span></button>
+    <button class="home-tab" id="tabSubjTareas" onclick="setSubjTab('tareas')">✅ Tareas <span class="tab-badges"><span class="tab-count" id="subjTareasCount">0</span><span class="tab-count tab-skull" id="subjTareasSkull" title="Tareas vencidas" style="display:none;">💀 0</span></span></button>
   </div>
 
   <div id="tareasTray" style="display:none;"></div>
@@ -740,7 +750,7 @@ function tareaBadge(e) {
     else if (n === 0) { cls = 'soon'; txt = `Entrega hoy · ${f}`; }
     else if (n === 1) { cls = 'soon'; txt = `Entrega mañana · ${f}`; }
   }
-  return `<span class="t-badge ${cls}">📅 ${txt}</span>`;
+  return `<span class="t-badge ${cls}">${cls === 'late' ? '💀' : '📅'} ${txt}</span>`;
 }
 function ordenarTareas(list) {
   const key = t => t.e.limite || '9999-99-99';
@@ -808,16 +818,20 @@ function tareasAlcance() {
     return all.filter(t => t.s.ambitoId === currentAmbitoId && (!currentCarpetaId || t.s.carpetaId === currentCarpetaId));
   return all;
 }
+function tareaVencidaSinEntregar(t) { if (t.e.hecha) return false; const n = tareaDias(t.e.limite); return n !== null && n < 0; }
+// Rojo = pendientes que aún NO han vencido (las vencidas no cuentan aquí, pero siguen en las listas)
+// Calavera = vencidas sin entregar
 function refreshTareasCount() {
   const all = collectTareas();
-  const put = (id, list) => {
-    const el = document.getElementById(id); if (!el) return;
-    const n = list.filter(t => !t.e.hecha).length;
-    el.textContent = n;
-    el.style.display = n ? '' : 'none';
+  const put = (id, skullId, list) => {
+    const el = document.getElementById(id), sk = document.getElementById(skullId);
+    const n = list.filter(t => !t.e.hecha && !tareaVencidaSinEntregar(t)).length;
+    const v = list.filter(tareaVencidaSinEntregar).length;
+    if (el) { el.textContent = n; el.style.display = n ? '' : 'none'; }
+    if (sk) { sk.textContent = '💀 ' + v; sk.style.display = v ? '' : 'none'; }
   };
-  put('tareasCount', all);
-  put('subjTareasCount', tareasAlcance());
+  put('tareasCount', 'tareasSkull', all);
+  put('subjTareasCount', 'subjTareasSkull', tareasAlcance());
 }
 function setHomeTab(t) {
   homeTab = t === 'ambitos' ? 'ambitos' : 'tareas';
@@ -841,7 +855,7 @@ function renderTareas() {
   const list = taskFilter === 'entregadas' ? done : taskFilter === 'todas' ? all : pend;
   const chip = (id, label, n) => `<button class="task-chip${taskFilter === id ? ' on' : ''}" onclick="setTaskFilter('${id}')">${label} (${n})</button>`;
   const summary = [];
-  if (late) summary.push(`<span class="t-badge late">⚠️ ${late} vencida${late !== 1 ? 's' : ''}</span>`);
+  if (late) summary.push(`<span class="t-badge late">💀 ${late} vencida${late !== 1 ? 's' : ''}</span>`);
   if (soon) summary.push(`<span class="t-badge soon">⏰ ${soon} para hoy o mañana</span>`);
   if (!late && !soon && pend.length) summary.push(`<span>Todo al día · <b>${pend.length}</b> pendiente${pend.length !== 1 ? 's' : ''}</span>`);
   if (!pend.length) summary.push('<span>🎉 No tienes tareas pendientes</span>');

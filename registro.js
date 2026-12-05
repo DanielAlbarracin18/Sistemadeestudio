@@ -4,6 +4,10 @@
 // Expone: window.openRegistro()
 // - Universidad -> Carrera -> Semestre en cascada (API /api/query)
 // - Iglesia local opcional, acudiente si es menor de 18
+// - "Continuar con Google": la cuenta se crea con nombre y correo de la cuenta
+//   Google (verificada en el Worker: POST /google/verificar). Después el usuario
+//   elige (opcional) universidad/carrera/semestre e iglesia local.
+//   Requiere window.APP_CONFIG.GOOGLE_CLIENT_ID; si falta, queda solo el registro manual.
 // - Al registrar, el participante también se agrega a la lista local
 //   de Usuarios (localStorage "app_usuarios") para ver/descargar su QR.
 // Requiere config.local.js (window.APP_CONFIG.API_KEY) cargado antes.
@@ -46,6 +50,8 @@
   espejoRestaurar();
 
   let ultimoCodigo = "";
+  let googleInfo = null;   // { email, nombre, foto } ya verificado por el Worker
+  let gsiInicializado = false;
   let denominacionValida = false;
   let denTimer;
 
@@ -111,6 +117,141 @@
   function fill(id, items, placeholder, label) {
     $(id).innerHTML = `<option value="">${esc(placeholder)}</option>` +
       items.map((it) => `<option value="${it.id}">${esc(label(it))}</option>`).join("");
+  }
+
+  // ---------- Google (Google Identity Services) ----------
+  const googleClientId = () => (window.APP_CONFIG && window.APP_CONFIG.GOOGLE_CLIENT_ID) || "";
+
+  function estadoGoogle(texto, ok) {
+    const e = $("rgGEstado");
+    e.textContent = texto;
+    e.style.color = ok ? "#047857" : "#b45309";
+    e.style.display = texto ? "block" : "none";
+  }
+
+  function cargarGsi() {
+    return new Promise((res, rej) => {
+      if (window.google && google.accounts && google.accounts.id) return res();
+      let s = $("gsiScript");
+      if (!s) {
+        s = document.createElement("script");
+        s.id = "gsiScript"; s.src = "https://accounts.google.com/gsi/client"; s.async = true; s.defer = true;
+        document.head.appendChild(s);
+      }
+      s.addEventListener("load", () => res());
+      s.addEventListener("error", () => { s.remove(); rej(new Error("No se pudo cargar Google")); });
+    });
+  }
+
+  function esAppCordova() {
+    return !!(window.cordova && window.cordova.platformId === "android");
+  }
+
+  function iniciarGoogleNativo() {
+    const boton = $("rgGoogleBtn");
+    boton.innerHTML = '<button type="button" class="rg-google-native">Continuar con Google</button>';
+    boton.querySelector("button").addEventListener("click", () => {
+      const plugin = window.plugins && window.plugins.googleplus;
+      if (!plugin || typeof plugin.login !== "function") {
+        return estadoGoogle("El acceso nativo de Google no está disponible. Cierra y vuelve a abrir la app.", false);
+      }
+      estadoGoogle("Abriendo Google…", true);
+      const lanzarLogin = () => plugin.login({ webClientId: googleClientId(), offline: false }, (user) => {
+        if (!user || !user.idToken) {
+          return estadoGoogle("Google no devolvió un token de acceso. Revisa la configuración del cliente OAuth.", false);
+        }
+        onGoogle({ credential: user.idToken });
+      }, (error) => {
+        estadoGoogle("No se pudo iniciar sesión con Google" + (error ? ` (${error})` : "."), false);
+      });
+      // El plugin recuerda la última cuenta y, si ya hubo un login antes, la reutiliza sin
+      // mostrar el selector. Se revoca la cuenta recordada (disconnect) y se cierra sesión (logout)
+      // antes de entrar, para que Google liste siempre todas las cuentas.
+      // Solo afecta la sesión de Google en la app; no borra ningún dato de registro.
+      let seguido = false;
+      const seguir = () => { if (!seguido) { seguido = true; lanzarLogin(); } };
+      const paso = (nombre, siguiente) => {
+        if (typeof plugin[nombre] !== "function") return siguiente();
+        let hecho = false;
+        const fin = () => { if (!hecho) { hecho = true; siguiente(); } };
+        try { plugin[nombre](fin, fin); } catch { fin(); }
+        setTimeout(fin, 1500); // por si el plugin nunca responde
+      };
+      paso("disconnect", () => paso("logout", seguir));
+    });
+  }
+
+  async function iniciarGoogle() {
+    const cid = googleClientId();
+    $("rgGoogle").style.display = cid ? "block" : "none";
+    if (!cid) return;
+    if (esAppCordova()) {
+      iniciarGoogleNativo();
+      return;
+    }
+    try {
+      await cargarGsi();
+      if (!gsiInicializado) {
+        google.accounts.id.initialize({ client_id: cid, callback: onGoogle, auto_select: false });
+        google.accounts.id.disableAutoSelect(); // evita que Google reutilice la última cuenta en silencio
+        gsiInicializado = true;
+      }
+      google.accounts.id.renderButton($("rgGoogleBtn"), {
+        type: "standard", theme: "outline", size: "large", shape: "pill", text: "continue_with", locale: "es", width: 280,
+      });
+    } catch (e) {
+      estadoGoogle("No se pudo cargar Google. Puedes registrarte manualmente.", false);
+    }
+  }
+
+  // Muestra/oculta la tarjeta de la cuenta Google y bloquea el correo (ya verificado)
+  function modoGoogle(on) {
+    $("rgGCard").style.display = on ? "flex" : "none";
+    $("rgGoogleBtn").style.display = on ? "none" : "flex";
+    $("rgGO").style.display = on ? "none" : "flex";
+    $("rgCorreoWrap").style.display = on ? "none" : "block";
+    if (!on) { googleInfo = null; $("rgCorreo").value = ""; }
+  }
+
+  function sugerirUsuario(email) {
+    return String(email || "").split("@")[0].toLowerCase().replace(/[^a-z0-9_.-]/g, "_").slice(0, 30);
+  }
+
+  async function onGoogle(resp) {
+    msg("");
+    estadoGoogle("Verificando con Google…", true);
+    let data;
+    try {
+      let res;
+      try {
+        res = await fetch(`${API_BASE}/google/verificar`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ credential: resp.credential }),
+        });
+      } catch { throw new Error("No se pudo conectar con el servidor."); }
+      data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Google no validó la cuenta");
+    } catch (e) { return estadoGoogle("⚠️ " + e.message, false); }
+
+    // Ya existe una cuenta con ese correo: se entra con ella en vez de duplicarla
+    if (data.existente_codigo) {
+      agregarALocal(data.existente_nombre || data.nombre || data.email, data.existente_codigo);
+      recordarSesion(data.existente_codigo);
+      estadoGoogle("", true);
+      return mostrarResultado(data.existente_codigo, true);
+    }
+
+    googleInfo = { email: data.email, nombre: data.nombre || "", foto: data.foto || "" };
+    $("rgNombre").value = googleInfo.nombre;
+    $("rgCorreo").value = googleInfo.email;
+    if (!$("rgUsuario").value.trim()) $("rgUsuario").value = sugerirUsuario(googleInfo.email);
+    $("rgGNombre").textContent = googleInfo.nombre || googleInfo.email;
+    $("rgGCorreo").textContent = googleInfo.email;
+    const img = $("rgGFoto");
+    if (googleInfo.foto) { img.src = googleInfo.foto; img.style.display = "block"; } else { img.removeAttribute("src"); img.style.display = "none"; }
+    estadoGoogle("", true);
+    modoGoogle(true);
   }
 
   // ---------- Código de participante (misma lógica de app.js) ----------
@@ -215,9 +356,41 @@
     } catch (e) { msg(e.message); }
   }
 
+  // ---------- Fecha de nacimiento -> edad ----------
+  // Devuelve la fecha como {y,m,d} si "AAAA-MM-DD" es una fecha real; si no, null.
+  function parseFecha(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    if (!m) return null;
+    const y = +m[1], mo = +m[2], d = +m[3];
+    const f = new Date(y, mo - 1, d);
+    if (f.getFullYear() !== y || f.getMonth() !== mo - 1 || f.getDate() !== d) return null;
+    return { y, m: mo, d, date: f };
+  }
+  // Edad en años cumplidos a hoy (null si la fecha no es válida).
+  function calcularEdad(iso) {
+    const f = parseFecha(iso);
+    if (!f) return null;
+    const h = new Date();
+    let edad = h.getFullYear() - f.y;
+    if (h.getMonth() + 1 < f.m || (h.getMonth() + 1 === f.m && h.getDate() < f.d)) edad--;
+    return edad;
+  }
+  function hoyISO() {
+    const h = new Date();
+    return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, "0")}-${String(h.getDate()).padStart(2, "0")}`;
+  }
+  // Muestra la edad deducida y el bloque de acudiente si es menor de 18
+  function onFechaNac() {
+    const edad = calcularEdad($("rgFechaNac").value);
+    const t = $("rgEdadTxt");
+    if (edad === null || edad < 0) { t.textContent = ""; $("rgAcudiente").style.display = "none"; return; }
+    t.textContent = `Edad: ${edad} año${edad !== 1 ? "s" : ""}`;
+    $("rgAcudiente").style.display = edad < 18 ? "block" : "none";
+  }
+
   // ---------- Validación y registro ----------
   function validar() {
-    const edad = $("rgEdad").value, tel = $("rgTel").value.trim(), correo = $("rgCorreo").value.trim();
+    const fnac = $("rgFechaNac").value, tel = $("rgTel").value.trim(), correo = $("rgCorreo").value.trim();
     // Estudios opcionales: se puede dejar todo vacío; si eligió universidad, debe completar la cascada
     if ($("rgUni").value) {
       if (!$("rgCarrera").value) return "Selecciona tu carrera (o deja la universidad sin seleccionar)";
@@ -229,7 +402,11 @@
     }
     if (!$("rgNombre").value.trim()) return "El nombre es obligatorio";
     if (!$("rgUsuario").value.trim()) return "El nombre de usuario es obligatorio";
-    if (edad && (Number(edad) < 1 || Number(edad) > 120)) return "La edad no es válida";
+    if (fnac) {
+      if (!parseFecha(fnac)) return "La fecha de nacimiento no es válida";
+      if (fnac > hoyISO()) return "La fecha de nacimiento no puede ser futura";
+      if (calcularEdad(fnac) > 120) return "La fecha de nacimiento no es válida";
+    }
     if (tel && !/^[0-9+\-\s()]{7,20}$/.test(tel)) return "El número de teléfono no es válido";
     if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return "El correo no es válido";
     if (!$("rgTerm").checked) return "Debes aceptar los términos y condiciones";
@@ -265,6 +442,19 @@
     } catch (e) { /* no crítico */ }
   }
 
+  function mostrarResultado(codigo, existente) {
+    ultimoCodigo = codigo;
+    $("rgResTitulo").textContent = existente ? "👋 ¡Ya tenías una cuenta!" : "✅ ¡Registro exitoso!";
+    $("rgResTexto").textContent = existente
+      ? "Entraste con tu cuenta de Google. Este es tu código de participante."
+      : "Este es el código del participante. Guárdalo: también quedó en la lista de Usuarios con su QR.";
+    $("rgCodigo").textContent = codigo;
+    estadoCorreo("", true);
+    $("rgForm").style.display = "none";
+    $("rgResultado").style.display = "block";
+    $("rgBox").scrollTop = 0;
+  }
+
   async function registrar() {
     msg("");
     const error = validar();
@@ -277,16 +467,19 @@
     const codigo = generarCodigo();
     const nombre = $("rgNombre").value.trim();
     const nul = (id) => $(id).value.trim() || null;
+    const correo = googleInfo ? googleInfo.email : nul("rgCorreo");
     try {
       await apiQuery(
         `INSERT INTO participantes
-          (codigo, nombre, nombre_usuario, edad, telefono, correo, semestre_id,
+          (codigo, nombre, nombre_usuario, fecha_nacimiento, edad, telefono, correo, semestre_id,
            acudiente_nombre, acudiente_telefono, acudiente_correo, iglesia_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           codigo, nombre, $("rgUsuario").value.trim(),
-          $("rgEdad").value ? Number($("rgEdad").value) : null,
-          nul("rgTel"), nul("rgCorreo"), $("rgSemestre").value || null,
+          nul("rgFechaNac"),
+          // La edad ya no se declara: se deduce de la fecha de nacimiento (se guarda por compatibilidad)
+          $("rgFechaNac").value ? calcularEdad($("rgFechaNac").value) : null,
+          nul("rgTel"), correo, $("rgSemestre").value || null,
           nul("rgAcNombre"), nul("rgAcTel"), nul("rgAcCorreo"),
           $("rgIglesia").value || null,
         ]
@@ -295,14 +488,10 @@
 
       agregarALocal(nombre, codigo);
       recordarSesion(codigo);
-      ultimoCodigo = codigo;
-      $("rgCodigo").textContent = codigo;
-      $("rgForm").style.display = "none";
-      $("rgResultado").style.display = "block";
-      $("rgBox").scrollTop = 0;
+      mostrarResultado(codigo, false);
 
       // Correo de bienvenida: si falla, el registro ya quedó guardado igualmente.
-      if (nul("rgCorreo") || nul("rgAcCorreo")) {
+      if (correo || nul("rgAcCorreo")) {
         estadoCorreo("✉️ Enviando correo de bienvenida…", true);
         enviarBienvenida(codigo)
           .then((r) => estadoCorreo(
@@ -324,13 +513,16 @@
   }
 
   function limpiar() {
-    ["rgNombre", "rgUsuario", "rgEdad", "rgTel", "rgCorreo", "rgAcNombre", "rgAcTel", "rgAcCorreo", "rgDen"]
+    ["rgNombre", "rgUsuario", "rgFechaNac", "rgTel", "rgCorreo", "rgAcNombre", "rgAcTel", "rgAcCorreo", "rgDen"]
       .forEach((id) => ($(id).value = ""));
     $("rgTerm").checked = false;
     $("rgUni").value = "";
     resetCarrera();
     resetIglesia();
     $("rgAcudiente").style.display = "none";
+    $("rgEdadTxt").textContent = "";
+    modoGoogle(false);
+    estadoGoogle("", true);
     msg("");
     estadoCorreo("", true);
     $("rgResultado").style.display = "none";
@@ -345,7 +537,7 @@
   #rgBox h3{font-size:1.05rem;font-weight:600;margin-bottom:.5rem}
   #rgBox h4{font-size:.8rem;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;margin:1rem 0 .2rem}
   #rgBox label{display:block;font-size:.85rem;color:#374151;margin:.65rem 0 .3rem;font-weight:500}
-  #rgBox input[type=text],#rgBox input[type=number],#rgBox input[type=email],#rgBox input[type=tel],#rgBox select{width:100%;padding:.55rem .75rem;border:1.5px solid #d1d5db;border-radius:8px;font-size:.9rem;outline:none;background:#fff;font-family:inherit}
+  #rgBox input[type=text],#rgBox input[type=number],#rgBox input[type=date],#rgBox input[type=email],#rgBox input[type=tel],#rgBox select{width:100%;padding:.55rem .75rem;border:1.5px solid #d1d5db;border-radius:8px;font-size:.9rem;outline:none;background:#fff;font-family:inherit}
   #rgBox input:focus,#rgBox select:focus{border-color:#4f46e5}
   #rgBox select:disabled{background:#f3f4f6;color:#9ca3af}
   #rgBox .rg-row{display:flex;gap:.6rem;flex-wrap:wrap}
@@ -360,6 +552,17 @@
   #rgBox .rg-term a{color:#4f46e5;text-decoration:underline;cursor:pointer}
   #rgMsg{display:none;margin-top:.8rem;padding:.6rem .75rem;border-radius:8px;font-size:.82rem;background:#fee2e2;color:#b91c1c}
   #rgBox .rg-actions{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.1rem;flex-wrap:wrap}
+  #rgGoogle{display:none;margin:.2rem 0 .4rem}
+  #rgGoogleBtn{display:flex;justify-content:center;min-height:44px}
+  .rg-google-native{min-height:44px;width:280px;border:1px solid #dadce0;border-radius:999px;background:#fff;color:#3c4043;font-size:14px;font-weight:600;cursor:pointer}
+  #rgGO{display:flex;align-items:center;gap:.6rem;color:#9ca3af;font-size:.78rem;margin:.7rem 0 .1rem}
+  #rgGO:before,#rgGO:after{content:"";flex:1;height:1px;background:#e5e7eb}
+  #rgGEstado{display:none;font-size:.82rem;text-align:center;margin-top:.4rem}
+  #rgGCard{display:none;align-items:center;gap:.7rem;padding:.6rem .75rem;border:1.5px solid #c7d2fe;background:#eef2ff;border-radius:10px;margin:.3rem 0}
+  #rgGCard img{width:38px;height:38px;border-radius:50%;flex:none}
+  #rgGCard .rg-gtxt{flex:1;min-width:0;font-size:.85rem;line-height:1.25}
+  #rgGCard .rg-gtxt strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #rgGCard .rg-gtxt span{display:block;color:#6b7280;font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #rgResultado{display:none;text-align:center}
   #rgCodigo{font-size:1.7rem;font-weight:800;letter-spacing:2px;color:#4338ca;background:#eef2ff;border-radius:10px;padding:.9rem;margin:.9rem 0;word-break:break-all}
   #modalRegTerminos{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:120;align-items:center;justify-content:center;padding:1rem}
@@ -372,6 +575,17 @@
   <div id="rgBox">
     <div id="rgForm">
       <h3>📝 Registrar participante</h3>
+
+      <div id="rgGoogle">
+        <div id="rgGoogleBtn"></div>
+        <div id="rgGEstado"></div>
+        <div id="rgGO">o llena los datos manualmente</div>
+        <div id="rgGCard">
+          <img id="rgGFoto" alt="" referrerpolicy="no-referrer">
+          <div class="rg-gtxt"><strong id="rgGNombre"></strong><span id="rgGCorreo"></span><span style="color:#047857">✓ Cuenta de Google verificada</span></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="rgGCambiar">Cambiar</button>
+        </div>
+      </div>
 
       <h4>Estudios</h4>
       <label for="rgUni">Universidad</label>
@@ -393,11 +607,13 @@
       <label for="rgUsuario">Nombre de usuario *</label>
       <input type="text" id="rgUsuario" placeholder="Ej: juan_perez" autocomplete="off">
       <div class="rg-row">
-        <div><label for="rgEdad">Edad</label><input type="number" id="rgEdad" placeholder="18" min="1" max="120" inputmode="numeric"></div>
+        <div><label for="rgFechaNac">Fecha de nacimiento</label><input type="date" id="rgFechaNac" min="1900-01-01"><div id="rgEdadTxt" style="font-size:.78rem;color:#4338ca;margin-top:.25rem;min-height:1em"></div></div>
         <div><label for="rgTel">Teléfono</label><input type="tel" id="rgTel" placeholder="3001234567"></div>
       </div>
-      <label for="rgCorreo">Correo electrónico</label>
-      <input type="email" id="rgCorreo" placeholder="usuario@email.com" autocomplete="off">
+      <div id="rgCorreoWrap">
+        <label for="rgCorreo">Correo electrónico</label>
+        <input type="email" id="rgCorreo" placeholder="usuario@email.com" autocomplete="off">
+      </div>
 
       <div id="rgAcudiente" style="display:none">
         <h4>Datos del acudiente</h4>
@@ -422,8 +638,8 @@
     </div>
 
     <div id="rgResultado">
-      <h3>✅ ¡Registro exitoso!</h3>
-      <p style="font-size:.88rem;color:#4b5563">Este es el código del participante. Guárdalo: también quedó en la lista de Usuarios con su QR.</p>
+      <h3 id="rgResTitulo">✅ ¡Registro exitoso!</h3>
+      <p id="rgResTexto" style="font-size:.88rem;color:#4b5563">Este es el código del participante. Guárdalo: también quedó en la lista de Usuarios con su QR.</p>
       <div id="rgCodigo"></div>
       <div id="rgCorreoEstado" style="display:none;font-size:.82rem;margin:-.4rem 0 .8rem"></div>
       <div class="rg-actions" style="justify-content:center">
@@ -438,7 +654,7 @@
     <div class="rg-tbox">
       <h3 style="margin-bottom:.4rem">Términos y condiciones</h3>
       <p><strong>Finalidad.</strong> Este registro hace parte de un proceso de educación y aprendizaje. La información que ingreses se usará exclusivamente para este propósito y no se utilizará para ningún otro fin.</p>
-      <p><strong>Datos.</strong> Se guardan los datos que escribes en el formulario (nombre, usuario, edad, contacto, datos de estudio y, si aplica, los de tu acudiente). Su entrega es voluntaria.</p>
+      <p><strong>Datos.</strong> Se guardan los datos que escribes en el formulario (nombre, usuario, fecha de nacimiento, contacto, datos de estudio y, si aplica, los de tu acudiente). Su entrega es voluntaria.</p>
       <p><strong>Seguridad.</strong> No se compartirá tu información con terceros. Si se detecta una vulnerabilidad o falla de seguridad, se borrará toda la información asociada a este registro.</p>
       <p><strong>Aceptación.</strong> Al marcar la casilla confirmas que has leído estos términos y que aceptas que tus datos se usen únicamente para este proceso de aprendizaje. Si eres menor de edad, declaras contar con la autorización de tu acudiente.</p>
       <div style="text-align:right"><button type="button" class="btn btn-ghost" id="rgTermCerrar">Cerrar</button></div>
@@ -466,12 +682,12 @@
     $("rgUni").addEventListener("change", onUni);
     $("rgCarrera").addEventListener("change", onCarrera);
     $("rgDen").addEventListener("input", () => { clearTimeout(denTimer); denTimer = setTimeout(onDen, 400); });
-    $("rgEdad").addEventListener("input", (e) => {
-      const n = Number(e.target.value);
-      $("rgAcudiente").style.display = n > 0 && n < 18 ? "block" : "none";
-    });
+    $("rgFechaNac").max = hoyISO();
+    $("rgFechaNac").addEventListener("input", onFechaNac);
+    $("rgFechaNac").addEventListener("change", onFechaNac);
     $("rgVerTerm").addEventListener("click", (e) => { e.preventDefault(); term.classList.add("open"); });
     $("rgTermCerrar").addEventListener("click", () => term.classList.remove("open"));
+    $("rgGCambiar").addEventListener("click", () => { modoGoogle(false); $("rgNombre").value = ""; estadoGoogle("", true); });
     $("rgBtn").addEventListener("click", registrar);
     $("rgCerrar").addEventListener("click", cerrar);
     $("rgListo").addEventListener("click", cerrar);
@@ -492,5 +708,6 @@
     limpiar();
     $("modalRegistro").classList.add("open");
     cargarUniversidades();
+    iniciarGoogle();
   };
 })();

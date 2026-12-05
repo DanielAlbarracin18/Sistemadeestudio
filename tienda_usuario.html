@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tienda ACTO</title>
+<style>
+:root{--bg:#f3f4fb;--card:#fff;--tx:#1b1f3b;--mu:#6b7090;--pr:#4f46e5;--pr2:#06b6d4;--bd:#e2e4f0;--ok:#16a34a;--er:#e11d48;--sh:0 4px 18px #1b1f3b14}
+@media(prefers-color-scheme:dark){:root{--bg:#10121c;--card:#1a1d2e;--tx:#eceefc;--mu:#9a9fc0;--bd:#2c3050;--sh:0 4px 18px #0006}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--tx)}
+header{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;margin-right:auto}.brand img{height:30px;border-radius:7px}
+.tab,.pill,button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 13px;border-radius:10px;cursor:pointer;transition:.15s}
+button:hover{transform:translateY(-1px);box-shadow:var(--sh)}
+.tab.on,.pill.on,.pr{background:var(--pr);color:#fff;border-color:var(--pr)}.er{background:var(--er);color:#fff;border-color:var(--er)}.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.pill{border-radius:99px;padding:7px 16px}.ghost{border-color:transparent;color:var(--mu);background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+main{padding:18px;max-width:1200px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:var(--sh)}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);max-width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pr);outline-offset:0}
+label{display:block;font-size:12px;color:var(--mu);margin:6px 0 2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.row>*{flex:1 1 140px}.row>button{flex:0 0 auto}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}th{font-size:12px;color:var(--mu)}
+.scroll{overflow-x:auto}.mu{color:var(--mu);font-size:12px}.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:9px;background:var(--bg);border:1px solid var(--bd)}
+.thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--bg)}
+.hero{background:linear-gradient(120deg,var(--pr),var(--pr2));color:#fff;border-radius:20px;padding:20px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px;box-shadow:var(--sh)}
+.hero img{height:62px;border-radius:14px;background:#fff;padding:4px}.hero .emoji{font-size:44px}.hero h1{margin:0;font-size:24px}.hero p{margin:2px 0 0;opacity:.9}
+.chip{margin-left:auto;background:#ffffff26;border-radius:14px;padding:8px 14px;backdrop-filter:blur(4px)}.chip b{display:block}
+.hero button{background:#ffffff33;border-color:#ffffff55;color:#fff}
+.login{max-width:380px;margin:0 auto;text-align:center}.login input,.login button{width:100%;margin-top:8px}.big{padding:11px;font-size:16px}.or{color:var(--mu);margin:10px 0 2px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}.bar input{flex:1 1 200px;border-radius:99px;padding:9px 16px}
+.cols{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}@media(max-width:850px){.cols{grid-template-columns:1fr}}
+.cart{position:sticky;top:70px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.cube{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;box-shadow:var(--sh);transition:.2s;display:flex;flex-direction:column}
+.cube:hover{transform:translateY(-4px);box-shadow:0 10px 26px #1b1f3b26}
+.img{position:relative;aspect-ratio:4/3;background:linear-gradient(135deg,#e0e7ff,#cffafe);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.img img{width:100%;height:100%;object-fit:cover}.ph{font-size:46px}
+.badge{position:absolute;top:8px;left:8px;background:#000a;color:#fff;font-size:11px;padding:2px 9px;border-radius:99px}.badge.st{left:auto;right:8px;background:#f59e0b}.badge.ag{background:var(--er)}
+.info{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;flex:1}.info h4{margin:0;font-size:15px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px}.price{font-weight:800;color:var(--pr)}
+.foot button{border-radius:50%;width:34px;height:34px;padding:0;font-size:18px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mu);padding:40px}
+.line{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}.qty{white-space:nowrap}.qty button{padding:2px 9px;border-radius:8px}
+#modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px;z-index:20}
+#modal>div{background:var(--card);border-radius:18px;padding:18px;width:min(560px,100%)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#161830;color:#fff;padding:10px 18px;border-radius:12px;display:none;z-index:30;box-shadow:var(--sh)}
+
+.pbanner{height:160px;border-radius:18px;background:linear-gradient(120deg,var(--pr),var(--pr2)) center/cover;position:relative;margin-bottom:52px}
+.plogo{position:absolute;left:20px;bottom:-40px;width:90px;height:90px;border-radius:50%;border:4px solid var(--card);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:38px;overflow:hidden}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips span{background:var(--bg);border:1px solid var(--bd);border-radius:99px;padding:3px 12px;font-size:13px}
+canvas{max-width:100%;height:auto;border:1px solid var(--bd);border-radius:8px}
+.vw{max-width:1200px;margin:auto;padding:14px 18px 0}
+.back{font:inherit;font-size:15px;line-height:1;padding:6px 12px;border-radius:10px;flex-shrink:0}
+
+</style>
+<script src="_nav.js" onerror="void 0"></script>
+</head><body>
+<div class="vw"><button class="back" id="btnVolver" onclick="volver()" title="Volver al Sistema de Estudio" aria-label="Volver al Sistema de Estudio">&#8592; Volver</button></div>
+<main id="main"><p class="mu" style="text-align:center;padding:40px">Cargando…</p></main><div id="modal"><div id="mb"></div></div><div id="toast"></div>
+<script>
+/* Tienda ACTO · versión para usuarios (sin administración). Se abre desde el botón 🛒 de index.html. */
+const API_URL='https://catalogo-colombia-api.daniel-albarracin300.workers.dev';
+const API=API_URL.replace(/\/+$/,'');
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round(n*100)/100;
+let S={monedas:[],proveedores:[],productos:[],instituciones:[],promotores:[],promociones:[],logo:''};
+let V={};
+let vista='tienda',pvId=null,q='',user=null,stab='publico',cart={};
+const mon=id=>S.monedas.find(m=>m.id==id),prov=id=>S.proveedores.find(p=>p.id==id),prod=id=>S.productos.find(p=>p.id==id);
+const fmt=(v,mid)=>{const m=mon(mid);return (m&&m.simbolo?m.simbolo+' ':'')+Number(v).toLocaleString('es-CO',{maximumFractionDigits:2})+(m?' '+m.codigo:'')};
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2800)}
+function modal(h){$('#mb').innerHTML=h;$('#modal').style.display='flex'}function closeM(){$('#modal').style.display='none'}
+$('#modal').addEventListener('mousedown',e=>{if(e.target.id=='modal')closeM()});
+/* ---------- Servidor (solo lectura de la tienda + comprar) ---------- */
+async function api(ruta,o={}){const h={};let body=o.body;
+ if(body){h['Content-Type']='application/json';body=JSON.stringify(body)}
+ let r;try{r=await fetch(API+ruta,{method:o.method||'GET',headers:h,body})}catch(e){throw new Error('No hay conexión con el servidor')}
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error((d.error||'Error '+r.status)+(d.detalle?': '+d.detalle:''));return d}
+async function run(fn){try{await fn()}catch(e){toast(e.message||'Error')}}
+async function cargarPublico(c){const d=await api('/tienda'+(c?'?cuenta='+encodeURIComponent(c):''));
+ Object.assign(S,{monedas:d.monedas,instituciones:d.instituciones,proveedores:d.proveedores,productos:d.productos,promotores:d.promotores,promociones:d.promociones,logo:d.logo||''});user=d.cuenta||null}
+async function recargar(){await cargarPublico(user?user.codigo:'')}
+/* ---------- Usuario puesto en Ámbitos (🔑 Participante) ----------
+   index.html guarda la sesión en localStorage + cookie + IndexedDB (glosario_*). Aquí se lee de cualquiera que sobreviva. */
+async function codigosDeAmbitos(){const c=[],add=x=>{x=String(x==null?'':x).trim();if(x&&!c.includes(x))c.push(x)};
+ try{add(localStorage.getItem('glosario_codigo'));const u=JSON.parse(localStorage.getItem('glosario_user')||'null');if(u)add(u.codigo)}catch(e){}
+ if(!c.length)try{const m=document.cookie.match(/(?:^|; )glosario_sesion=([^;]*)/);if(m){const o=JSON.parse(decodeURIComponent(m[1]));add(o.c);if(o.u)add(o.u.codigo)}}catch(e){}
+ if(!c.length)try{const o=await new Promise(ok=>{if(!window.indexedDB)return ok(null);const r=indexedDB.open('glosario_sesion_db',1);
+   r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>ok(null);
+   r.onsuccess=()=>{try{const q=r.result.transaction('kv').objectStore('kv').get('glosario_sesion');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)}catch(e){ok(null)}}});
+  if(o){add(o.c);if(o.u)add(o.u.codigo)}}catch(e){}
+ return c}
+/* ---------- Navegación ---------- */
+function render(){$('#main').innerHTML=V.tienda()}
+function volver(){var d='index.html';if(typeof navTo==='function')navTo(d);else location.href=encodeURI(d)}
+/* ---------- TIENDA ---------- */
+function visibles(){const o={publico:[],exclusivo:[],premios:[]};(user?.grupos||[]).forEach(g=>o['p'+g]=[]);
+ S.productos.filter(p=>p.activo!==false).forEach(p=>{if(p.seccion=='publico')o.publico.push(p);else if(p.seccion=='premios')o.premios.push(p);
+ else if(p.seccion=='exclusivo'){if(user&&(p.permitidos||[]).map(String).includes(String(user.codigo)))o.exclusivo.push(p)}
+ else if(p.seccion=='privado'&&user&&user.grupos.includes(p.proveedor_id))o['p'+p.proveedor_id].push(p)});return o}
+function loginTienda(){return run(async()=>{const c=$('#uc').value.trim();if(!c)return toast('Ingresa tu código');await cargarPublico(c);
+ toast(user?'¡Hola, '+(user.nombre||user.codigo)+'!':'Código no encontrado: verás solo las secciones públicas');window._libre=1;cart={};stab='publico';render()})}
+function salir(){return run(async()=>{vista='tienda';user=null;cart={};q='';stab='publico';window._libre=0;await cargarPublico('');render()})}
+function tabTienda(t){vista='tienda';stab=t;render()}
+const SEC={exclusivo:'⭐ Exclusivo',premios:'🏆 Premio',privado:'🔒 Privado'};
+function cubo(p){const sin=p.cantidad<=0,pv=prov(p.proveedor_id);
+ return `<article class="cube"><div class="img" onclick="detalle(${p.id})">${p.imagen?`<img src="${p.imagen}" loading="lazy" alt="">`:'<span class="ph">🎁</span>'}${SEC[p.seccion]?`<span class="badge">${SEC[p.seccion]}</span>`:''}${promoDe(p)?`<span class="badge" style="top:auto;bottom:8px;background:var(--er)">🏷️ −${promoDe(p).descuento}%</span>`:''}${sin?'<span class="badge st ag">Agotado</span>':p.cantidad<=3?`<span class="badge st">¡Quedan ${p.cantidad}!</span>`:''}</div>
+ <div class="info"><span class="mu">${esc(p.marca||pv?.nombre||'')}</span><h4>${esc(p.nombre)}</h4><div class="foot">${pr(p)}<button class="pr" title="Agregar" ${sin?'disabled':''} onclick="addCart(${p.id})">＋</button></div></div></article>`}
+function grid(){const v=visibles(),t=q.trim().toLowerCase(),l=(v[stab]||[]).filter(p=>!t||(p.nombre+' '+(p.marca||'')+' '+(p.descripcion||'')).toLowerCase().includes(t));return l.map(cubo).join('')||'<div class="empty">😕<br>No encontramos productos aquí.</div>'}
+function detalle(id){const p=prod(id),pv=prov(p.proveedor_id),sin=p.cantidad<=0;modal(`<div class="img" style="border-radius:14px;cursor:default;aspect-ratio:16/10">${p.imagen?`<img src="${p.imagen}" alt="">`:'<span class="ph">🎁</span>'}</div>
+<h2 style="margin:12px 0 2px">${esc(p.nombre)}</h2><div class="mu">${esc(p.marca||'')} ${pv?'· '+esc(pv.nombre):''}</div><p>${esc(p.descripcion||'Sin descripción.')}</p>
+<div class="line"><span style="font-size:22px">${pr(p)}</span><span class="mu">${sin?'Agotado':'Disponibles: '+p.cantidad}</span></div>
+<div class="row" style="margin-top:14px"><button onclick="closeM()">Cerrar</button><button class="pr" ${sin?'disabled':''} onclick="addCart(${p.id});closeM()">Agregar al carrito</button></div>`)}
+function addCart(id){const p=prod(id);if((cart[id]||0)+1>p.cantidad)return toast('No hay más stock');cart[id]=(cart[id]||0)+1;render();toast('Agregado: '+p.nombre)}
+function qty(id,d){const p=prod(id),n=(cart[id]||0)+d;if(n<=0)delete cart[id];else if(n>p.cantidad)return toast('No hay más stock');else cart[id]=n;render()}
+function totales(){const t={};for(const[id,q]of Object.entries(cart)){const p=prod(id);t[p.moneda_id]=r2((t[p.moneda_id]||0)+precio(p)*q)}return t}
+function carrito(){const ids=Object.keys(cart),t=totales();
+ return `<aside class="card cart"><b>🛍️ Tu carrito</b>${ids.length?'':'<p class="mu">Aún no has agregado nada.</p>'}${ids.map(id=>{const p=prod(id);return `<div class="line"><span>${esc(p.nombre)}<br><span class="mu">${fmt(precio(p),p.moneda_id)}</span></span><span class="qty"><button onclick="qty(${id},-1)">−</button> ${cart[id]} <button onclick="qty(${id},1)">+</button></span></div>`}).join('')}
+ ${Object.keys(t).length?'<hr style="border:0;border-top:1px solid var(--bd);margin:12px 0">'+Object.entries(t).map(([m,v])=>{const s=user?(user.saldos[m]||0):0,falta=user&&s<v;return `<div class="line"><span>Total</span><b>${fmt(v,m)}</b></div>${user?`<div class="mu" style="${falta?'color:var(--er)':''}">Tu saldo: ${fmt(s,m)}${falta?' · insuficiente':''}</div>`:''}`}).join(''):''}
+ ${user?'':ids.length?'<p class="mu">Ingresa con tu código para comprar.</p>':''}<button class="ok big" style="width:100%;margin-top:10px" ${ids.length&&user?'':'disabled'} onclick="comprar()">Comprar</button></aside>`}
+function comprar(){return run(async()=>{if(!user)return toast('Ingresa con tu código para comprar');if(window._busy)return;window._busy=1;
+ try{const d=await api('/comprar',{method:'POST',body:{cuenta:user.codigo,items:Object.entries(cart).map(([id,n])=>({producto_id:+id,cantidad:n}))}});
+  cart={};await recargar();render();verRecibo(d.recibo)}
+ catch(e){await recargar().catch(()=>{});render();throw e}finally{window._busy=0}})}
+V.tienda=()=>{
+ if(!user&&!window._libre)return `<div class="hero" style="justify-content:center;text-align:center;padding:34px 20px"><div>${S.logo?`<img src="${S.logo}">`:'<div class="emoji">🏪</div>'}<h1>Tienda ACTO</h1><p>Canjea tus saldos por productos y premios</p></div></div>
+ <div class="card login"><h3 style="margin-top:0">¡Bienvenido!</h3><input id="uc" placeholder="Escribe tu código" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key=='Enter')loginTienda()"><button class="pr big" onclick="loginTienda()">Ingresar</button><div class="or">o</div><button onclick="window._libre=1;render()">Solo mirar la tienda</button></div>`;
+ const v=visibles(),tabs=[['publico','Público'],['exclusivo','Exclusivo'],['premios','Premios'],...(user?.grupos||[]).map(g=>['p'+g,prov(g)?.nombre||'Privado'])].filter(x=>v[x[0]]?.length||x[0]=='publico');
+ if(!v[stab])stab='publico';
+ if(vista!='tienda')return heroH()+vistaPromo();
+ return heroH()+`
+ <div class="bar"><input placeholder="🔎 Buscar productos…" value="${esc(q)}" oninput="q=this.value;$('#pg').innerHTML=grid()">${tabs.map(([k,n])=>`<button class="pill ${k==stab?'on':''}" onclick="tabTienda('${k}')">${esc(n)}</button>`).join('')}${S.promotores.length?'<button class="pill" onclick="verPromos()">🎪 Promotores</button>':''}</div>
+ <div class="cols"><div class="grid" id="pg">${grid()}</div>${carrito()}</div>`};
+function heroH(){const v=visibles();return `<div class="hero">${S.logo?`<img src="${S.logo}">`:'<div class="emoji">🏪</div>'}<div><h1>Tienda ACTO</h1><p>${user?'¡Hola, '+esc(user.nombre||user.codigo)+'!':'Estás explorando como invitado'}</p></div>
+ <div class="chip">${user?(Object.keys(user.saldos).length?Object.entries(user.saldos).map(([m,s])=>`<b>${fmt(s,m)}</b>`).join(''):'<b>Sin saldo</b>'):'<b>Invitado</b>'}<button style="margin-top:6px;padding:3px 10px" onclick="salir()">${user?'Cerrar sesión':'Ingresar'}</button></div></div>
+ `}
+/* ---------- INSTITUCIONES (solo para mostrar a qué institución pertenece un promotor) ---------- */
+const TIPOI={denominacion:{n:'Denominación',ico:'⛪'},iglesia:{n:'Iglesia',ico:'⛪'},colegio:{n:'Colegio',ico:'🏫'},universidad:{n:'Universidad',ico:'🎓'},club:{n:'Club',ico:'🏅'}};
+const inst=id=>S.instituciones.find(i=>i.id==id);
+const instTxt=m=>{const i=m&&m.institucion_id&&inst(m.institucion_id);return i?`${TIPOI[i.tipo].ico} ${TIPOI[i.tipo].n} ${i.nombre}`:''};
+const prodsDe=m=>S.productos.filter(p=>p.promotor_id==m.id||(m.institucion_id&&prov(p.proveedor_id)?.institucion_id==m.institucion_id));
+/* ---------- PROMOTORES ---------- */
+const pmt=id=>S.promotores.find(p=>p.id==id);
+const hoyISO=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function promoDe(p){const h=hoyISO();return S.promociones.find(x=>x.producto_id==p.id&&x.descuento>0&&(!x.inicio||x.inicio<=h)&&(!x.fin||x.fin>=h))}
+function precio(p){const x=promoDe(p);return x?r2(p.precio*(1-x.descuento/100)):p.precio}
+function pr(p){return promoDe(p)?`<span><s class="mu">${fmt(p.precio,p.moneda_id)}</s> <span class="price">${fmt(precio(p),p.moneda_id)}</span></span>`:`<span class="price">${fmt(p.precio,p.moneda_id)}</span>`}
+function irTienda(){vista='tienda';render()}
+function verPromos(){vista='promotores';pvId=null;render()}
+function abrirPromo(id){vista='promotor';pvId=id;render()}
+function pcard(m){const np=prodsDe(m).length,nm=S.promociones.filter(x=>x.promotor_id==m.id).length;
+ return `<article class="cube" style="cursor:pointer" onclick="abrirPromo(${m.id})"><div class="img" style="aspect-ratio:16/7">${m.banner?`<img src="${m.banner}" alt="">`:'<span class="ph">🎪</span>'}</div><div class="info" style="flex-direction:row;gap:10px;align-items:center">${m.logo?`<img class="thumb" src="${m.logo}">`:'<div class="thumb" style="display:flex;align-items:center;justify-content:center">🎪</div>'}<div><h4>${esc(m.nombre)}</h4><span class="mu">${esc(instTxt(m))}${instTxt(m)?' · ':''}${(m.torneos||[]).length} torneo(s) · ${nm} promo(s) · ${np} producto(s)</span></div></div></article>`}
+function promoCard(x){const p=x.producto_id?prod(x.producto_id):null;return `<article class="cube"><div class="img" ${p?`onclick="detalle(${p.id})"`:'style="cursor:default"'}>${x.imagen?`<img src="${x.imagen}" alt="">`:'<span class="ph">🏷️</span>'}${x.descuento>0?`<span class="badge">−${x.descuento}%</span>`:''}</div><div class="info"><h4>${esc(x.titulo)}</h4><span class="mu">${esc(x.descripcion||'')}</span>${p?`<span class="mu">Producto: ${esc(p.nombre)}</span>`:''}${x.fin?`<span class="mu">Hasta ${esc(x.fin)}</span>`:''}</div></article>`}
+function vistaPromo(){const back=`<div class="bar"><button class="pill" onclick="${vista=='promotor'?'verPromos()':'irTienda()'}">← ${vista=='promotor'?'Promotores':'Tienda'}</button></div>`;
+ if(vista=='promotores')return back+`<div class="cols"><div class="grid">${S.promotores.map(pcard).join('')||'<div class="empty">Aún no hay promotores.</div>'}</div>${carrito()}</div>`;
+ const m=pmt(pvId);if(!m){vista='promotores';return vistaPromo()}
+ const v=visibles(),ps=Object.values(v).flat().filter(p=>prodsDe(m).includes(p)),h=hoyISO(),pro=S.promociones.filter(x=>x.promotor_id==m.id&&(!x.fin||x.fin>=h)&&(!x.inicio||x.inicio<=h));
+ const dato=(i,t)=>t?`<div>${i} ${esc(t)}</div>`:'';
+ return back+`<div class="cols"><div><div class="pbanner" ${m.banner?`style="background-image:url(${m.banner})"`:''}><div class="plogo">${m.logo?`<img src="${m.logo}" style="width:100%;height:100%;object-fit:cover" alt="">`:'🎪'}</div></div>
+ <div class="card"><h2 style="margin:0 0 4px">${esc(m.nombre)}</h2>${instTxt(m)?`<span class="tag">${esc(instTxt(m))}</span>`:''}<p>${esc(m.descripcion||'')}</p>${dato('👤',m.contacto)}${dato('📞',m.telefono)}${dato('✉️',m.correo)}${dato('📍',m.direccion)}${dato('🌐',m.web)}</div>
+ ${(m.torneos||[]).length?`<div class="card"><b>🏆 Torneos que promueve</b><div class="chips">${m.torneos.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>`:''}
+ ${pro.length?`<h3>🏷️ Promociones</h3><div class="grid">${pro.map(promoCard).join('')}</div>`:''}
+ ${ps.length?`<h3>Productos</h3><div class="grid">${ps.map(cubo).join('')}</div>`:''}
+ ${!pro.length&&!ps.length?'<p class="mu">Este promotor aún no tiene promociones ni productos publicados.</p>':''}</div>${carrito()}</div>`}
+/* ---------- RECIBO DE COMPRA ---------- */
+function wrap(x,t,w){const o=[];let l='';for(const p of String(t).split(' ')){if(x.measureText(l+' '+p).width>w&&l){o.push(l);l=p}else l=l?l+' '+p:p}o.push(l);return o}
+function dibujar(r){return new Promise(ok=>{const c=document.createElement('canvas');c.width=800;const x=c.getContext('2d');const lineas=r.items.map(i=>wrap(x,(r.tipo=='compra'?`${i.cant} x ${i.desc}  (${fmt(i.precio*i.cant,i.moneda_id)})`:`${i.cant} x ${i.desc}`),640));
+ c.height=620+lineas.reduce((a,l)=>a+l.length*24,0)+Object.keys(r.totales).length*28;
+ const fin=lg=>{x.fillStyle='#fff';x.fillRect(0,0,800,c.height);let y=20;if(lg){const k=Math.min(150/lg.width,150/lg.height);x.drawImage(lg,(800-lg.width*k)/2,y,lg.width*k,lg.height*k);y+=lg.height*k+20}
+ x.fillStyle='#000';x.textAlign='center';x.font='bold 24px Arial';x.fillText('FUNDACIÓN ACTO',400,y+24);y+=40;x.font='18px Arial';x.fillText(r.tipo=='compra'?'RECIBO DE COMPRA':'RECIBO DE DONACIÓN',400,y+18);y+=60;
+ x.textAlign='left';x.font='15px Arial';const L=(t,xx=50)=>{x.fillText(t,xx,y);y+=28};L('Número de Recibo: '+r.id);L('Número de Boleto: '+r.boleto);L('Fecha: '+r.fecha);y+=14;
+ L((r.tipo=='compra'?'Cliente: ':'Recibimos de: ')+(r.donante?r.donante+' ':'')+r.nombre+(r.cuenta?' ('+r.cuenta+')':''));L('Concepto: '+r.concepto);y+=14;L(r.tipo=='compra'?'Productos:':'Ítems donados:');
+ lineas.forEach(ls=>ls.forEach(t=>{x.fillText('- '+t,70,y);y+=24}));y+=10;
+ if(Object.keys(r.totales).length){x.font='bold 16px Arial';Object.entries(r.totales).forEach(([m,v])=>{x.fillText('Total: '+fmt(v,m),50,y);y+=28})}
+ y+=40;x.textAlign='center';x.font='bold 18px Arial';x.fillText('¡GRACIAS POR SU APOYO!',400,y);y+=34;x.font='15px Arial';x.fillText('Gracias por confiar en la causa de una niñez',400,y);y+=24;x.fillText('preparada y empoderada.',400,y);y+=70;
+ x.fillText('________________________________',400,y);y+=26;x.fillText('FUNDACIÓN ACTO',400,y);y+=22;x.font='12px Arial';x.fillText('Todos los derechos reservados',400,y);ok(c)};
+ if(S.logo){const i=new Image();i.crossOrigin='anonymous';i.onload=()=>fin(i);i.onerror=()=>fin(null);i.src=S.logo}else fin(null)})}
+async function verRecibo(id){const r=id,c=await dibujar(r);modal(`<h3>Recibo #${r.id}</h3><div id="cv"></div><div class="row" style="margin-top:10px"><button class="pr" id="dj">Descargar JPG</button><button onclick="closeM()">Cerrar</button></div>`);$('#cv').appendChild(c);
+ $('#dj').onclick=()=>c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`Recibo_${r.id}_${r.nombre.replace(/[<>:"\/\\|?*]/g,'_').slice(0,50)}.jpg`;a.click()},'image/jpeg',.95)}
+/* ---------- Arranque: si ya hay usuario en Ámbitos, se usa en la tienda ---------- */
+async function iniciar(){
+ try{await cargarPublico('')}catch(e){toast(e.message)}
+ const cods=await codigosDeAmbitos();
+ for(const c of cods){try{await cargarPublico(c)}catch(e){break}if(user)break}
+ if(cods.length){window._libre=1;if(!user)toast('Tu código de participante no tiene cuenta en la tienda: verás solo las secciones públicas')}
+ render()}
+iniciar();
+</script></body></html>

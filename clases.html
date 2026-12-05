@@ -8,14 +8,14 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f2f5; min-height: 100vh; color: #1a1a2e; }
 
-  header { background: #1a1a2e; color: #fff; padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; }
-  .header-back { background: transparent; border: none; color: #fff; font-size: 1.1rem; cursor: pointer; padding: 0.2rem 0.5rem; border-radius: 6px; transition: background 0.15s; }
+  header { background: #1a1a2e; color: #fff; padding: 0.5rem 1rem; display: flex; align-items: center; gap: 0.6rem; }
+  .header-back { background: transparent; border: none; color: #fff; font-size: 0.9rem; cursor: pointer; padding: 0.15rem 0.4rem; border-radius: 6px; transition: background 0.15s; }
   .header-back:hover { background: rgba(255,255,255,0.1); }
   .header-info { flex: 1; }
-  .header-info h1 { font-size: 0.85rem; opacity: 0.7; font-weight: 400; }
-  .header-info h2 { font-size: 1.15rem; font-weight: 600; }
+  .header-info h1 { font-size: 0.7rem; opacity: 0.7; font-weight: 400; }
+  .header-info h2 { font-size: 0.95rem; font-weight: 600; }
   .header-actions { display: flex; gap: 0.5rem; }
-  .gear-btn { background: transparent; border: none; color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 0 0.15rem; border-radius: 8px; flex-shrink: 0; }
+  .gear-btn { background: transparent; border: none; color: #fff; font-size: 1.1rem; line-height: 1; cursor: pointer; padding: 0 0.15rem; border-radius: 8px; flex-shrink: 0; }
   .gear-btn:hover, .gear-btn.on { background: rgba(255,255,255,0.12); }
   .hdr-opts { position: fixed; z-index: 150; min-width: 220px; max-width: calc(100vw - 16px); flex-direction: column; gap: 2px; background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.18); padding: 4px; }
   .hdr-opts .btn { width: 100%; justify-content: flex-start; background: transparent; border: none; color: #374151; border-radius: 7px; padding: 0.6rem 0.75rem; font-size: 0.85rem; font-weight: 500; text-align: left; }
@@ -141,6 +141,7 @@
 </style>
   <script src="config.local.js" onerror="void 0"></script>
   <script src="_nav.js"></script>
+  <script src="_hoy.js"></script>
   <script src="cordova.js" onerror="void 0"></script>
   <script src="_share.js" onerror="void 0"></script>
 </head>
@@ -153,6 +154,7 @@
     <h2 id="headerSubject">Clases</h2>
   </div>
   <div class="header-actions">
+    <button class="gear-btn hoy-btn" id="btnHoy" onclick="HoyClases.abrir()" title="Clases de hoy y plazo" aria-label="Clases de hoy">🗂️</button>
     <button class="gear-btn" id="btnToggleOpts" onclick="toggleHdrOpts()" aria-label="Opciones" aria-expanded="false" aria-haspopup="menu">&#9881;&#xFE0E;</button>
   </div>
   <div class="hdr-opts" id="hdrOpts" role="menu" style="display:none;">
