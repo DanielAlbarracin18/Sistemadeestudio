@@ -75,10 +75,28 @@
   .apk-download-section { display: none; margin-top: 2.5rem; padding-top: 1.75rem; border-top: 1px solid #e5e7eb; text-align: center; }
   .apk-download-section.show { display: block; }
   .apk-download-section p { font-size: 0.8rem; color: #9ca3af; margin-top: 0.6rem; }
+  .apk-download-section h3 { font-size: 0.95rem; font-weight: 600; color: #374151; margin-bottom: 0.75rem; }
+  .apk-list { list-style: none; padding: 0; margin: 0 auto; max-width: 520px; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; }
+  .apk-item { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.6rem 0.85rem; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; }
+  .apk-item-info { min-width: 0; }
+  .apk-item-name { font-size: 0.88rem; font-weight: 600; color: #1f2937; word-break: break-all; }
+  .apk-item-size { font-size: 0.75rem; color: #6b7280; margin-top: 2px; }
+
+  /* Panel de versión (abajo, desplegable) */
+  .container { padding-bottom: 5rem; }
+  #versionDock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; pointer-events: none; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  #versionDock > * { pointer-events: auto; }
+  #versionToggle { background: #1a1a2e; color: #fff; border: 0; border-radius: 12px 12px 0 0; padding: 0.4rem 1.1rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; box-shadow: 0 -2px 8px rgba(0,0,0,0.15); }
+  #versionToggle .arrow { display: inline-block; transition: transform 0.25s; margin-left: 0.3rem; }
+  #versionDock.open #versionToggle .arrow { transform: rotate(180deg); }
+  #versionAppPanel { width: 100%; max-width: 1100px; background: #fff; border: 1px solid #e5e7eb; border-bottom: 0; border-radius: 12px 12px 0 0; padding: 0.8rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; box-shadow: 0 -4px 16px rgba(0,0,0,0.12); max-height: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: max-height 0.25s, padding 0.25s, opacity 0.2s, visibility 0.25s; }
+  #versionDock.open #versionAppPanel { max-height: 220px; padding-top: 0.8rem; padding-bottom: 0.8rem; opacity: 1; visibility: visible; }
+  #versionDock.open ~ .toast { bottom: 9rem; }
 </style>
   <script src="_nav.js"></script>
   <script src="cordova.js" onerror="void 0"></script>
   <script src="_share.js" onerror="void 0"></script>
+  <script src="_update.js"></script>
 </head>
 <body>
 
@@ -108,7 +126,8 @@
   </div>
 
   <div class="apk-download-section" id="apkDownloadSection">
-    <a href="Sistemadeestudio.apk" download class="btn btn-success">⬇️ Descargar App (APK)</a>
+    <h3>⬇️ Descargar App (APK)</h3>
+    <ul class="apk-list" id="apkList"></ul>
     <p>Instala la aplicación en tu dispositivo Android</p>
   </div>
 </div>
@@ -148,6 +167,21 @@
       <button class="btn btn-primary" onclick="downloadCurrentQr()">⬇️ Descargar QR</button>
     </div>
   </div>
+</div>
+
+<!-- Versión de la app (desplegable, abajo) -->
+<div id="versionDock">
+  <button type="button" id="versionToggle" onclick="toggleVersionPanel()" aria-expanded="false" aria-controls="versionAppPanel">ℹ️ Versión de la app<span class="arrow">▲</span></button>
+  <section id="versionAppPanel" aria-live="polite">
+    <div style="font-size:0.82rem;color:#374151;line-height:1.55">
+      <strong style="font-size:0.86rem;color:#1a1a2e">Versión de la app</strong><br>
+      Instalada: <b id="versionInstalada">Consultando…</b>
+      <span style="color:#9ca3af"> · </span>
+      Disponible: <b id="versionDisponible">Consultando…</b>
+      <div id="versionEstado" style="color:#6b7280">Consultando el servidor…</div>
+    </div>
+    <button class="btn btn-ghost btn-sm" id="btnVersionApp" onclick="window.buscarActualizacion(true)">↻ Consultar / actualizar</button>
+  </section>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -283,6 +317,12 @@ function deleteUser(id) {
   showToast('🗑️ Usuario eliminado');
 }
 
+function toggleVersionPanel() {
+  const d = document.getElementById('versionDock');
+  const abierto = d.classList.toggle('open');
+  document.getElementById('versionToggle').setAttribute('aria-expanded', abierto);
+}
+
 // ── Helpers ───────────────────────────────────────────────────────
 function openModal(id)  { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
@@ -294,15 +334,108 @@ function showToast(msg) {
 function escH(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
 
-// ── Enlace de descarga del APK (solo si el archivo existe) ─────────
-function checkApkAvailability() {
-  fetch('Sistemadeestudio.apk', { method: 'HEAD' })
-    .then(res => {
-      if (res.ok) {
-        document.getElementById('apkDownloadSection').classList.add('show');
-      }
-    })
-    .catch(() => { /* no existe o no accesible: no se muestra nada */ });
+// ── Lista de APKs disponibles en la ubicación ─────────────────────
+// Si la app se sirve desde GitHub Pages, owner/repo/carpeta se detectan solos.
+// Si se abre desde Cordova (file://) o un dominio propio, rellena estos valores:
+const APK_CONFIG = {
+  owner:  '',      // ej. 'mi-usuario'
+  repo:   '',      // ej. 'mi-repositorio'
+  path:   '',      // carpeta dentro del repo donde están los .apk ('' = raíz)
+  branch: ''       // '' = rama por defecto
+};
+
+function formatSize(bytes) {
+  if (!bytes && bytes !== 0) return 'tamaño desconocido';
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function detectGithubSource() {
+  let { owner, repo, path } = APK_CONFIG;
+  if (owner && repo) return { owner, repo, path, branch: APK_CONFIG.branch };
+  const host = location.hostname;
+  if (!host.endsWith('.github.io')) return null;
+  owner = host.split('.')[0];
+  const parts = location.pathname.split('/').filter(Boolean);
+  const dirParts = parts.slice(0, -1); // quita el nombre del archivo (usuarios.html)
+  if (parts.length > 0 && !/\.[a-z0-9]+$/i.test(parts[0])) {
+    repo = parts[0];
+    path = dirParts.slice(1).join('/');
+  } else {
+    repo = owner + '.github.io';
+    path = dirParts.join('/');
+  }
+  return { owner, repo, path, branch: APK_CONFIG.branch };
+}
+
+async function listApksFromGithub(src) {
+  const base = 'https://api.github.com/repos/' + src.owner + '/' + src.repo + '/contents/' + src.path.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+  const url = base + (src.branch ? '?ref=' + encodeURIComponent(src.branch) : '');
+  const res = await fetch(url, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' } });
+  if (!res.ok) throw new Error('GitHub API ' + res.status);
+  const items = await res.json();
+  const sameOrigin = location.hostname === src.owner + '.github.io';
+  return items
+    .filter(f => f.type === 'file' && /\.apk$/i.test(f.name))
+    .map(f => ({
+      name: f.name,
+      size: f.size,
+      // En GitHub Pages se descarga desde la misma URL del sitio; si no, desde download_url
+      url: sameOrigin ? encodeURIComponent(f.name) : f.download_url
+    }));
+}
+
+// Alternativa: archivo apks.json junto a esta página, con ["app-v1.apk", ...] o [{"name":"...","size":123}]
+async function listApksFromManifest() {
+  const res = await fetch('apks.json', { cache: 'no-store' });
+  if (!res.ok) throw new Error('apks.json ' + res.status);
+  const data = await res.json();
+  const list = Array.isArray(data) ? data : (data.apks || []);
+  return Promise.all(list.map(async entry => {
+    const name = typeof entry === 'string' ? entry : entry.name;
+    let size = typeof entry === 'object' ? entry.size : undefined;
+    if (size == null) {
+      try {
+        const h = await fetch(encodeURIComponent(name), { method: 'HEAD', cache: 'no-store' });
+        const len = h.headers.get('content-length');
+        if (h.ok && len) size = parseInt(len, 10);
+      } catch (_) {}
+    }
+    return { name, size, url: encodeURIComponent(name) };
+  }));
+}
+
+function renderApkList(apks) {
+  const ul = document.getElementById('apkList');
+  ul.innerHTML = '';
+  apks.forEach(a => {
+    const li = document.createElement('li');
+    li.className = 'apk-item';
+    li.innerHTML =
+      '<div class="apk-item-info">' +
+        '<div class="apk-item-name">' + escH(a.name) + '</div>' +
+        '<div class="apk-item-size">' + escH(formatSize(a.size)) + '</div>' +
+      '</div>' +
+      '<a class="btn btn-success btn-sm" download="' + escH(a.name) + '" href="' + escH(a.url) + '">Descargar</a>';
+    ul.appendChild(li);
+  });
+  document.getElementById('apkDownloadSection').classList.add('show');
+}
+
+async function checkApkAvailability() {
+  let apks = [];
+  const src = detectGithubSource();
+  if (src) {
+    try { apks = await listApksFromGithub(src); } catch (_) {}
+  }
+  if (!apks.length) {
+    try { apks = await listApksFromManifest(); } catch (_) {}
+  }
+  if (!apks.length) return; // nada disponible: no se muestra la sección
+  // Más reciente primero (orden natural descendente: v1.0.10 antes que v1.0.9)
+  apks.sort((a, b) => b.name.localeCompare(a.name, undefined, { numeric: true, sensitivity: 'base' }));
+  renderApkList(apks);
 }
 checkApkAvailability();
 
